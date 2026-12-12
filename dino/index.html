@@ -108,10 +108,6 @@
     .seg button:first-child{ border-radius:8px 0 0 8px; } .seg button:last-child{ border-radius:0 8px 8px 0; }
     .seg button.on{ background:linear-gradient(135deg,#7c3aed,#1d4ed8); color:#fff; }
     .opt.wide{ grid-column:1/-1; }
-    /* 相棒えらび：8種をグリッドで折り返す */
-    #segBuddy{ display:grid!important; grid-template-columns:repeat(4,1fr); gap:6px; }
-    #segBuddy button{ border-radius:9px!important; padding:11px 2px; font-size:12px; line-height:1.25; }
-    @media(max-width:520px){ #segBuddy{ grid-template-columns:repeat(2,1fr); } }
 
     .row{ width:100%; display:flex; gap:10px; }
     .ghost{ flex:1; padding:13px 0; border:1px solid rgba(180,140,255,.35); border-radius:11px;
@@ -615,6 +611,13 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
           <input id="tlNum" type="number" min="60" max="180" step="5" value="90" style="width:64px;">
         </div>
       </div>
+      <div class="opt wide" id="optColTime" style="display:none">   <!-- じっくりコレクション：おすすめ設定オフのときだけ表示。オンは「計測しない」 -->
+        <div class="lbl">時間の計測</div>
+        <div class="seg" id="segColTime">
+          <button data-v="on">⏱ 計測する</button>
+          <button data-v="off" class="on">🕊 計測しない</button>
+        </div>
+      </div>
       <div class="opt wide" id="optCardShow">
         <div class="lbl">獲得カードの表示</div>
         <div class="seg" id="segCardShow">
@@ -643,10 +646,6 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
           <button data-v="fixed" class="on">🔒 固定型</button>
           <button data-v="levelup">📈 アップ型</button>
         </div>
-      </div>
-      <div class="opt wide" id="optBuddy" style="display:none">
-        <div class="lbl">相棒</div>
-        <div class="seg" id="segBuddy"></div>
       </div>
       <div class="opt wide" id="optBuddyPool" style="display:none">
         <div class="lbl">相棒の候補</div>
@@ -846,7 +845,7 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
         <h3>🗺 3つのモード</h3>
         <p><b>🏆 発掘チャレンジ</b>（既定）：3ターン連続の腕試し。くわしくは下の項目へ。</p>
         <p><b>⏱ タイムアタック</b>：制限時間内にできるだけ速く発掘。<b>8種コンプリート</b>か<b>時間切れ</b>で終了、スコア＝<b>発掘ポイント＋残り時間のボーナス</b>。<b>スコアのTOP5</b>が残ります。制限時間は<b>おすすめ設定オンで90秒</b>（オフでは60〜180秒から選べます）。</p>
-        <p><b>🗺 じっくりコレクション</b>：時間制限なしで、自分のペースで8種を発掘。<b>クリアまでの時間</b>を計測し、<b>レア度あり</b>のときは速いほどレアなカード。<b>タイムのTOP5</b>が残ります。</p>
+        <p><b>🗺 じっくりコレクション</b>：時間制限なしで、自分のペースで8種を発掘。おすすめ設定オフの<b>「時間の計測」</b>を<b>「計測する」</b>にすると、<b>クリアまでの時間</b>を計測し、<b>レア度あり</b>のときは速いほどレアなカード。<b>タイムのTOP5</b>が残ります。<b>「計測しない」</b>（おすすめ設定オンは いつも こちら）のときは、タイム・TOP5はなく、リザルトは「コンプリート！」と獲得カードです。</p>
       </section>
       <section>
         <h3>🏆 発掘チャレンジ（3ターン）</h3>
@@ -917,7 +916,7 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
         <p>ぬった色によって、その恐竜の<b>ステータスとスペシャル</b>も変わります（色とステータスの関係は「📊 得点・カードの仕組み」へ）。模様とステータスは、<b>相棒にしたとき・相棒えらびのカード・獲得カード</b>に入ります（図鑑のカードは元のまま）。</p>
         <p class="k">ぬらずに白く残った所は、ふだんは ぬりえどおり白く見えます。「🦖 もとの もよう」にすると、その所を ぬりえなしの時の模様で表示します（見た目だけで、ステータスやカードのスコアは変わりません）。<b>恐竜ごと</b>（「8たいまで ためる」では ぬりえ1まいごと）に決められ、その恐竜の相棒・AR・カードがいっしょに変わります。ARで じぶんで ぬった恐竜を出している時に「⬜ しろは しろ／🦖 しろは もよう」ボタンで変えられます（おすすめ設定のオン・オフに関係なく使えます。たんけんの準備では、おすすめ設定オフの時に見本の恐竜ごとにも変えられます）。</p>
         <p class="k">おすすめ設定オフでは「🎨 みほんから とりこむ」で、見本（cardDebug=2 の見本と同じ模様）を、じぶんで ぬった恐竜として取り込めます（恐竜ごと／ぜんぶ。ぬってある恐竜は上書き）。おすすめ設定は、メイン画面の右上で切り替えます。メイン画面の並びは、ヘッドセットでは「VR・ARで ほんかくはっくつ → ぬりえ → モデルを みよう」、それ以外（スマホ・タブレット・PC）では「ぬりえ → モデルを みよう → VR・ARで ほんかくはっくつ」です。</p>
-        <p class="k"><b>ぬりえの ためかた</b>（おすすめ設定オフのときに選べます。オンのときは いつも「8たいまで ためる」）：<b>「🖍 8たいまで ためる」</b>（既定）は、同じ恐竜のぬりえを読んでも上書きせず、<b>1まいずつ 別の恐竜</b>として ためます（同じ種類が いくつか ある時は、読んだ順に ①②…）。9まいめからは、いちばん古い ぬりえと入れかわります。「🎨 みほんから とりこむ」も 押すたびに1体ずつ ふえます。<b>「🦖 しゅるいごとに 1たい」</b>は これまでどおり、同じ恐竜を読むと上書きします。ぬりえは ためかたごとに別々に保存され、はじめて「8たいまで ためる」を使う時は、それまでの ぬりえを引きつぎます。「8たいまで ためる」では、ARで みる の恐竜えらび・相棒えらび・カード・「🗑 ぬりえを けす」も 1体ずつです（発掘で獲得したカードと相棒は、その種類の ぬりえから ランダムに1体）。<b>たんけん</b>の「じぶんで ぬった」では、「あるいて さがす」「そのばで ぐるっと」は ためた ぬりえが<b>ぜんぶ</b>出て（同じ種類も1体ずつ）、のこりの場所には ぬっていない種類から ランダムに、みほんの模様の恐竜が出ます（図鑑は その回の8体）。「カードを さがす」「ほって かえす」も、ためた ぬりえが ぜんぶ出ます。カードの番号（No.1〜8）を場所の番号として使い、どのカードに どの恐竜が出るかは たんけんごとに ランダムです（のこりのカードは ぬっていない種類の みほん。図鑑は カードの番号順）。</p>
+        <p class="k"><b>ぬりえの ためかた</b>（おすすめ設定オフのときに選べます。オンのときは いつも「8たいまで ためる」）：<b>「🖍 8たいまで ためる」</b>（既定）は、同じ恐竜のぬりえを読んでも上書きせず、<b>1まいずつ 別の恐竜</b>として ためます（同じ種類が いくつか ある時は、読んだ順に ①②…）。9まいめからは、いちばん古い ぬりえと入れかわります。「🎨 みほんから とりこむ」も 押すたびに1体ずつ ふえます。<b>「🦖 しゅるいごとに 1たい」</b>は これまでどおり、同じ恐竜を読むと上書きします。ぬりえは ためかたごとに別々に保存され、はじめて「8たいまで ためる」を使う時は、それまでの ぬりえを引きつぎます。「8たいまで ためる」では、ARで みる の恐竜えらび・相棒えらび・カード・「🗑 ぬりえを けす」も 1体ずつです（発掘で獲得したカードと相棒は、その種類の ぬりえから ランダムに1体）。<b>たんけん</b>の「じぶんで ぬった」では、ためた ぬりえが<b>ぜんぶ</b>出ます（同じ種類も1体ずつ）。カードの番号（No.1〜8）を場所の番号として使い、どのカードに どの恐竜が出るかは たんけんごとに ランダムです（のこりのカードは ぬっていない種類の みほん。図鑑は カードの番号順）。</p>
         <p class="k">「📱 ぬりえを もういちど みる」でぬった恐竜をARで見られます（ぬりえをした恐竜があるときだけ表示。おすすめ設定オフでは、ARが使えない端末でも押せない状態で表示）。「📄 ぬりえを いんさつ」の「ぜんぶの きょうりゅう」で8まいを まとめて開けます（印刷はブラウザの印刷から）。「🎨 みほんから とりこむ」の恐竜は、⬆＝ぬりえなし、🔄＝ぬりえあり（水色＝ぬりえを よみこみずみ／黄色＝みほんを とりこみずみ）です。「🗑 ぬりえを けす」で、恐竜ごと／ぜんぶ、ぬりえの情報を消して、ぬりえをしていない状態に戻せます。ぬりえを読み込んだ・みほんを取り込んだ直後は、カードを作り直している間（ボタンの下に「🃏 カードを つくっているよ」と出ます）、「🔍 かんたんAR」「📱 ARで あそぶ」は押せません。</p>
         <p class="k">スマホ・タブレットのAR画面（ぬりえを読んだ後・ぬりえを もういちど みる・ARで あそぶ の恐竜）のボタンは「🗺 たんけん／📄 もういちど よむ／🖍 ぬりえを もういちど みる／🦕 ARで おおきく みる／🚶 あるく→とまる→アニメオフ／⬜ しろは しろ／📷 しゃしん／🎥 どうが／🔄 リセット／▼ しまう」の10個です（使えない時は灰色）。AR画面に入った時は、パネルを しまった状態（📷 しゃしん・🎥 どうが・▲ パネル だけ）で始まります。「▲ パネル」で ボタンが出ます。「🦕 ARで おおきく みる」は、恐竜が大きい時（ARで あそぶ・ARで おおきく みる）は大きさのボタン「🧒 きみの おおきさ／📏 ほんものの おおきさ」になり、押すたびに その場で切り替わります（手前の端までの距離は そのまま。2本指で変えた大きさは100%に戻ります）。ヘッドセットの「ARで あそぶ」にも、同じ大きさのボタンがあります。「もういちど よむ」「ぬりえを もういちど みる」「ARで おおきく みる」は、ARを終えずにその場で切り替わります（「もういちど よむ」の読み取り中は「↩ もどる」で前の恐竜に戻れます）。「あるく→とまる→アニメオフ」は押すたびに切り替わり、「とまる」では その場から動かずに、においをかいだり こちらを見たりします。「ぬりえの おおきさ」（用紙と同じ大きさ。ぬりえを読んだ時・ぬりえを もういちど みる）の時は、2本指で大きさを変えられません（「きみの おおきさ」の ARで おおきく みる・ARで あそぶ では変えられます）。「✕ おわる」を押すと、ぬりえから入った時はスタート画面に、ARで あそぶ から入った時はモデル画面に戻ります。</p>
       </section>
@@ -930,7 +929,7 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
       <section>
         <h3>⚙️ 設定（おすすめ設定オフのとき）</h3>
         <p class="k"><b>発掘道具の持ち替え</b>：幅広ブラシと細ピックを持ち替えるか。<b>図鑑カード表示中の時間</b>：止まる／止まらない。<b>恐竜の大きさ</b>（おすすめ設定オン・発掘チャレンジでも変えられます）：ティラノサウルスの高さで選びます。スライダーのまんなかは「きみの大きさ」1.2m〜「本物の大きさ」4.0m（0.1m刻み）、左はしは きみの大きさの0.6倍・0.8倍、右はしは本物の2・3・4・5倍です（－／＋で となりの値へ）。ほかの恐竜は本物どおりの大きさの比です。最初は ヘッドセット 2.0m、スマホ・PC 4.0m。広さを変えても恐竜の大きさは変わりません。ワールドの広さより大きい恐竜がいる時は注意が出ます（体長がワールドの短い辺の半分より大きい恐竜は、歩きまわらずに その場で向きを変えたり においをかいだりします。歩く先は いつもワールドの中です）。卵からかえった恐竜は、大きさに合わせて 少し後ろへ跳んで着地します。<b>掘り出した恐竜の動き</b>：あるく／とまる（おすすめ設定オンでは「あるく」）。</p>
-        <p class="k"><b>モード</b>・<b>制限時間</b>（60〜180秒）。<b>獲得カードの表示</b>：カード表示／カード非表示。<b>カードのレア度</b>：レア度あり／なし。</p>
+        <p class="k"><b>モード</b>・<b>制限時間</b>（60〜180秒）。<b>時間の計測</b>（じっくりコレクションのとき）：計測する／計測しない（計測しないときは「カードのレア度」は出ません）。<b>獲得カードの表示</b>：カード表示／カード非表示。<b>カードのレア度</b>：レア度あり／なし。</p>
         <p class="k"><b>相棒の決め方</b>：しばいぬのみ（相棒はしばいぬだけ）／えらぶ（スタンバイで選ぶ）／ランダム（スタンバイで「カードをひく」）。<b>しばいぬのレベル</b>（しばいぬのみのとき）：固定型＝ステータスは2・2・2のまま／アップ型＝1・1・1から始まり、成績で上がる。<b>相棒の候補</b>：獲得した相棒（しばいぬ＋仲間になった相棒）／全ての相棒。</p>
         <p class="k"><b>スターブロック</b>：スターあり／なし。<b>ワールドの広さ</b>。広さや大きさを変えたときは、上に出る<b>「🔄 まとめて更新」</b>で読み込み直します。</p>
         <p class="k">発掘チャレンジでは、多くの設定が自動で決まります（獲得カード表示・レア度あり・相棒はえらぶ／獲得した相棒・しばいぬは固定型・スターあり）。おすすめ設定オンでは広さ・恐竜の大きさ、オフではさらに<b>3ターン目の制限時間・発掘道具の持ち替え・掘り出した恐竜の動き</b>を変えられます。</p>
@@ -941,12 +940,10 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
       </section>
       <section>
         <h3>🗺 たんけん（ARで あそぶ）</h3>
-        <p>スマホ・タブレット（iPad／Android）のカメラ映像に発掘フィールドを重ねて遊びます。<b>「📱 ARで あそぶ」</b>のAR画面で、恐竜を表示して<b>「🗺 たんけん」</b>を押します。「たんけんの じゅんび」で<b>あそびかた</b>（3かい ちょうせん／じかんまで さがす（既定）／ぜんぶ みつける。「そのばで ぐるっと」「ほって かえす」は ぜんぶ みつける だけ、「カードを さがす」は 3かい ちょうせん なし）と<b>さがす ばしょの ひろさ</b>（よこ・おく 3〜10m、既定5×5m）を選び、<b>ほりだす きょうりゅうの おおきさ</b>をスライダーで選んで（ティラノサウルスの高さ 1.2m＝<b>きみの おおきさ</b>（ARで おおきく みる と同じ）〜 4.0m＝<b>ほんものの おおきさ</b>。0.1m きざみ・既定 2.0m。ほかの恐竜も あわせて変わります）、<b>「🗺 たんけんに いく」</b>→<b>「はじめる」</b>。あそぶ場所のまん中に立ってタブレットを床に向け、<b>「ここで はじめる」</b>でフィールドを置きます。</p>
-        <p>たんけん中の相棒の パワー・はっけん・かしこさ は、どの相棒でも 1 です（ぬりえの色で変わるのは、たんけん以外です）。実際に<b>歩いて</b>探します。近づくほど<b>音と画面上のメーター</b>が強くなり、発掘ポイントに着いてブロックが光ったら、<b>ブロックを直接タップ</b>して掘ります。水色の線が活動範囲です。はしに近づいたり、外に出たり、走ったりすると画面で知らせます。</p>
-        <p><b>さがしかた</b>：「たんけんの じゅんび」のいちばん上で選びます。<b>「🚶 あるいて さがす」</b>は上のとおり歩いて探します。<b>「🔄 そのばで ぐるっと」</b>は、その場に立ったまま まわりを見回して探します（発掘ポイントは まわり1.3mの円の上に出ます。向きが合うほど音とメーターが強くなります。歩いても進みません）。「そのばで ぐるっと」は Android も iPhone・iPad も カメラ映像＋向きセンサーで動き（ARCoreは使いません）、準備画面で持つ高さを選びます。<b>「⛏ ほって かえす」</b>は、砂や箱に埋めた きょうりゅうカードを手で掘り出し、AR画面の上の<b>「🦕 カードを よむ」</b>を押してから カードを映すと、カードの上にブロックが出ます（恐竜が生まれた後は「🦕 つぎの カードを よむ」）。ブロックをタップして掘ると破片が飛び散り、卵から恐竜が生まれて、カードの むこう側（いちばん手前の端が カードの すぐ奥）に こちらを向いて出ます。準備で<b>あそぶ ばしょ</b>を選びます：<b>「🪑 つくえの うえ」</b>（長机3本・1.2m四方くらい。恐竜は ぬりえの おおきさ だけ。カードから30〜50cm はなして映す。ブロック約6cm・卵約5cm。恐竜は机の上の まわり約30cmを歩く）／<b>「🏟 ゆかの うえ」</b>（既定。ホール 8〜15m四方くらい。恐竜の大きさは スライダー（ティラノサウルスの高さ 1.2〜4.0m・既定 2.0m）。カードから1.5mくらい はなれて映す。ブロック約42cm・卵約35cm。恐竜は まわり約2.5mを歩く）。<b>カードの くろい しかくの おおきさ</b>は、つくえ は 4cm だけ（選ぶ ボタンは 出ません）、ゆか は 4cm（既定）か 9cm（はがき）から選びます。この大きさで カードの位置を測るので、使うカードに合わせてください。地面は カードを置いた面です（床さがしは しません）。ブロックと卵は、カードの しかくの大きさに関係なく いつも同じ大きさです。恐竜は 生まれた時、スマホの方を向いて出てきます（同じカードを 読み直しても 同じです）。画面は パネルを しまった状態（📷 しゃしん・🎥 どうが・▲ パネル だけ）で始まります。カードが ななめ・近すぎる・遠すぎるなどで 位置を測れない時は、案内を出して 測れるまで待ちます。iPhone・iPad は カードが映っている間、位置を合わせ直します（映っていない間に端末を動かすと、ずれることがあります）。あそびかたは「ぜんぶ みつける」だけで、8しゅるい見つけると かかった時間と一覧、はっくつずかんを出して終わります。上の「📖 ずかん」で途中の はっくつずかんを見られ、「✕ おわる」で途中でも終われます。終わると「たんけんの じゅんびに もどる／ARの モデルに もどる／メニューに もどる」を選べます。カードは くろい しかくが 4cm か 9cm の きょうりゅうカードを使います（No.1〜8＝ぬりえの No.と同じ恐竜。「8たいまで ためる」で「じぶんで ぬった」を選んだ時は、どのカードに どの恐竜が出るかは たんけんごとに かわります）。カードは メニューの「🦕 きょうりゅうカードを いんさつ」（おすすめ設定オフ）を押して、くろい しかくの おおきさを選んで印刷します：「4cm」（トランプの大きさ。A4 1まいに8まい）／「9cm」（はがきの大きさ。A4に4まい×2まい）／「17cm」（A4に1まいずつ。「カードを さがす」用）。印刷の倍率は 100%（実際のサイズ）にして、くろい しかくの大きさを ものさしで確かめ、切り取り線で切って使ってください。カードの右下に くろい しかくの大きさが書いてあります。カードは机や床に置いてから映してください。<b>「🃏 カードを さがす」</b>は、部屋の床に置いた おおきい カード（「🦕 きょうりゅうカードを いんさつ」の「17cm」で印刷する A4 の カード）が発掘ポイントになります。歩いてカードを探し、映して近づくと 音とメーターが強くなり、カードの上にブロックが出たらタップして掘ります（あそびかた・得点・リザルトは「あるいて さがす」と同じ）。カメラ映像＋向きセンサーで動き（ARCoreは使いません）、場所はカードが映るたびに決め直すので、ずれがたまりません。掘っている間はカードを映したままにしてください。5か所だけ使う回は、使わないカードを映すと「いないみたい」と出ます。相棒とスターブロックは出ません（「そのばで ぐるっと」も 相棒・スターブロックは出ません）。掘り出した恐竜は（「あるいて さがす」「そのばで ぐるっと」も）、「たんけんの じゅんび」の「ほりだした きょうりゅうの うごき」で「あるく」（既定。掘った場所を中心に 体長の2倍の円の中を歩き回り、ときどき プレイヤーを見る。視界に プレイヤーが入ると 止まって見て、そのあとは 歩きながら ときどき ちらっと こちらを見る）か「とまる」（その場で じっとしたり、ゆっくり向きを変えたり、においを かいだりする。視界に プレイヤーが入ると こちらを向いて見て、しばらくすると においを かいだり よそを向いたりして、また見る）を選べ、タッチすると よろこびます。見ている間は、プレイヤーが横や後ろへ回っても、体ごと ゆっくり向きを変えて見つづけます。恐竜の視界は、前の左右90°で、体長の1.6倍か6mの遠い方までです。恐竜は、プレイヤーや ほかの恐竜と からだが重ならないよう、少し はなれます。掘ったカードの「もう ほったよ」は、カードが一度 画面から外れて また映った時に出ます（卵から恐竜が出る間は、カードのことばは出ません）。</p>
-        <p><b>ARの しくみ（Android）</b>：「そのばで ぐるっと」「ほって かえす」「カードを さがす」は、ARCore が使える Android では ARCore で動きます（ARCore が使えない端末と iPhone・iPad は カメラ＋センサー。選ぶ必要は ありません）。ARCore の「そのばで ぐるっと」は足もとの わっかから1m はなれると「わっかに もどろう」と出ます。ARCore の「カードを さがす」は、一度見つけたカードの場所を ARCore が覚えるので、画面から外れても そのままです。ARCore でカードを読むにはカメラ映像の許可（camera-access）が必要で、もらえない端末では自動で カメラ＋センサーに切り替えて続けます（「ほって かえす」は iPhone と同じ方式の AR 画面になります）。</p>
-        <p><b>フィールドが ずれたとき</b>：床に「まんなか」と「まえ」の印（テープなど）を付けておき、「ここで はじめる」は まんなかの印に立って まえの印の方を向いて押します。ずれたら、まんなかの印に立って まえの印の方を向き、画面下の<b>「📍 ずれを なおす」</b>→<b>「なおす」</b>。発掘ポイント・スコア・タイム・進み具合はそのままで、フィールドの位置と向きだけを合わせ直します（ゲームの途中でも使えます）。</p>
-        <p class="k">Android（Chrome）は床と位置をカメラで認識します。iPhone・iPad（Safari）はカメラ映像＋向きセンサー＋歩数で移動を推定します（床からの高さは測れないため、準備画面で「ちいさい こ 0.9m／こども 1.2m／おとな 1.5m」を選びます）。スタンバイ中は「やめる」→「ここで はじめる」で、床さがしからやり直して今いる場所と向きに置き直せます。とちゅうで「やめる」→「🔁 もういちど」を選ぶと、同じ設定・同じ場所でスタンバイから やり直せます。終わるときは「やめる」→「おわる」。</p>
+        <p>スマホ・タブレット（iPad／Android）のカメラ映像に発掘フィールドを重ねて遊びます。<b>「📱 ARで あそぶ」</b>のAR画面で、恐竜を表示して<b>「🗺 たんけん」</b>を押します。「たんけんの じゅんび」で<b>さがしかた</b>（「⛏ ほって かえす」（既定）／「🃏 カードを さがす」）を選び、<b>ほりだす きょうりゅうの おおきさ</b>をスライダーで選んで（ティラノサウルスの高さ 1.2m＝<b>きみの おおきさ</b>（ARで おおきく みる と同じ）〜 4.0m＝<b>ほんものの おおきさ</b>。0.1m きざみ・既定 2.0m。ほかの恐竜も あわせて変わります）、<b>「⛏ はじめる」</b>（ほって かえす）か<b>「🗺 たんけんに いく」</b>（カードを さがす）を押します。</p>
+        <p><b>「⛏ ほって かえす」</b>は、砂や箱に埋めた きょうりゅうカードを手で掘り出し、AR画面の上の<b>「🦕 カードを よむ」</b>を押してから カードを映すと、カードの上にブロックが出ます（恐竜が生まれた後は「🦕 つぎの カードを よむ」）。ブロックをタップして掘ると破片が飛び散り、卵から恐竜が生まれて、カードの むこう側（いちばん手前の端が カードの すぐ奥）に こちらを向いて出ます。準備で<b>あそぶ ばしょ</b>を選びます：<b>「🏟 ゆかの うえ」</b>（既定。ホール 8〜15m四方くらい。恐竜の大きさは スライダー（ティラノサウルスの高さ 1.2〜4.0m・既定 2.0m）／<b>「🪑 つくえの うえ」</b>（長机3本・1.2m四方くらい。恐竜は ぬりえの おおきさ だけ。カードから30〜50cm はなして映す。ブロック約6cm・卵約5cm。恐竜は机の上の まわり約30cmを歩く）。カードから1.5mくらい はなれて映す。ブロック約42cm・卵約35cm。恐竜は まわり約2.5mを歩く）。<b>カードの くろい しかくの おおきさ</b>は、つくえ は 4cm だけ（選ぶ ボタンは 出ません）、ゆか は 4cm（既定）か 9cm（はがき）から選びます。この大きさで カードの位置を測るので、使うカードに合わせてください。地面は カードを置いた面です（床さがしは しません）。ブロックと卵は、カードの しかくの大きさに関係なく いつも同じ大きさです。恐竜は 生まれた時、スマホの方を向いて出てきます（同じカードを 読み直しても 同じです）。画面は パネルを しまった状態（📷 しゃしん・🎥 どうが・▲ パネル だけ）で始まります。カードが ななめ・近すぎる・遠すぎるなどで 位置を測れない時は、案内を出して 測れるまで待ちます。iPhone・iPad は カードが映っている間、位置を合わせ直します（映っていない間に端末を動かすと、ずれることがあります）。あそびかたは「ぜんぶ みつける」だけで、8しゅるい見つけると かかった時間と一覧、はっくつずかんを出して終わります。上の「📖 ずかん」で途中の はっくつずかんを見られ、「✕ おわる」で途中でも終われます。終わると「たんけんの じゅんびに もどる／ARの モデルに もどる／メニューに もどる」を選べます。カードは くろい しかくが 4cm か 9cm の きょうりゅうカードを使います（No.1〜8＝ぬりえの No.と同じ恐竜。「8たいまで ためる」で「じぶんで ぬった」を選んだ時は、どのカードに どの恐竜が出るかは たんけんごとに かわります）。カードは メニューの「🦕 きょうりゅうカードを いんさつ」（おすすめ設定オフ）を押して、くろい しかくの おおきさを選んで印刷します：「4cm」（トランプの大きさ。A4 1まいに8まい）／「9cm」（はがきの大きさ。A4に4まい×2まい）／「17cm」（A4に1まいずつ。「カードを さがす」用）。印刷の倍率は 100%（実際のサイズ）にして、くろい しかくの大きさを ものさしで確かめ、切り取り線で切って使ってください。カードの右下に くろい しかくの大きさが書いてあります。カードは机や床に置いてから映してください。<b>「🃏 カードを さがす」</b>は、部屋の床に置いた おおきい カード（「🦕 きょうりゅうカードを いんさつ」の「17cm」で印刷する A4 の カード）が発掘ポイントになります。歩いてカードを探し、映して近づくと 音とメーターが強くなり、カードの上にブロックが出たらタップして掘ります。あそぶ場所のまん中に立ってタブレットを床に向け、<b>「ここで はじめる」</b>でフィールドを置いてから始めます。<b>あそびかた</b>は「ぜんぶ みつける」（既定。8しゅるい見つけると かかった時間と一覧を出して終わります）か「じかんまで さがす」（さがす じかんを スライダーで 60〜300秒（10秒きざみ・既定90秒）から選びます。メイン画面の制限時間とは別です）です。カメラ＋センサーで動く時は、場所はカードが映るたびに決め直すので、ずれがたまりません。掘っている間はカードを映したままにしてください。相棒とスターブロックは出ません。歩いても進みません（走ると画面で知らせます）。掘り出した恐竜は、「たんけんの じゅんび」の「ほりだした きょうりゅうの うごき」で「あるく」（既定。掘った場所を中心に 体長の2倍の円の中を歩き回り、ときどき プレイヤーを見る。視界に プレイヤーが入ると 止まって見て、そのあとは 歩きながら ときどき ちらっと こちらを見る）か「とまる」（その場で じっとしたり、ゆっくり向きを変えたり、においを かいだりする。視界に プレイヤーが入ると こちらを向いて見て、しばらくすると においを かいだり よそを向いたりして、また見る）を選べ、タッチすると よろこびます。見ている間は、プレイヤーが横や後ろへ回っても、体ごと ゆっくり向きを変えて見つづけます。恐竜の視界は、前の左右90°で、体長の1.6倍か6mの遠い方までです。恐竜は、プレイヤーや ほかの恐竜と からだが重ならないよう、少し はなれます。掘ったカードの「もう ほったよ」は、カードが一度 画面から外れて また映った時に出ます（卵から恐竜が出る間は、カードのことばは出ません）。</p>
+        <p><b>ARの しくみ（Android）</b>：「ほって かえす」「カードを さがす」は、ARCore が使える Android では ARCore で動きます（ARCore が使えない端末と iPhone・iPad は カメラ＋センサー。選ぶ必要は ありません）。ARCore の「カードを さがす」は、一度見つけたカードの場所を ARCore が覚えるので、画面から外れても そのままです。ARCore でカードを読むにはカメラ映像の許可（camera-access）が必要で、もらえない端末では自動で カメラ＋センサーに切り替えて続けます（「ほって かえす」は iPhone と同じ方式の AR 画面になります）。</p>
+        <p class="k">Android（Chrome）は床と位置をカメラで認識します。iPhone・iPad（Safari）はカメラ映像＋向きセンサーで動きます（床からの高さは測れないため、準備画面で「ちいさい こ 0.9m／こども 1.2m／おとな 1.5m」を選びます）。スタンバイ中は「やめる」→「ここで はじめる」で、床さがしからやり直して今いる場所と向きに置き直せます。とちゅうで「やめる」→「🔁 もういちど」を選ぶと、同じ設定・同じ場所でスタンバイから やり直せます。終わるときは「やめる」→「おわる」。</p>
       </section>
       <section>
         <h3>🛠 会場セットアップ</h3>
@@ -973,7 +970,7 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
         <h3>💯 得点（スコア）</h3>
         <p><b>タイムアタック・発掘チャレンジ</b>：1つ掘り出すごとに <b>110＋（8−No.）×40</b> ポイント（No.01＝390pt、No.08＝110pt）。<b>番号が小さい（レアな）ものほど高得点</b>ですが、掘る回数も多くなります。スペシャルや「全て発掘」で掘り出したものも同じように数えます。</p>
         <p>スコア＝<b>発掘ポイントの合計＋残り時間のボーナス</b>（残り<b>1秒につき30ポイント</b>。1秒未満は切り上げ）。</p>
-        <p><b>じっくりコレクション</b>：スコアはなく、<b>全8種を掘り切るまでのタイム</b>で評価します（速いほど高評価）。</p>
+        <p><b>じっくりコレクション</b>：スコアはなく、<b>全8種を掘り切るまでのタイム</b>で評価します（速いほど高評価。「時間の計測」が「計測する」のとき）。</p>
       </section>
       <section>
         <h3>🎴 タイムアタックの獲得</h3>
@@ -985,6 +982,7 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
         <h3>⏱ じっくりコレクションの獲得</h3>
         <p><b>レア度あり</b>：クリアタイムでレア度が決まり（<b>≤60秒 超激／≤90秒 激／≤120秒 レア／≤180秒 プチ／超 ノーマル</b>）、以降はタイムアタックと同じ「下位方向へ未獲得」。</p>
         <p><b>レア度なし</b>：その回に掘った対象からランダム（同じカードが出ることもあります）。</p>
+        <p><b>時間を計測しない</b>：レア度の設定に関係なく、レア度なし と同じ決め方です。</p>
         <p><b>相棒</b>：獲得カードと同じ番号の相棒を獲得。</p>
       </section>
       <section>
@@ -998,7 +996,7 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
         <h3>🔁 レア度あり／なしの違い</h3>
         <p><b>あり</b>：成績（スコア・タイム）が良いほど上位レア度が出やすく、<b>持っていないカードを上位から埋めていきます</b>。全部そろった後は、レア度どおりに同じカードも出ます。</p>
         <p><b>なし</b>：成績に関係なく、その回に掘った対象から<b>ランダム</b>（同じカードが出ることもあります。レア度表示自体は出ます）。</p>
-        <p class="k">おすすめ設定（タイムアタック・じっくりコレクション）：<b>レア度あり</b>。発掘チャレンジはいつも<b>レア度あり</b>。</p>
+        <p class="k">おすすめ設定（タイムアタック・じっくりコレクション）：<b>レア度あり</b>。発掘チャレンジはいつも<b>レア度あり</b>。じっくりコレクションは<b>時間を計測しない</b>。</p>
         <p class="k">「持っているカード」は、仲間になった相棒のことです。入室し直すか、リセットすると、しばいぬだけに戻ります。</p>
       </section>
       <section>
@@ -1053,7 +1051,6 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
     <span style="flex-basis:100%;width:100%;height:0"></span>
     <button id="taCardBtn" style="display:none;">カードを見る</button>
     <button id="dTA" style="display:none">スタート</button>
-    <button id="dBuddy" style="display:none">相棒：</button>
     <button id="dAsk">聞く</button>
     <button id="dTool">道具：幅広</button>
     <button id="dReset" style="display:none;">リセット</button>
@@ -1062,7 +1059,6 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
     <button id="dTkGather" style="display:none">🦖 みんな あつまれ</button>   <!-- たんけん：おわった後。掘り出した恐竜が 前に ならぶ -->
     <button id="dDex">図鑑</button>
     <button id="dRecords">記録</button>
-    <button id="dFix" aria-label="フィールドの ずれを なおす">📍 ずれを なおす</button>   <!-- タブレットAR：フィールドを置いた後だけ表示 -->
     <button id="dQuit">やめる</button>
   </div>
 </div>
@@ -1129,9 +1125,9 @@ html.card-event body > *:not(#tcDebug):not(#tcEvent):not(#tcRank):not(script):no
         box-shadow:0 0 26px rgba(40,180,200,.45), inset 0 1px 0 rgba(255,255,255,.15);
     }
     #mvArOpenBtn:active{ transform:scale(.99); }
-    #lphDigDsSlider, #lphDigIdleSlider{ margin:2px 2px 0; } #lphDigDsSlider input, #lphDigIdleSlider input{ width:100%; accent-color:#f7c948; }   /* たんけん：恐竜の大きさ（スライダー） */
-    #lphDigDsSlider .dsends, #lphDigIdleSlider .dsends{ display:flex; justify-content:space-between; font-size:11.5px; color:#c9bcff; line-height:1.35; } #lphDigDsSlider .dsends span:last-child, #lphDigIdleSlider .dsends span:last-child{ text-align:right; }
-    #lphDigIdleNote b{ color:#ffe066; font-size:15px; }   /* たんけん：うまれてから あるきだすまで（秒） */
+    #lphDigDsSlider, #lphDigIdleSlider, #lphDigTimeSlider{ margin:2px 2px 0; } #lphDigDsSlider input, #lphDigIdleSlider input, #lphDigTimeSlider input{ width:100%; accent-color:#f7c948; }   /* たんけん：スライダー（恐竜の大きさ・あるきだすまで・さがす じかん） */
+    #lphDigDsSlider .dsends, #lphDigIdleSlider .dsends, #lphDigTimeSlider .dsends{ display:flex; justify-content:space-between; font-size:11.5px; color:#c9bcff; line-height:1.35; } #lphDigDsSlider .dsends span:last-child, #lphDigIdleSlider .dsends span:last-child, #lphDigTimeSlider .dsends span:last-child{ text-align:right; }
+    #lphDigIdleNote b, #lphDigTimeNote b{ color:#ffe066; font-size:15px; }   /* たんけん：うまれてから あるきだすまで・さがす じかん（秒） */
     #lphDigDsNote b{ color:#ffe066; font-size:15px; }
     #mvWaitNote{ margin-top:6px; font-size:12px; color:#c3b3f2; text-align:center; line-height:1.5; }   /* カードを作り直している間の進み具合 */
     #mvLibNote{ margin-top:6px; font-size:12px; color:#ffcf8a; text-align:center; line-height:1.5; }   /* 3D の見本の部品（model-viewer）を読めなかった時の理由 */
@@ -1298,8 +1294,6 @@ html.card-event body > *:not(#tcDebug):not(#tcEvent):not(#tcRank):not(script):no
     /* プレイ中のHUD：文字サイズはそのまま、指で押しやすい高さ（44px）を確保 */
     body.tabar #dhud button{ min-height:44px; }
     body.tabar #dexBtn{ min-height:44px; }
-    #dhud #dFix{ display:none; border-color:#8ff0ff; color:#c9f8ff; background:rgba(6,36,48,.82); }   /* ずれを なおす（水色の線と同じ色） */
-    body.tabar.tabar-placed:not(.tabar-rescan) #dhud #dFix{ display:inline-block; }   /* フィールドを置いた後だけ（置き直しの床さがし中は出さない） */
     body.tabar #buddyStandby button{ min-height:44px; }
     @media (prefers-reduced-motion: reduce){ #tabarDig.show{ animation:none; } }
 
@@ -1383,12 +1377,12 @@ html.card-event body > *:not(#tcDebug):not(#tcEvent):not(#tcRank):not(script):no
 </div>
 <div id="tabarPrep">
     <div class="tabar-sheet" role="dialog" aria-modal="true" aria-label="タブレットARの準備">
-        <h2>📷 きょうりゅう たんけん</h2>
-        <ul class="tabar-rules" id="tabarRules">
-            <li>🚶 あるいて さがそう。はしらないでね</li>
+        <h2>⛏ はっくつ（かいはつちゅう）</h2>
+        <ul class="tabar-rules">
+            <li>🃏 ゆかの カードを さがそう。はしらないでね</li>
+            <li>📷 カードを みつけたら、ちかづいて うつしてね</li>
             <li>👀 がめんだけで なく、まわりも よく みよう</li>
-            <li>🟦 みずいろの せんの そとに でないでね</li>
-            <li>🤲 タブレットは りょうてで もとう。ほる ときは かたてで もって、もう かたほうの てで つちを タッチ</li>
+            <li>🤲 タブレットは りょうてで もとう。ほる ときは カードを うつした まま、つちを タッチ</li>
         </ul>
         <div class="opt wide" id="tabarHeightOpt" style="display:none">
             <div class="lbl">タブレットを もつ たかさ（ゆかから）</div>
@@ -1525,12 +1519,6 @@ html.card-event body > *:not(#tcDebug):not(#tcEvent):not(#tcRank):not(script):no
         display:flex; align-items:center; justify-content:center; gap:6px; font-family:inherit; line-height:1.25; }
     #lphDigStyle button span{ font-size:11.5px; font-weight:800; text-align:left; }
     #lphDigStyle button.on{ background:linear-gradient(135deg,#16a34a,#0d9488); border-color:#a7f3d0; }
-    #lphDigStyle button:disabled{ opacity:.38; }
-    #lphDig .szrow{ display:flex; align-items:center; justify-content:center; gap:10px; font-weight:800; }
-    #lphDig .szrow .k{ width:2.6em; color:#d9cbf5; }
-    #lphDig .szrow b{ min-width:2em; text-align:center; font-size:22px; color:#8ff0ff; }
-    #lphDig .szrow button{ width:52px; height:44px; border-radius:11px; border:1px solid rgba(143,240,255,.5); background:rgba(14,40,60,.9); color:#fff; font-size:22px; font-weight:800; }
-    #lphDig .szrow button:disabled{ opacity:.3; }
     #lphDig .note{ margin:2px 0 0; font-size:12px; line-height:1.6; color:#b9aee0; text-align:center; }
     /* じぶんで ぬった の時の「はっくつする 8たい」（ずかんと同じ カード。小さく 4れつ） */
     #lphDig #lphDigPlan{ grid-template-columns:repeat(4,1fr); gap:6px; overflow:visible; flex:0 0 auto; padding:2px 0 0; }
@@ -1652,7 +1640,7 @@ html.card-event body > *:not(#tcDebug):not(#tcEvent):not(#tcRank):not(script):no
         <div id="lphSel"></div>
         <!-- ボタン：恐竜＝10個（5個×2段で固定。使えない時は消さずに灰色）。表示と押せるかは lphBtnsLayout -->
         <div id="lphBtns">
-            <button type="button" id="lphExplore" data-k="dino">🗺<span>たんけん</span></button>
+            <button type="button" id="lphExplore" data-k="dino" aria-label="この きょうりゅうと たんけんする">🗺<span>たんけん</span></button>
             <button type="button" data-a="reread" id="lphRereadBtn" data-k="dino">📄<span>もういちど<br>よむ</span></button>   <!-- AR画面のまま、ぬりえを読み直す -->
             <button type="button" data-a="paper" id="lphPaperBtn" data-k="dino">🖍<span>ぬりえを<br>もういちど<br>みる</span></button>   <!-- 用紙と同じ大きさで目の前に（卵から） -->
             <button type="button" data-a="big" id="lphBigBtn" data-k="dino">🦕<span>ARで<br>おおきく<br>みる</span></button>   <!-- おおきいサイズで2m先に（卵から） -->
@@ -1676,27 +1664,26 @@ html.card-event body > *:not(#tcDebug):not(#tcEvent):not(#tcRank):not(script):no
             <p class="lead" id="lphDigLead"></p>
             <div class="lbl">さがしかた</div>
             <div id="lphDigStyle">
-                <button type="button" data-v="walk">🚶<span>あるいて<br>さがす</span></button>
-                <button type="button" data-v="round">🔄<span>そのばで<br>ぐるっと</span></button>
                 <button type="button" data-v="dig">⛏<span>ほって<br>かえす</span></button>
                 <button type="button" data-v="card">🃏<span>カードを<br>さがす</span></button>
             </div>
             <div class="lbl" id="lphDigModeLbl">あそびかた</div>
-            <div class="seg3" id="lphDigMode">
-                <button type="button" data-v="challenge">🏆<span>3かい<br>ちょうせん</span></button>
-                <button type="button" data-v="time">⏱<span>じかんまで<br>さがす</span></button>
+            <div class="seg3" id="lphDigMode" style="grid-template-columns:repeat(2,1fr)">   <!-- カードを さがす だけ（ほって かえす は ぜんぶ みつける だけなので 出さない） -->
                 <button type="button" data-v="collect">🗺<span>ぜんぶ<br>みつける</span></button>
+                <button type="button" data-v="time">⏱<span>じかんまで<br>さがす</span></button>
             </div>
-            <div class="lbl" id="lphDigSizeLbl">さがす ばしょの ひろさ</div>
-            <div class="szrow"><span class="k">よこ</span><button type="button" data-k="wx" data-d="-1" aria-label="よこを せまく">－</button><b id="lphDigWx">5</b><span>m</span><button type="button" data-k="wx" data-d="1" aria-label="よこを ひろく">＋</button></div>
-            <div class="szrow"><span class="k">おく</span><button type="button" data-k="wz" data-d="-1" aria-label="おくを せまく">－</button><b id="lphDigWz">5</b><span>m</span><button type="button" data-k="wz" data-d="1" aria-label="おくを ひろく">＋</button></div>
-            <div class="lbl" id="lphDigPlaceLbl" style="display:none">あそぶ ばしょ</div>   <!-- ほって かえす：つくえの うえ（1.2m四方くらい）／ゆかの うえ（ホール） -->
+            <div id="lphDigTimeSlider" style="display:none">   <!-- じかんまで さがす：さがす じかん 60〜300びょう（10びょう きざみ・既定 90） -->
+                <input type="range" id="lphDigTimeRange" min="60" max="300" step="10" value="90" aria-label="さがす じかん（びょう）">
+                <div class="dsends"><span>60びょう</span><span>300びょう</span></div>
+            </div>
+            <p class="note" id="lphDigTimeNote" style="display:none"></p>
+            <div class="lbl" id="lphDigPlaceLbl" style="display:none">あそぶ ばしょ</div>   <!-- ほって かえす：ゆかの うえ（ホール）／つくえの うえ（1.2m四方くらい） -->
             <div class="seg3" id="lphDigPlace" style="display:none;grid-template-columns:repeat(2,1fr)">
-                <button type="button" data-v="desk">🪑<span>つくえの<br>うえ</span></button>
                 <button type="button" data-v="floor">🏟<span>ゆかの<br>うえ</span></button>
+                <button type="button" data-v="desk">🪑<span>つくえの<br>うえ</span></button>
             </div>
             <p class="note" id="lphDigPlaceNote" style="display:none"></p>
-            <div class="lbl" id="lphDigDsLbl" style="display:none">ほりだす きょうりゅうの おおきさ</div>   <!-- たんけん中の恐竜の大きさ（実寸大が既定） -->
+            <div class="lbl" id="lphDigDsLbl">ほりだす きょうりゅうの おおきさ</div>   <!-- たんけん中の恐竜の大きさ（実寸大が既定） -->
             <div class="seg3" id="lphDigDs" style="display:none;grid-template-columns:repeat(2,1fr)">
                 <button type="button" data-v="paper">🖍<span>ぬりえの<br>おおきさ</span></button>   <!-- ほって かえす の つくえの うえ だけ -->
             </div>
@@ -1704,30 +1691,30 @@ html.card-event body > *:not(#tcDebug):not(#tcEvent):not(#tcRank):not(script):no
                 <input type="range" id="lphDigDsRange" min="1.2" max="4" step="0.1" value="2" aria-label="きょうりゅうの おおきさ（ティラノサウルスの たかさ）">
                 <div class="dsends"><span>🧒 きみの おおきさ<br>1.2m</span><span>📏 ほんものの おおきさ<br>4.0m</span></div>
             </div>
-            <p class="note" id="lphDigDsNote" style="display:none"></p>
+            <p class="note" id="lphDigDsNote"></p>
             <div class="lbl" id="lphDigMarkLbl" style="display:none">カードの くろい しかくの おおきさ</div>   <!-- ほって かえす：カードに合わせて 位置を測る -->
             <div class="seg3" id="lphDigMark" style="display:none;grid-template-columns:repeat(3,1fr)">
                 <button type="button" data-v="4">◼<span>4cm</span></button>
                 <button type="button" data-v="9">✉<span>9cm<br>（はがき）</span></button>
             </div>
             <p class="note" id="lphDigMarkNote" style="display:none"></p>
-            <div class="lbl" id="lphDigMoveLbl" style="display:none">ほりだした きょうりゅうの うごき</div>   <!-- 恐竜を掘る たんけん（あるいて さがす・そのばで ぐるっと・カードを さがす） -->
+            <div class="lbl" id="lphDigMoveLbl" style="display:none">ほりだした きょうりゅうの うごき</div>   <!-- カードを さがす だけ -->
             <div class="seg3" id="lphDigMove" style="display:none;grid-template-columns:repeat(2,1fr)">
                 <button type="button" data-v="move">🚶<span>あるく</span></button>
                 <button type="button" data-v="stay">🧍<span>とまる</span></button>
             </div>
-            <div class="lbl" id="lphDigIdleLbl" style="display:none">うまれてから あるきだすまで</div>   <!-- 卵から かえってから この秒数は その場で においを かぐ・こちらを見る・はねる など（10〜30秒・既定 20秒）。恐竜の たんけん・ほって かえす -->
-            <div id="lphDigIdleSlider" style="display:none">
+            <div class="lbl" id="lphDigIdleLbl">うまれてから あるきだすまで</div>   <!-- 卵から かえってから この秒数は その場で においを かぐ・こちらを見る・はねる など（10〜30秒・既定 20秒）。恐竜の たんけん・ほって かえす -->
+            <div id="lphDigIdleSlider">
                 <input type="range" id="lphDigIdleRange" min="10" max="30" step="1" value="20" aria-label="うまれてから あるきだすまでの びょうすう">
                 <div class="dsends"><span>10びょう</span><span>30びょう</span></div>
             </div>
-            <p class="note" id="lphDigIdleNote" style="display:none"></p>
+            <p class="note" id="lphDigIdleNote"></p>
             <div class="lbl" id="lphDigSrcLbl" style="display:none">はっくつする きょうりゅう</div>
             <div class="seg3" id="lphDigSrc" style="display:none"></div>
             <div class="lbl" id="lphDigPlanLbl" style="display:none">はっくつする 8たい</div>   <!-- じぶんで ぬった の時：どの恐竜が でるか（カード。あたらしく よみこんだ じゅん→みほん） -->
             <div class="dexgrid" id="lphDigPlan" style="display:none"></div>
             <p class="note" id="lphDigPlanNote" style="display:none"></p>
-            <div class="lbl" id="lphDigAllLbl">すべて はっくつ ボタン</div>   <!-- たんけん 4つ とも：あそんでいる とちゅうに いっぺんに ぜんぶ ほれる ボタンを 出すか（既定：ださない） -->
+            <div class="lbl" id="lphDigAllLbl">すべて はっくつ ボタン</div>   <!-- たんけん 2つ とも：あそんでいる とちゅうに いっぺんに ぜんぶ ほれる ボタンを 出すか（既定：ださない） -->
             <div class="seg3" id="lphDigAll" style="grid-template-columns:repeat(2,1fr)">
                 <button type="button" data-v="off">🙈<span>ださない</span></button>
                 <button type="button" data-v="on">⛏<span>だす</span></button>
@@ -4230,12 +4217,7 @@ let _loaded=null;        // 最後に読み込み（モデル生成）に使っ�
 let _userEditT=-1e9;     // メニューの設定をユーザーが操作した時刻（起動時の自動設定はすぐ読み込む）
 const TABAR_CFG = {
     digNear:       1.2, // 掘れる距離：タブレット位置→ブロック外周の水平距離(m)。発掘ポイントに着いてから掘る
-    dogFwd:        1.5, // 相棒の前方距離(m)。縦持ちタブレットの画面下端に見える距離
-    roundR:        1.3, // たんけん「そのばで ぐるっと」：発掘ポイントを置く円の半径(m)。子どもは まんなかに立ったまま、まわりを見回して探す
-    roundDogFwd:   2.1, //  同：相棒の前方距離(m)（円の外に立たせて、発掘ポイントを隠さない）
-    roundLeaveR:   1.0, // そのばで ぐるっと（ARCore）：まんなかから これより はなれたら「わっかに もどろう」(m)
-    roundDetectMul:0.6, //  同：探知の半径の倍率（8点が円の上に近く並ぶので狭める。向きが合うほど強く、点と点の間では弱くなる）
-    digBlockFs:    0.9, // たんけん中の ブロックの大きさの倍率（0.8m×0.9。「そのばで ぐるっと」と同じ。ほって かえす も同じ）
+    digBlockFs:    0.9, // たんけん中の ブロックの大きさの倍率（0.8m×0.9。ほって かえす も同じ）
     cardBlockFs:   0.38,// たんけん「カードを さがす」：ブロックの大きさの倍率（0.8m×0.38＝約30cm。カードと同じくらい）
     cardEvery:     120, //  同：カードを探す間隔(ms)。読み取りは別の処理（ワーカー）で行い、前のコマを読み終わるまでは次を渡さない
     cardLong:      640, //  同：読み取りに使う映像の長い辺(px)
@@ -4243,8 +4225,7 @@ const TABAR_CFG = {
     cardLostMs:    3000,// たんけん「カードを さがす」：見つけたカードが映らなくなってから、ブロックを消すまで（ms）。ほかの カードの所に 前の ブロックが 残らないように
     runSpeed:      1.4, // 移動の速さ(m/s)がこれを超え続けたら「ゆっくり歩こう」（webxr）
     runSteps:      4,   // 1.2秒あたりの歩数がこれ以上で「ゆっくり歩こう」（camera）
-    stride:        0.45,// 1歩の歩幅(m)：年長児の目安（camera）
-    stepThresh:    1.2, // 歩数検出：加速度の山のしきい値(m/s²)（camera）
+    stepThresh:    1.2, // 歩数検出（走りすぎの判定）：加速度の山のしきい値(m/s²)（camera）
     heldH: { infant:0.9, child:1.2, adult:1.5 }, // 床からタブレットまでの高さ(m)。準備画面のトグルで選ぶ（camera／ヒットテスト非対応時に使用）
     camLongFov:    64,  // 背面カメラ映像の長辺方向の画角(度)。端末ごとに微調整（camera）
     camDpr:        1.5  // cameraバックエンド時の描画解像度の上限（カメラ映像と合成するため負荷を抑える）
@@ -4284,20 +4265,8 @@ function recenterFieldHere(){
     fallbackGround.position.set(fieldCX,0,fieldCZ); fallbackGround.rotation.y=fieldYaw;
 }
 // 発掘ポイントを矩形内にランダム配置（近すぎない・回転対応）
-// たんけん「そのばで ぐるっと」：まんなか（置いた時の立ち位置＝フィールドの中心）から半径 roundR の円の上に n 点（ほぼ等間隔・順番はばらばら）
-function roundSpots(n){
-    const R=TABAR_CFG.roundR, a0=Math.random()*Math.PI*2, out=[];
-    for(let i=0;i<n;i++){ const a=a0+i*2*Math.PI/n+(Math.random()-0.5)*(Math.PI/n)*0.5; out.push(new THREE.Vector3(fieldCX+Math.sin(a)*R, GROUND_Y, fieldCZ+Math.cos(a)*R)); }
-    for(let i=out.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=out[i]; out[i]=out[j]; out[j]=t; }   // どの恐竜（難しさ）がどこに出るかは ばらばら
-    return out;
-}
 function regenerateCustomSpots(){
     if(tabarCard()){ GAME.customSpots=[0,1,2,3,4,5,6,7].map(i=>tabarCardFar(i)); return; }   // カードを さがす：カードを映すまでは遠くに置く（反応しない・見えない）
-    if(tabarRound()){   // そのばで ぐるっと：まわりの円の上に8点
-        GAME.customSpots=roundSpots(8);
-        if(GAME.active && TA.state==="run" && !GAME.starUsed && typeof planStarPosition==="function"){ planStarPosition(); spawnStarPoint(); }
-        return;
-    }
     const R=fieldRange();   // 80%枠
     const hx=R.hx, hz=R.hz;
     const minD=Math.max(0.8, Math.min(hx,hz)*2*0.24);
@@ -4380,8 +4349,7 @@ function updateWorldAura(dt){
 let fieldBorder=null;
 const _fbPts=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()];
 function updateFieldBorder(){
-    // たんけん「カードを さがす」は線を出さない／「そのばで ぐるっと」は四角の線を出さない（足もとの わっか と 円を出す）
-    const show = (typeof renderer!=="undefined") && worldScaleXR() && !tabarRound() && !tabarCard();
+    const show = (typeof renderer!=="undefined") && worldScaleXR() && !tabarCard();   // たんけん（カードを さがす）は線を出さない
     if(!show){ if(fieldBorder) fieldBorder.visible=false; return; }
     if(!fieldBorder){
         fieldBorder=new THREE.Group();
@@ -4790,7 +4758,7 @@ function recordCollection(sec){             // タイムを記録しTOP5化。�
 let dexDino = {};
 let curTarget = "dino";                 // 発掘対象（発掘図鑑もこれに追従）
 let dexData = dexDino;
-// 8たいまで ためる の たんけん（あるいて さがす・そのばで ぐるっと・カードを さがす・ほって かえす／じぶんで ぬった）：ばしょ（0〜7）ごとの恐竜
+// 8たいまで ためる の たんけん（カードを さがす・ほって かえす／じぶんで ぬった）：ばしょ（0〜7＝カードの番号）ごとの恐竜
 //   SPOTMAP[i]={ i:恐竜の番号, pk:ぬりえのキー（みほん・ぬりえなし＝null）, src:"own"／"smp"／null }・SPOT_MODELS＝ばしょごとの発掘モデル（複製）
 //   null＝ふだん（ばしょ＝恐竜の番号）。図鑑・カード・名前・難しさ・得点は、その ばしょの恐竜（種類）で決める
 let SPOTMAP=null, SPOT_MODELS=null;
@@ -4800,7 +4768,7 @@ function spotPk(i){ const e=SPOTMAP && SPOTMAP[i|0]; return e? e.pk : null; }
 function spotName(i){   // 名前（同じ種類の ぬりえが いくつか ある時は ①②）
     const d=spotDino(i), nm=((d && d.label)||"").replace(/^\S+\s*/,""), pk=spotPk(i), G=window.NURI_GAME;
     return (pk && G && G.num) ? nm+G.num(pk) : nm; }
-function dexNo(i){ return !(SPOTMAP && SPOTMAP.byCard) ? spotDinoIdx(i)+1 : (i|0)+1; }   // 図鑑の No.（恐竜＝種類の番号／カードを さがす の ばしょごと＝カードの番号）
+function dexNo(i){ return (i|0)+1; }   // 図鑑の No.（たんけん の ばしょごと＝カードの番号）
 function curName(i){ return spotName(i); }
 let voxSmooth=false;   // ボクセルモデルの見た目：true=なめらか（解像度6倍）／false=ボクセル。サイズはどちらも実寸
 function setDigTarget(){
@@ -5813,8 +5781,11 @@ dog.position.set(2,GROUND_Y,2);
 /* ===================================================== * 相棒の登録・切り替え（拡張ポイント） * 将来マスコット等を追加する場合は registerCompanion() を呼ぶだけ。 * registerCompanion("xxx", { label:"🌼 なまえ", builder:()=>モデル(THREE.Group), lines:{...} }); * モデルには userData.legs（脚ピボット配列）、任意で userData.tail / userData.wings を持たせると * 歩行アニメ・尻尾ふり・羽ばたきが自動で適用されます。 * 相棒が1種類だけのときは切り替えUIは自動的に隠れます。 * ===================================================== */
 const COMPANIONS={};
 let companionKind=DEFAULT_KIND;
-let BUDDY_LOCK=null;   // 相棒の固定（ARモデル画面の「たんけん」：表示していたモデルを最後まで相棒にする。null＝固定なし）
-function registerCompanion(key, def){ COMPANIONS[key]=def; refreshBuddyUI(); }
+function noBuddy(){   // 相棒を出さない（きく・なでる・セリフ・相棒えらび・仲間に加わる・しばいぬのレベルアップ も なし）
+    if(TABAR.on) return true;   // たんけん（カードを さがす）
+    return false;
+}
+function registerCompanion(key, def){ COMPANIONS[key]=def; }
 // 喜び動作中（撫で／掘り当て）に頭のヨー（左右）を固定するか（既定＝固定）。
 // 相棒ごとに個別制御したい場合は LOCK_YAW_OVERRIDE にキーを追加（例：LOCK_YAW_OVERRIDE.trex=false）
 const LOCK_YAW_OVERRIDE = {};
@@ -5862,7 +5833,7 @@ function ensureBody(key){   // 相棒のモデル（なめらか）。まだ無�
     VOX_CUR=VOX/6; voxSmooth=true;
     if(key!=="dog") VOX_VARY=true;   // 恐竜の相棒も発掘モデルと同様に目のハイライト＋肌の微陰影を付ける
     let body; try{ body=def.builder(); } finally { VOX_CUR=pv; voxSmooth=ps; VOX_VARY=pvv; }
-    try{ if(window.__dinoPaintApply && !(window.__nuriPlainKey && window.__nuriPlainKey()===key)) window.__dinoPaintApply(key, body); }catch(_){ }   // 相棒にもぬりえの模様を反映（ぬりえなしで たんけん中は貼らない）
+    try{ if(window.__dinoPaintApply) window.__dinoPaintApply(key, body); }catch(_){ }   // 相棒にもぬりえの模様を反映
     scaleBuddyBody(key, body);
     body.updateMatrixWorld(true);
     { const bb=new THREE.Box3().setFromObject(body);  // 全相棒とも足を接地(y=0)＝相棒プテラノドンも他と同じ高さ
@@ -5876,38 +5847,14 @@ function refreshBuddyBodies(){   // 現在の相棒だけ表示（再生成し�
 }
 function activeBody(){ return ensureBody(companionKind) || ensureBody(DEFAULT_KIND); }
 function setCompanion(kind){
-    if(BUDDY_LOCK && COMPANIONS[BUDDY_LOCK]) kind=BUDDY_LOCK;   // 固定中は、どこから呼ばれても固定の相棒のまま
     if(!COMPANIONS[kind]) kind=DEFAULT_KIND;
     companionKind=kind;
     refreshBuddyBodies();                               // 両ボクセル版から現在版を表示（再生成しない）
-    refreshBuddyUI();
     if(typeof isStandby==="function" && isStandby() && typeof bubble!=="undefined" && bubble.say){ try{ bubble.say(line("start"), 2200); }catch(e){} }   // スタンバイ中はその相棒のセリフ
 }
 function line(key){
     const c=COMPANIONS[companionKind]||COMPANIONS[DEFAULT_KIND];
     return (c.lines&&c.lines[key]) || COMPANIONS[DEFAULT_KIND].lines[key];
-}
-// 切り替えUI（相棒が2種類以上あるときだけ表示）
-function refreshBuddyUI(){
-    const order=curBuddyKeys().filter(k=>COMPANIONS[k]);
-    const keys=order;
-    const seg=document.getElementById("segBuddy"), wrap=document.getElementById("optBuddy"), btn=document.getElementById("dBuddy");
-    if(wrap) wrap.style.display = "none";   // 相棒選択はブラウザメニューに出さない（プレイ中のスタンバイで選ぶ）
-    if(btn)  btn.style.display  = "none";
-    if(seg){
-        seg.innerHTML="";
-        keys.forEach(k=>{
-            const b=document.createElement("button");
-            b.dataset.v=k; b.textContent=COMPANIONS[k].label||k;
-            if(k===companionKind) b.classList.add("on");
-            b.onclick=()=>{ setCompanion(k); showCompanionCard(k); if(typeof sfxSelect==="function") sfxSelect(); };   // 選択時にカード表示＋確定音
-            seg.appendChild(b);
-        });
-    }
-    const ask=document.getElementById("dAsk");
-    const cur=COMPANIONS[companionKind]||COMPANIONS[DEFAULT_KIND];
-    if(ask) ask.textContent="聞く";
-    if(btn) btn.textContent="相棒："+((cur.label||"").split(" ")[0]||"🦖");
 }
 
 // ── 相棒パラメータ（各5段階／相棒ごとに1〜5を持つ）──
@@ -5916,6 +5863,7 @@ const DISCOVERY_LV = [0.75, 0.9, 1.0, 1.2, 1.5];  // DISCOVERY（はっけん）
 const SMARTS_LV = [0.6, 0.8, 1.0, 1.3, 1.7];   // SMARTS（かしこさ）：撫でたときの発見確率アップ率の倍率
 function companionStats(){
     if(ldigPlaying()) return { power:POWER_LV[0], discovery:DISCOVERY_LV[0], smarts:SMARTS_LV[0], smartsLv:1 };   // たんけん中：どの相棒でも パワー・はっけん・かしこさ は ぜんぶ 1
+    if(noBuddy()) return { power:POWER_LV[1], discovery:DISCOVERY_LV[1], smarts:SMARTS_LV[1], smartsLv:2 };   // 相棒を出さない時：しばいぬ（固定型）と同じ 2・2・2
     const c=COMPANIONS[companionKind]||COMPANIONS[DEFAULT_KIND];
     const g=v=>Math.max(1,Math.min(5, v||3));
     let pw=c.power, dc=c.discovery, sm=c.smarts;
@@ -5938,7 +5886,7 @@ function resetDogStats(){ dogStats = dogLevelUp ? [1,1,1] : [2,2,2]; }
 const _RARITY_RANK={"超激レア":5,"激レア":4,"レア":3,"プチレア":2,"ノーマル":1};
 // レア以上のクリアで犬パラメータを1つ+1。表示メッセージを返す（対象外はnull）
 function dogLevelUpOnClear(rarity){
-    if(!dogOnly || !dogLevelUp) return null;
+    if(!dogOnly || !dogLevelUp || noBuddy()) return null;
     if((_RARITY_RANK[rarity]||0) < 3) return null;   // プチレア以下は何もしない
     const names=["ちから","はっけん","かしこさ"];
     const cand=[]; for(let i=0;i<3;i++){ if(dogStats[i]<5) cand.push(i); }
@@ -5956,7 +5904,6 @@ function buddyKeyForCard(target, idx){   // カードの相棒：恐竜発掘＝
 }
 // 現在の相棒候補（curBuddyKeys の順：しばいぬ→No.1〜8）
 function buddyCandidates(){
-    if(BUDDY_LOCK && COMPANIONS[BUDDY_LOCK]) return [BUDDY_LOCK];   // 固定中は候補もその相棒だけ
     if(buddyMode!=="unlock") return curBuddyKeys().filter(k=>COMPANIONS[k]);
     return curBuddyKeys().filter(k=>COMPANIONS[k] && (k==="dog" || unlockedBuddies.indexOf(k)>=0));
 }
@@ -5979,9 +5926,7 @@ function updateBuddyStandbyUI(){
         el.style.cssText="position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9996;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;width:min(680px,94vw);box-sizing:border-box;background:rgba(20,16,8,0.82);border:2px solid #e6c26a;border-radius:12px;padding:10px 12px;";
         document.body.appendChild(el); }
     el.innerHTML="";
-    if(BUDDY_LOCK && COMPANIONS[BUDDY_LOCK]){   // 相棒の固定中（たんけん）：相棒えらびは出さない
-        if(companionKind!==BUDDY_LOCK) setCompanion(BUDDY_LOCK);
-        if(!tabarNoBuddy()){ const lab=document.createElement("div"); lab.textContent="相棒："+(COMPANIONS[BUDDY_LOCK].label||BUDDY_LOCK); lab.style.cssText="color:#e6c26a;font:bold 14px sans-serif;width:100%;text-align:center;"; el.appendChild(lab); }   // 相棒を出さない たんけんでは「相棒：〇〇」も出さない
+    if(noBuddy()){   // 相棒を出さない：相棒えらびは出さない（スタートだけ）
         const start=document.createElement("button"); start.textContent="▶ スタート";
         start.style.cssText="font:bold 14px sans-serif;padding:8px 18px;border-radius:10px;border:2px solid #ffd86a;background:#4a3d17;color:#fff;cursor:pointer;width:100%;margin-top:8px;";
         start.onclick=()=>{ taAdvance(); };
@@ -6083,7 +6028,7 @@ function syncPaintCompanions(){
         if(!c){ c=Object.assign({}, base); delete c.body; c.species=sp; COMPANIONS[pk]=c; }
         const num=G.num(pk); c.label=(base.label||sp)+num; c.fullName=(base.fullName||sp)+num;   // 名前に ①② をつける（同じ種類が いくつか ある時）
         try{ G.applyStats(pk); }catch(_){ } }   // その ぬりえの ステータス
-    if(!COMPANIONS[companionKind]) setCompanion(DEFAULT_KIND); else refreshBuddyUI();
+    if(!COMPANIONS[companionKind]) setCompanion(DEFAULT_KIND);
     try{ if(typeof updateBuddyStandbyUI==="function") updateBuddyStandbyUI(); }catch(_){ }
 }
 window.__nuriPaintsChanged=()=>{ try{ syncPaintCompanions(); }catch(e){ console.warn("[ぬりえ] 相棒", e); } };
@@ -6163,7 +6108,7 @@ function makeBuddyRandomBtnTex(){
 }
 function buddyRandomWanted(){   // 「カードをひく」を出す場面（手のひらの開け閉めは のぞく）
     const inStandby = (typeof gamePhase==="function" && gamePhase()==="standby");
-    return questXR() && inStandby && (typeof buddyRandom!=="undefined" && buddyRandom) && !dogOnly && !(!GAME.challenge && onlyDogBuddy()) && !(typeof _sceneDimmed!=="undefined" && _sceneDimmed);   // ランダムモードのみ・選択パネルの直下／TA・コレクションで候補が犬だけ／暗転中は非表示
+    return questXR() && inStandby && !noBuddy() && (typeof buddyRandom!=="undefined" && buddyRandom) && !dogOnly && !(!GAME.challenge && onlyDogBuddy()) && !(typeof _sceneDimmed!=="undefined" && _sceneDimmed);   // ランダムモードのみ・選択パネルの直下／TA・コレクションで候補が犬だけ／暗転中は非表示
 }
 function updateBuddyRandomBtn(){
     const show = buddyRandomWanted() && DEX_PALM.open;   // 手のひらで開け閉め（図鑑と同じ）
@@ -6253,7 +6198,7 @@ function placeBuddyPanels(){   // 「カードをひく」「相棒えらび」�
 function buddyGridWanted(){   // 「相棒えらび」を出す場面（手のひらの開け閉めは のぞく）
     // スタンバイのみ（リザルト→スタンバイでも正しく判定。DOM相棒UIと同じ gamePhase を使用）
     const inStandby = (typeof gamePhase==="function" && gamePhase()==="standby");
-    return questXR() && inStandby && !dogOnly && !(GAME.challenge && GAME.chLockBuddy) && !(!GAME.challenge && onlyDogBuddy()) && !(typeof _sceneDimmed!=="undefined" && _sceneDimmed);   // チャレンジ1ターン目は犬固定／TA・コレクションで候補が犬だけ／暗転中は非表示
+    return questXR() && inStandby && !noBuddy() && !dogOnly && !(GAME.challenge && GAME.chLockBuddy) && !(!GAME.challenge && onlyDogBuddy()) && !(typeof _sceneDimmed!=="undefined" && _sceneDimmed);   // チャレンジ1ターン目は犬固定／TA・コレクションで候補が犬だけ／暗転中は非表示
 }
 function updateBuddyGridVR(){
     const show = buddyGridWanted() && DEX_PALM.open;   // 手のひらで開け閉め（図鑑と同じ）
@@ -6667,6 +6612,7 @@ const GAME = {
 };
 let chosenMode="challenge", chosenTool="wide";
 let rarityOn=false;      // 既定：レア度なし（獲得カードはランダム）
+let colTimed=false;      // じっくりコレクションで時間を計測する（計測しない＝タイム・TOP5・記録なし、カードは レア度なし と同じ）
 
 /* 難易度：ティア0(易)→7(難)。探知半径↓ / 必要掘り回数↑ / 犬の信頼度↓ / 遠く */
 function difficulty(tier){
@@ -6748,7 +6694,7 @@ function spawnTarget(tier, forcedIdx=null){
     }
     const marker = makeMarker(); marker.position.copy(pos); marker.scale.multiplyScalar(ldigPlaying() ? 1 : fieldScale());   // たんけん中は どの さがしかたも同じ大きさ
     // ボクセルの「掘れるブロック」＋照準時の枠線
-    const fs=ldigPlaying() ? TABAR_CFG.digBlockFs : Math.min(1.0, fieldScale())*0.9;   // たんけん中は「そのばで ぐるっと」と同じ大きさ（さがす ばしょの ひろさで変えない）    // ブロックの一辺を1.5倍。あたり判定もこのブロックで拡大（カードを さがす：カードと同じくらい）
+    const fs=ldigPlaying() ? TABAR_CFG.digBlockFs : Math.min(1.0, fieldScale())*0.9;   // たんけん中は いつも同じ大きさ（ワールドの広さで変えない）    // ブロックの一辺を1.5倍。あたり判定もこのブロックで拡大（カードを さがす：カードと同じくらい）
     const block=new THREE.Mesh(new THREE.BoxGeometry(DIG_BLOCK*fs, DIG_BLOCK*0.7*fs, DIG_BLOCK*fs),
         new THREE.MeshStandardMaterial({color:0x6b5236, roughness:1, transparent:true, opacity:0, depthWrite:false}));
     block.position.set(pos.x, pos.y+DIG_BLOCK*0.35*fs, pos.z); stage.add(block);
@@ -6783,15 +6729,6 @@ function clearTargets(){
 // 全8ポイントを同時に出す（どの順でも掘れる）
 function spawnAllTargets(){
     clearTargets();
-    if(GAME.challenge && GAME.ch && GAME.ch.turn===1 && tabarCard()){   // 1ターン目（カードを さがす）：5枚のカードだけ使う。最初は見つかっていない（カードを映して近づくと見つかる）
-        chTurn1Idxs().forEach(ix=>{ spawnTarget(ix, ix); });
-        return;
-    }
-    if(GAME.challenge && GAME.ch && GAME.ch.turn===1 && tabarRound()){   // 1ターン目（そのばで ぐるっと）：まわりの円の上に5点・最初から発見済み
-        const idxs=chTurn1Idxs(), P=roundSpots(idxs.length);
-        idxs.forEach((ix,k)=>{ const t=spawnTarget(ix, ix); if(t){ moveTargetTo(t, P[k]); if(typeof discoverTarget==="function") discoverTarget(t, true); } });
-        return;
-    }
     if(GAME.challenge && GAME.ch && GAME.ch.turn===1){   // 1ターン目
         const H=camera.getWorldPosition(new THREE.Vector3());
         // 恐竜：プレイヤーから約1.7〜2.0mの円周上に5点（スター無し）
@@ -7583,7 +7520,7 @@ function digDinoKeepAwayGame(cont, dt){
     const sp=vr ? KEEP_AWAY.speedEye : KEEP_AWAY.speedGame; digDinoAwayAdd(cont, D.x*sp, D.z*sp);
 }
 // ---- 掘り出した恐竜の うごき（たんけん・ヘッドセットのVR/AR・画面操作で発掘する 共通）----
-//   （すべての たんけん：あるいて さがす・そのばで ぐるっと・カードを さがす／ゲーム：ヘッドセット・画面操作で発掘する）
+//   （たんけん：カードを さがす／ゲーム：ヘッドセット・画面操作で発掘する）
 //   気づく：恐竜の視界（前 左右90°・「体長×1.6」と DINO_FACE.noticeMin(m) の大きい方。プテラノドンは 体長×1.6 を3倍）に プレイヤーが入った時
 //   とまる：その場から動かない。気づいたら こちらを向いて のぞき込む（ゲームは 近づく）。見おわったら においを かいだり ゆっくり よそを向いたりして、
 //           少したったら また見る。気づいていない時は、じっとしたり、ゆっくり向きを変えたり、においを かいだりする
@@ -7867,10 +7804,10 @@ let dogCelebrateT=0;
 const HINT_WAIT_MS=3500;   // ヒント地点で待つ時間
 // 犬に「聞く」＝場所ヒント。信頼度に応じて当たり/はずれ。教えた場所へ行って少し待つ。
 function askDog(){
+    if(noBuddy()) return;
     if(typeof holo!=="undefined"&&holo&&holoFreezeTime) return;   // 図鑑カード表示中（止まる設定の時のみ抑制）は不可（暗転中）
     if(GAME.complete) return;   // コンプリート後は反応しない
     if(!GAME.active) return;
-    if(tabarCard() && !(GAME.mode==="time" && TA.state!=="run")){ sfxBark(); bubble.say("カードを さがしてね！ ちかくに いくと わかるよ", 2400); return; }   // カードを さがす：カードの場所は映すまで分からない
     // タイムアタックの計測中以外は「終わったよ」の反応にする
     if(GAME.mode==="time" && TA.state!=="run"){
         sfxBark();
@@ -8092,6 +8029,7 @@ function applyAutoForTarget(){   // 発掘対象/モード切替時の推奨プ�
     segSelect("segStar","on");        starEnabled=true;                  // スター：あり
     segSelect("segToolSwap","off");   toolSwapAllowed=false;             // 道具の持ち替え：持ち替えない
     segSelect("segHoloFreeze","off"); holoFreezeTime=false;             // 図鑑カード表示中の時間：止まらない
+    segSelect("segColTime","off");    colTimed=false;                    // じっくりコレクションの時間の計測：計測しない
     setDigDinoMove("move");                                              // 掘り出した恐竜の動き：あるく
     {
         segSelect("segRarity","on");      rarityOn=true;                // レア度：あり
@@ -8121,7 +8059,7 @@ function applyChallengePreset(){   // 発掘チャレンジの自動設定。必
 function updateRecoVisibility(){   // オン=最小項目のみ表示／オフ=全項目表示
     const on=recoOn;
     const show=(id,vis)=>{ const e=document.getElementById(id); if(e) e.style.display=vis?"":"none"; };
-    const isChallenge=(chosenMode==="challenge");
+    const isChallenge=(chosenMode==="challenge"), isCol=(chosenMode==="collect");
     if(isChallenge) applyChallengePreset();
     if(on && !isChallenge){
         // 表示：おすすめ・モード
@@ -8130,6 +8068,7 @@ function updateRecoVisibility(){   // オン=最小項目のみ表示／オフ=�
         show("optTimeLimit",false);
         show("optToolSwap",false); toolSwapAllowed=false; segSelect("segToolSwap","off");   // オンは非表示＝必ず持ち替えない
         show("optHoloFreeze",false); holoFreezeTime=false; segSelect("segHoloFreeze","off");   // オンは非表示＝止まらない（おすすめ）
+        show("optColTime",false); colTimed=false; segSelect("segColTime","off");   // オンは非表示＝計測しない
         show("optDinoSize", true);   // 恐竜の大きさ：おすすめ設定オンでも 表示
         show("optDinoIdle", true);   // 生まれた恐竜が 歩き出すまで：おすすめ設定オンでも 表示
         show("optDinoMove",false); setDigDinoMove("move");   // オンは非表示＝あるく
@@ -8137,8 +8076,10 @@ function updateRecoVisibility(){   // オン=最小項目のみ表示／オフ=�
         show("worldSizeOpt", true);
     } else {
         // オフ：全項目を表示（dogOnly/candidateの相互排他は各トグルで制御）
-        show("optMode",true); show("optRarity",true); show("optBuddyMode",true);
-        show("optDogLevel", dogOnly); show("optBuddyPool", !dogOnly);
+        let buddyOff=false;
+        show("optColTime", isCol);   // じっくりコレクションのときだけ
+        show("optMode",true); show("optRarity", !(isCol && !colTimed)); show("optBuddyMode", !buddyOff);   // コレクションで計測しない時は レア度なし と同じ（項目を出さない）
+        show("optDogLevel", dogOnly && !buddyOff); show("optBuddyPool", !dogOnly && !buddyOff);
         show("optStar",true); show("optCardShow",true);
         show("optToolSwap", true);   // おすすめオフのときだけ表示・切替可
         show("optHoloFreeze", true);
@@ -8149,7 +8090,7 @@ function updateRecoVisibility(){   // オン=最小項目のみ表示／オフ=�
         show("worldSizeOpt", true);
     }
     if(isChallenge){   // 発掘チャレンジ：必須6項目は常にロック。5項目はおすすめオンで非表示／オフで表示・変更可
-        ["optHoloFreeze","optCardShow","optRarity","optBuddyMode","optBuddyPool","optStar","optDogLevel"].forEach(id=>show(id,false));
+        ["optHoloFreeze","optCardShow","optRarity","optBuddyMode","optBuddyPool","optStar","optDogLevel","optColTime"].forEach(id=>show(id,false));
         if(recoOn){ ["optTimeLimit","optToolSwap","optDinoMove"].forEach(id=>show(id,false)); }
         else {
             show("optTimeLimit",true);   // 3ターン目の制限時間
@@ -8211,11 +8152,14 @@ function updateRsInfo(){   // 恐竜の大きさの表示（スライダーの�
   paintDinoIdle(); }
 // メニュー項目の並び替え（order の順に並べる）
 (function(){
-    const order=["optReco","optDinoMove","optMode","optTimeLimit","optHoloFreeze","optCardShow","optRarity","optBuddyMode","optDogLevel","optBuddy","optBuddyPool","optStar","optToolSwap","worldSizeOpt","optDinoSize","optDinoIdle"];
+    const order=["optReco","optDinoMove","optMode","optTimeLimit","optColTime","optHoloFreeze","optCardShow","optRarity","optBuddyMode","optDogLevel","optBuddyPool","optStar","optToolSwap","worldSizeOpt","optDinoSize","optDinoIdle"];
     const first=document.getElementById(order[0]); const parent=first&&first.parentNode; if(!parent) return;
     order.forEach(id=>{ const el=document.getElementById(id); if(el && el.parentNode===parent) parent.appendChild(el); });   // .cardgridの子は全てoptなので順に末尾へ動かせば指定順になる
 })();
 if(typeof updateRsInfo==="function") updateRsInfo();
+document.querySelectorAll("#segColTime button").forEach(b=>b.onclick=()=>{ segSelect("segColTime", b.dataset.v); colTimed=(b.dataset.v==="on"); updateRecoVisibility(); });   // じっくりコレクションの時間の計測（計測しない時は レア度の項目を出さない）
+document.querySelectorAll("#segRarity button").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#segRarity button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); rarityOn=(b.dataset.v==="on"); });
+document.querySelectorAll("#segBuddyPool button").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#segBuddyPool button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); buddyMode=(b.dataset.v==="unlock")?"unlock":"all"; });
 document.querySelectorAll("#segCardShow button").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#segCardShow button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); cardShown=(b.dataset.v==="on"); });
 // ワールドサイズUI
 function updateWorldSizeUI(){ if(typeof loadBarRefresh==="function") loadBarRefresh();
@@ -8388,8 +8332,8 @@ function startGame(desktop){
     menu.style.display="none";
     updateGoal(); updateToolLabel(); refreshToolModel(); dexPanel.draw(); updateTAButton();
     bubble.say(line("start"), 2600);
-    if(TABAR.on){ showCenterHint(tabarNoBuddy() ? "ひかっている ブロックを タッチで ほる" : "あるいて はっくつ ポイントを さがそう\nひかっている ブロックを タッチで ほる・あいぼうを タッチで なでる", 4600); }
-    else if(IS_TOUCH && desktop){ showCenterHint("左で移動／右をなぞって見回す／ブロックをタップで発掘・相棒をタップでなでる", 4600); }
+    if(TABAR.on){ showCenterHint("ひかっている ブロックを タッチで ほる", 4600); }
+    else if(IS_TOUCH && desktop){ showCenterHint("左で移動／右をなぞって見回す／ブロックをタップで発掘"+(noBuddy()? "" : "・相棒をタップでなでる"), 4600); }
     if(typeof updateBuddyStandbyUI==="function") updateBuddyStandbyUI();
     unlockAudio();
 }
@@ -8478,7 +8422,6 @@ const worldHud=(function(){
     cardMesh.renderOrder=705; cardMesh.position.set(1.24,0,0.02); cardMesh.visible=false; mesh.add(cardMesh);   // 獲得カード（暗幕より手前）
     function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
         ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
-    let expOn=false;   // たんけんのリザルト（1ページだけ）を表示中
     function bg(bottomY){ ctx.clearRect(0,0,768,1240);
         const h=(bottomY? Math.max(80, bottomY-24) : 1192);   // bottomY指定時はそこまでの短い板（上辺=24は固定）
         ctx.fillStyle="rgba(10,7,26,0.90)"; rr(24,24,720,h,40); ctx.fill();
@@ -8508,48 +8451,17 @@ const worldHud=(function(){
                 lines.forEach((ln,i)=>ctx.fillText(ln,384,sy+i*lh)); }
             tex.needsUpdate=true; mesh.visible=true;
         },
-        drawResults(score, found, list, calc){ expOn=false; resData={score, found, list, calc}; resPage=(typeof cardShown!=="undefined"&&!cardShown)?1:0; this.renderResultPage(); },
-        drawCollectResult(time, list, card){   // コレクションのリザルト（クリアタイム／TOP5／カード）
-            expOn=false; colData={time, list, card}; colPage=(typeof cardShown!=="undefined"&&!cardShown)?1:0; this.renderCollectPage();
+        drawResults(score, found, list, calc){ resData={score, found, list, calc}; resPage=(typeof cardShown!=="undefined"&&!cardShown)?1:0; this.renderResultPage(); },
+        drawCollectResult(time, list, card){   // コレクションのリザルト（クリアタイム／TOP5／カード）。time＝null：計測しない（「コンプリート！」とカードの1ページだけ）
+            colData={time, list, card}; colPage=(time!=null && typeof cardShown!=="undefined" && !cardShown)?1:0; this.renderCollectPage();
         },
-        // たんけん（ARモデル画面の「🗺 たんけん」）のリザルト：ポイント・タイムだけの1ページ（カード・相棒・TOP5は出さない）
-        //   o.kind："time"（じかんまで さがす）／"collect"（ぜんぶ みつける）／"ch"（3かい ちょうせん。chFinal＝3回目）
-        drawExplore(o){
-            expOn=true; resData=null; colData=null; resPage=0; colPage=0;
-            if(window.__resultBuddy) window.__resultBuddy.clear();
-            const vr=!GAME.desktop, rowsN=(o.kind==="ch" && o.chFinal)? 3 : 0;
-            const bottom = o.kind==="collect" ? (vr? 300 : 250) : (o.kind==="ch" && o.chFinal) ? (vr? 640 : 600) : (vr? 352 : 312);
-            bg(bottom); ctx.textAlign="center"; ctx.textBaseline="middle";
-            const bigNum=(num, unit, cy, col)=>{ const t=String(num); ctx.textAlign="left"; ctx.font="bold 96px sans-serif"; const nw=ctx.measureText(t).width; ctx.font="bold 48px sans-serif"; const uw=ctx.measureText(unit).width;
-                const sx=384-(nw+uw)/2; ctx.fillStyle=col||"#fff"; ctx.font="bold 96px sans-serif"; ctx.fillText(t,sx,cy); ctx.font="bold 48px sans-serif"; ctx.fillText(unit,sx+nw,cy+12); ctx.textAlign="center"; };
-            const lx=100, rx=680;
-            const row=(label,val,y)=>{ ctx.fillStyle="rgba(226,216,255,.9)"; ctx.font="bold 30px sans-serif"; ctx.textAlign="left"; ctx.fillText(label,lx,y); ctx.textAlign="right"; ctx.fillText(val,rx,y); ctx.textAlign="center"; };
-            const calc=(y)=>{ row("発掘ポイント","+"+(o.digPts||0),y); row("時間ボーナス（残り"+(o.secs||0)+"秒）","+"+(o.timeBonus||0),y+44);
-                ctx.strokeStyle="rgba(216,180,106,.5)"; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(lx,y+70); ctx.lineTo(rx,y+70); ctx.stroke();
-                ctx.fillStyle="#ffe066"; ctx.font="bold 34px sans-serif"; ctx.textAlign="left"; ctx.fillText("合計",lx,y+96); ctx.textAlign="right"; ctx.fillText((o.score||0)+" pt",rx,y+96); ctx.textAlign="center"; return y+96; };
-            let advY, adv="右トリガー2回でおわる";
-            if(o.kind==="collect"){
-                ctx.fillStyle="#f0d98a"; ctx.font="bold 40px sans-serif"; ctx.fillText("コレクション結果",384,78);
-                bigNum((+o.time||0).toFixed(1)," 秒",168,"#8ff0ff"); advY=262;
-            } else if(o.kind==="ch" && o.chFinal){
-                ctx.fillStyle="#ffcdea"; ctx.font="bold 40px sans-serif"; ctx.fillText("発掘チャレンジ終了！",384,78);
-                bigNum(o.chTotal||0," pt",168);
-                let y=252; for(let i=0;i<rowsN;i++){ row((i+1)+"ターン目",((o.chScores||[])[i]||0)+" pt",y); y+=42; }
-                ctx.fillStyle="rgba(200,190,240,.75)"; ctx.font="bold 24px sans-serif"; ctx.fillText("― 3ターン目の計算 ―",384,y+14);
-                advY=calc(y+52)+52;
-            } else {
-                ctx.fillStyle="#8ff0ff"; ctx.font="bold 44px sans-serif"; ctx.fillText(o.kind==="ch"? (o.chTurn+"ターン目 完了！") : "タイムアタック結果",384,78);
-                advY=calc(150)+52; if(o.kind==="ch") adv="右トリガー2回でこのターンをおわる";
-            }
-            if(vr){ ctx.textAlign="center"; ctx.fillStyle="rgba(226,216,255,.85)"; ctx.font="24px sans-serif"; ctx.fillText(adv,384,advY); }
-            tex.needsUpdate=true; mesh.visible=true;
-        },
-        toggleCollectPage(){ if(expOn) return colPage; if(typeof holo!=="undefined"&&holo) return colPage; if(!colData||(typeof cardShown!=="undefined"&&!cardShown)) return colPage; colPage=colPage?0:1; this.renderCollectPage(); if(typeof updateResultBtn==="function") updateResultBtn(); return colPage; },
+        toggleCollectPage(){ if(typeof holo!=="undefined"&&holo) return colPage; if(!colData||colData.time==null||(typeof cardShown!=="undefined"&&!cardShown)) return colPage; colPage=colPage?0:1; this.renderCollectPage(); if(typeof updateResultBtn==="function") updateResultBtn(); return colPage; },
         collectPage(){ return colPage; },
         renderCollectPage(){
             if(!colData) return; const d=colData;
             bg(); ctx.textAlign="center"; ctx.textBaseline="middle";
-            if(colPage===0){
+            if(colPage===0 && d.time==null){ ctx.fillStyle="#f0d98a"; ctx.font="bold 80px sans-serif"; ctx.fillText("コンプリート！",384,112); }   // 計測しない：タイムの代わり
+            else if(colPage===0){
                 // 数字は大きく「秒」は半分。文言（コンプリート/クリアタイム）は表示しない・上詰め
                 const numTxt=d.time.toFixed(1);
                 ctx.textAlign="left"; ctx.textBaseline="middle";
@@ -8559,7 +8471,9 @@ const worldHud=(function(){
                 ctx.fillStyle="#8ff0ff"; ctx.font="bold 96px sans-serif"; ctx.fillText(numTxt, sx, 110);
                 ctx.font="bold 48px sans-serif"; ctx.fillText(" 秒", sx+nw, 122);
                 ctx.textAlign="center";
-                if(d.card){
+            }
+            if(colPage===0){
+                if(d.card && (typeof cardShown==="undefined" || cardShown)){
                     ctx.fillStyle=RARITY_COL[d.card.rarity]||"#fff"; ctx.font="bold 30px sans-serif";
                     ctx.fillText("獲得カード",384,190);
                     const im=cardImage(curTarget, d.card.idx, null, true);   // 獲得カード＝相棒として獲得＝ぬり絵あり
@@ -8593,7 +8507,7 @@ const worldHud=(function(){
             }
             tex.needsUpdate=true; mesh.visible=true;
         },
-        toggleResultsPage(){ if(expOn) return resPage; if(typeof holo!=="undefined"&&holo) return resPage; if(typeof cardShown!=="undefined"&&!cardShown) return resPage; resPage=resPage?0:1; this.renderResultPage(); if(typeof updateResultBtn==="function") updateResultBtn(); return resPage; },
+        toggleResultsPage(){ if(typeof holo!=="undefined"&&holo) return resPage; if(typeof cardShown!=="undefined"&&!cardShown) return resPage; resPage=resPage?0:1; this.renderResultPage(); if(typeof updateResultBtn==="function") updateResultBtn(); return resPage; },
         resultPage(){ return resPage; },
         renderResultPage(){
             if(!resData) return; const d=resData;
@@ -9066,7 +8980,6 @@ function chApplyTurn(n){   // ターン開始前の設定（時間・スター�
 // ターン結果の付与（taFinishから）：ターン得点を記録し相棒を1体獲得
 function chOnTurnFinish(score){
     GAME.ch.scores.push(score);
-    if(ldigPlaying()){ GAME.ch.lastBuddyName=null; GAME.ch.buddyNew=false; return; }   // たんけん：相棒は固定（加わらない・獲得しない）
     const idx = chPickBuddyIdx(score, GAME.ch.turn);
     let buddyKey=null, buddyName=null;
     const _bset=DINOS;
@@ -9107,18 +9020,10 @@ function chWeightedRarity(center){   // 中心60%・隣±20%（端は中心へ�
     return center;
 }
 function chTaFinishResults(score, calc){   // チャレンジ：ターン結果（1・2＝相棒カード／3＝集計＋今回の獲得カード）
-    const _tk=ldigPlaying(), _up=_tk && GAME.targets.length>0;   // たんけん：ブロックが のこっている＝タイムアップ（沈んで消える。tkEnd）
-    if(!_tk){ clearTargets(); if(typeof clearStarPoint==="function") clearStarPoint(); }
-    TA.state="results"; TA.lockUntil=performance.now()+1500; if(!_tk && typeof sfxTimeUp==="function") sfxTimeUp();
+    clearTargets(); if(typeof clearStarPoint==="function") clearStarPoint();
+    TA.state="results"; TA.lockUntil=performance.now()+1500; if(typeof sfxTimeUp==="function") sfxTimeUp();
     chOnTurnFinish(score);
     const turn=GAME.ch.turn, total=GAME.ch.scores.reduce((a,b)=>a+b,0);
-    if(_tk){   // たんけん：ポイントだけ（カード・相棒・TOP5・記録なし）。結果は 自動で出さない（おわりの演出 → 「📋 けっかを みる」→ つぎの ターンへ）
-        tkEnd("ch", _up ? "timeup" : "complete", { score, digPts:calc.digPts, secs:calc.secs, timeBonus:calc.timeBonus, turn, scores:GAME.ch.scores.slice(), total, final:(turn>=3) });
-        if(typeof updateWorldHud==="function") updateWorldHud();
-        if(typeof updateResultBtn==="function") updateResultBtn();
-        updateGoal(); updateTAButton();
-        return;
-    }
     let card, cardTarget;
     if(turn>=3){   // 最終：今回の獲得カード＝合計ポイントを chCenterRarityT3 に通した中心レア度＋中心60%・隣±20%。掘る対象のカード（恐竜は重複可）
         const rar=chWeightedRarity(chCenterRarityT3(total));
@@ -9163,7 +9068,7 @@ function taFinish(){
     const card=acquireCard(score);                    // スコアに応じてカード獲得
     if(typeof cardRevealFX==="function") setTimeout(()=>cardRevealFX(rarityOn?scoreRarity(score):card.rarity), 250);   // 演出はスコア帯基準（レア度なしは別途激レア固定）
     GAME.dogLvMsg = dogLevelUpOnClear(scoreRarity(score));   // 犬レベルアップ表示
-    { const tg=(GAME.digTarget)?GAME.digTarget:curTarget; pickCardPk(tg, card.idx); const bk=buddyKeyForCard(tg, card.idx); GAME.buddyNew=!!(bk && bk!=="dog" && unlockedBuddies.indexOf(bk)<0); if(bk) unlockBuddy(bk); }   // 相棒候補に追加（重複しない）＋今回新規か記録
+    { const tg=(GAME.digTarget)?GAME.digTarget:curTarget; pickCardPk(tg, card.idx); const bk=noBuddy() ? null : buddyKeyForCard(tg, card.idx); GAME.buddyNew=!!(bk && bk!=="dog" && unlockedBuddies.indexOf(bk)<0); if(bk) unlockBuddy(bk); }   // 相棒候補に追加（重複しない）＋今回新規か記録
     { const tg=(GAME.digTarget)?GAME.digTarget:curTarget; cardImage(tg, card.idx, ()=>{ if(TA.state==="results") worldHud.renderResultPage(); }, true); }
     worldHud.drawResults(score, found, loadTA(), {digPts, secs, timeBonus, card});   // 2ページ（ポイント+カード/全体スコア）
     if(typeof updateWorldHud==="function") updateWorldHud();   // 突入直後に前方へ即配置
@@ -9203,34 +9108,36 @@ function collectionFinish(){   // ④コレクションのクリア（全8種）
         updateGoal(); updateTAButton();
         return;
     }
-    recordCollection(sec);
+    const timed=colTimed;   // 計測しない：タイム・TOP5・記録なし／カードは レア度なし と同じ／しばいぬのレベルアップなし
+    GAME.colNoTime=!timed;
+    if(timed) recordCollection(sec);
     if(typeof clearStarPoint==="function") clearStarPoint();
     GAME.complete=true;
-    GAME.dogLvMsg = dogLevelUpOnClear(collectRarityByTime(sec));   // 犬レベルアップ表示
+    GAME.dogLvMsg = timed ? dogLevelUpOnClear(collectRarityByTime(sec)) : "";   // 犬レベルアップ表示
     let card;
-    if(!rarityOn){ const idx=pickFromDugThisRun(); card={ idx, rarity: cardRarityOf(idx) }; }        // レア度なし：その回に掘れた対象からランダム（無ければ全対象）
+    if(!rarityOn || !timed){ const idx=pickFromDugThisRun(); card={ idx, rarity: cardRarityOf(idx) }; }        // レア度なし：その回に掘れた対象からランダム（無ければ全対象）
     else { const idx=pickByRarityUnowned(collectRarityByTime(sec)); card={ idx, rarity: cardRarityOf(idx) }; }   // レア度あり：基準→下位の未獲得
-    { pickCardPk(curTarget, card.idx); const bk=buddyKeyForCard(curTarget, card.idx); GAME.buddyNew=!!(bk && bk!=="dog" && unlockedBuddies.indexOf(bk)<0); if(bk) unlockBuddy(bk); }   // 相棒候補に追加（重複しない）＋今回新規か記録
-    if(typeof cardRevealFX==="function") setTimeout(()=>cardRevealFX(rarityOn?collectRarityByTime(sec):card.rarity), 250);   // 演出はタイム帯基準（レア度なしは別途激レア固定）
+    { pickCardPk(curTarget, card.idx); const bk=noBuddy() ? null : buddyKeyForCard(curTarget, card.idx); GAME.buddyNew=!!(bk && bk!=="dog" && unlockedBuddies.indexOf(bk)<0); if(bk) unlockBuddy(bk); }   // 相棒候補に追加（重複しない）＋今回新規か記録
+    if(typeof cardRevealFX==="function") setTimeout(()=>cardRevealFX(!timed ? "激レア" : rarityOn ? collectRarityByTime(sec) : card.rarity), 250);   // 演出はタイム帯基準（レア度なし・計測しないは激レア相当）
     cardImage(curTarget, card.idx, ()=>{ if(GAME.complete) worldHud.renderCollectPage(); }, true);
-    if(typeof worldHud!=="undefined" && worldHud.drawCollectResult) worldHud.drawCollectResult(GAME.lastColTime, loadCol(), card);
+    if(typeof worldHud!=="undefined" && worldHud.drawCollectResult) worldHud.drawCollectResult(timed ? GAME.lastColTime : null, loadCol(), card);
     if(typeof updateWorldHud==="function") updateWorldHud();   // 突入直後に前方へ即配置
     updateGoal(); updateTAButton();
 }
-// ===================================================== * たんけん（あるいて さがす・そのばで ぐるっと・カードを さがす）の おわり * =====================================================
+// ===================================================== * たんけん（カードを さがす）の おわり * =====================================================
 //   コンプリート／タイムアップ → ① おわりの演出（暗くしない。コンプリート＝掘り出した恐竜が いっせいに ジャンプ／タイムアップ＝のこりの ブロックが 沈んで消える）
 //   → ② ながめる（恐竜は そのまま。下の「📋 けっかを みる」「🦖 みんな あつまれ」・上の「🏁 おしまい」）
-//   → ③ 結果パネル（暗くする。👀 もどって みる／🔁 もういちど（ちょうせん 1・2ターンめ＝▶ つぎの ターンへ）／おわる）
+//   → ③ 結果パネル（暗くする。👀 もどって みる／🔁 もういちど／おわる）
 //   重くしない：結果パネル・演出の文字と星は はじめから HTML にある。カードの画像は カウントダウンの時に 作って よみこんでおく。恐竜の大きさは 生まれた時に 測ったものを使う
 const TKEND={ fxMs:2600, hatchWaitMs:5000, settleMs:300, sinkMs:1000, hopGapMs:180,
     gatherSpeed:2.2,    // みんな あつまれ：走る速さ（歩く速さの何倍）
     gatherArc:2.6,      // みんな あつまれ：ならぶ 弧の角度（ラジアン≒150°。これに おさまるよう 半径を広げる）
     gatherR:[1.6,6.0],  // みんな あつまれ：頭を そろえる 半径(m)の はんい
     gatherGap:0.35 };   // みんな あつまれ：となりとの すきま(m)
-var TK=null;   // おわった たんけん：{ kind:"collect"|"time"|"ch", why:"complete"|"timeup", d:結果, t0, ready, fx:演出が はじまった, sink:[沈むブロック] }（var＝はじめの読み込み中に参照しても落ちない）
+var TK=null;   // おわった たんけん：{ kind:"collect"|"time", why:"complete"|"timeup", d:結果, t0, ready, fx:演出が はじまった, sink:[沈むブロック] }（var＝はじめの読み込み中に参照しても落ちない）
 function tkEnded(){ return !!(TK && TK.fx && ldigPlaying()); }   // 演出が はじまった後（ボタン・「おしまい」を出す）
 function tkDinoCount(){ let n=0; (dinoDigModels||[]).forEach(c=>{ if(c && c.visible && c.userData.settled) n++; }); return n; }   // あつめられる恐竜（出て 着地した）
-function tkEnd(kind, why, d){   // たんけんが おわった（collectionFinish・taFinish・chTaFinishResults から）。結果パネルは 自動で出さない
+function tkEnd(kind, why, d){   // たんけんが おわった（collectionFinish・taFinish から）。結果パネルは 自動で出さない
     const now=performance.now();
     if(TK) for(const s of TK.sink){ try{ stage.remove(s.o); }catch(_){ } }
     TK={ kind, why, d:d||{}, t0:now, ready:0, fx:false, sink:[], sinkT0:now };
@@ -9268,8 +9175,7 @@ function tkTick(now){   // 毎フレーム（おわった後だけ）
 function tkFxStart(){   // ① おわりの演出
     if(!TK) return; TK.fx=true;
     const d=TK.d, up=(TK.why==="timeup"); let t, sub;
-    if(TK.kind==="ch"){ const n=d.turn||1; t= up ? "タイムアップ！" : (n>=3 ? "チャレンジ クリア！" : n+"ターンめ クリア！"); sub= n>=3 ? "チャレンジ おしまい" : n+"ターンめ おしまい"; }
-    else if(up){ t="タイムアップ！"; sub="8こ のうち "+(d.found||0)+"こ みつけたよ"; }
+    if(up){ t="タイムアップ！"; sub="8こ のうち "+(d.found||0)+"こ みつけたよ"; }
     else { t="コンプリート！"; sub="ぜんぶ みつけたよ！"; }
     qfxShow(document.getElementById("tkFx"), t, sub, up);
     try{ (up ? sfxTimeUp : sfxComplete)(); }catch(_){ }
@@ -9349,14 +9255,11 @@ function tkResOpen(){   // ③ 結果パネル（暗くする）
     const ptRows=()=>[["はっくつ ポイント","+"+(d.digPts||0)],["じかん ボーナス（のこり "+(d.secs||0)+" びょう）","+"+(d.timeBonus||0)],["ごうけい",(d.score||0)+" pt",true]];
     let title, lbl="", num="", rows=[];
     if(TK.kind==="collect"){ title="🏆 コンプリート！"; lbl="ぜんぶ みつけた じかん"; num=(+d.time||0).toFixed(1)+"<small>びょう</small>"; }
-    else if(TK.kind==="time"){ title=up ? "⏱ タイムアップ！" : "🏆 コンプリート！"; lbl="とくてん"; num=(d.score||0)+"<small>pt</small>"; rows=ptRows(); }
-    else if(d.final){ title="🏆 チャレンジ おしまい！"; lbl="3ターンの ごうけい"; num=(d.total||0)+"<small>pt</small>"; rows=(d.scores||[]).map((v,i)=>[(i+1)+"ターンめ", v+" pt"]); }
-    else { title=(d.turn||1)+"ターンめ の けっか"; lbl="このターンの とくてん"; num=(d.score||0)+"<small>pt</small>"; rows=ptRows(); }
+    else { title=up ? "⏱ タイムアップ！" : "🏆 コンプリート！"; lbl="とくてん"; num=(d.score||0)+"<small>pt</small>"; rows=ptRows(); }
     $("tkResTitle").textContent=title; $("tkResLbl").textContent=lbl; $("tkResNum").innerHTML=num;
     $("tkResRows").innerHTML=rows.map(r=>'<div'+(r[2]?' class="sum"':'')+'><span>'+r[0]+'</span><span>'+r[1]+'</span></div>').join("");
     const n=tkResFill();
-    $("tkResCount").textContent = TK.kind==="ch" ? (n+"こ みつけたよ") : (n+" / 8 はっけん"); $("tkResFill").style.width=Math.min(100, n/8*100)+"%";
-    $("tkResAgain").textContent = (TK.kind==="ch" && !d.final) ? "▶ つぎの ターンへ" : "🔁 もういちど";
+    $("tkResCount").textContent=n+" / 8 はっけん"; $("tkResFill").style.width=Math.min(100, n/8*100)+"%";
     el.classList.add("on"); el.setAttribute("aria-hidden","false");
 }
 function tkResClose(){ const el=document.getElementById("tkRes"); if(el){ el.classList.remove("on"); el.setAttribute("aria-hidden","true"); } }
@@ -9368,17 +9271,15 @@ function tkReset(){   // おわりの片付け（スタンバイ・カウント�
 function tkAgain(){   // 🔁 もういちど：同じ設定・同じ ばしょで 最初から（スタンバイへ。スタートで 3・2・1）。掘り出した恐竜は 消える（とちゅうの「おわる」からも）
     tkReset();
     clearTargets(); if(typeof clearStarPoint==="function") clearStarPoint();   // とちゅう：のこりの ブロック・スターも 消す
-    if(GAME.challenge){ const ut=(GAME.ch && GAME.ch.userTime>=60)? GAME.ch.userTime : 90; GAME.ch={turn:1, scores:[], buddies:[], cards:[], userTime:ut}; chApplyTurn(1); clearRunWorld(); }   // ちょうせん：1ターンめから
     enterStandby();
 }
-function tkNextTurn(){ tkReset(); chApplyTurn(GAME.ch.turn+1); enterStandby(); }   // ▶ つぎの ターンへ（ちょうせん 1・2ターンめ）
 (function tkWire(){
     const $=id=>document.getElementById(id), snd=()=>{ try{ chord([660,880],0.04,"triangle",0.25); }catch(_){ } };
     const on=(id,f)=>{ const b=$(id); if(b) b.addEventListener("click", e=>{ e.stopPropagation(); try{ e.currentTarget.blur(); }catch(_){ } snd(); f(); }); };
     on("dTkRes", tkResOpen);
     on("dTkGather", tkGather);
     on("tkResBack", tkResClose);
-    on("tkResAgain", ()=>{ if(TK && TK.kind==="ch" && !TK.d.final) tkNextTurn(); else tkAgain(); });
+    on("tkResAgain", tkAgain);
     on("tkResQuit", ()=>{ if(TABAR.on) tabarConfirmExit(); else { tkReset(); endGame(true); } });   // おわる：「やめる」と同じ（どうする？）
     { const r=$("tkRes"); if(r) ["click","pointerdown","pointerup","touchstart","touchend"].forEach(ev=>r.addEventListener(ev, e=>e.stopPropagation())); }   // うしろの画面（掘る・なでる）に とどかない
     { const g=$("tkResList"); if(g) g.addEventListener("click", ev=>{ const c=ev.target.closest(".dexcard"); if(c && c.dataset.idx!=null) openDexView(+c.dataset.idx); }); }   // カードを おすと 大きく見る（ずかん と同じ。みつけていない カードは ？）
@@ -9450,6 +9351,7 @@ function updateResultBtn(){
         return;
     }
     if(typeof cardShown!=="undefined" && !cardShown){ b.style.display="none"; return; }   // 獲得カード非表示なら切替ボタンなし
+    if(inCol && GAME.colNoTime){ b.style.display="none"; return; }   // コレクションで計測しない：1ページだけ
     if(GAME.reviewing){ b.style.display="none"; return; }   // review中はパネル非表示のため切替ボタンも出さない
     if(inTA){
         b.style.display="";
@@ -9484,7 +9386,7 @@ function updateHudButtons(){
     const tk=tkEnded(), _k=ph+"|"+toolSwapAllowed+"|"+tk+"|"+(tk ? TK.nd : 0); if(updateHudButtons._k===_k) return; updateHudButtons._k=_k;   // tk＝たんけんが おわった（演出の後）。フェーズ/設定が変わった時だけ更新（毎フレームのgetElementById×7＋style書換を回避）
     const set=(id,show)=>{ const e=document.getElementById(id); if(e && e.id!=="dTA" && e.id!=="taCardBtn") e.style.display = show ? "" : "none"; };
     // ①：図鑑・リセット・記録・やめる／②：リセット・記録・やめる／③：聞く・道具（持ち替える時）・全て発掘・図鑑・リセット・記録・やめる／④⑤：聞く・図鑑・リセット・記録・やめる
-    set("dAsk",  (ph==="result" || ph==="play" || ph==="review") && !tabarNoBuddy());   // 相棒を出さない たんけんでは「きく」なし。⑤reviewは④resultと同じ
+    set("dAsk",  (ph==="result" || ph==="play" || ph==="review") && !noBuddy());   // 相棒を出さない時は「聞く」なし。⑤reviewは④resultと同じ
     set("dTool", ph==="play" && toolSwapAllowed);        // 道具切替ボタンは③プレイ中かつ「持ち替える」時のみ
     set("dDex",  ph!=="count");        // 図鑑は①③④で表示（②カウントダウンのみ非表示）
     set("dShowAll", ph==="play" && showAllOk());     // 全て発掘は③プレイのみ（④リザルトでは非表示）。たんけんは「たんけんの じゅんび」で「だす」の時だけ
@@ -9498,8 +9400,7 @@ function updateGoal(){
     if(TK && ldigPlaying()){   // たんけんが おわった：演出の後は「おしまい」を出したまま（区切りが わかるように）
         if(!TK.fx){ if(el.style.display!=="none") el.style.display="none"; return; }
         if(el.style.display==="none") el.style.display="";
-        const txt=(TK.kind==="ch" && !TK.d.final) ? ("🏁 "+(TK.d.turn||1)+"ターンめ おしまい") : "🏁 おしまい";
-        if(el._g!==txt){ el._g=txt; el.textContent=txt; } return; }
+        if(el._g!=="end"){ el._g="end"; el.textContent="🏁 おしまい"; } return; }
     if(GAME.desktop && typeof gamePhase==="function" && (gamePhase()==="result"||gamePhase()==="review")){ if(el.style.display!=="none") el.style.display="none"; return; }   // リザルト・見返し(review)は非表示
     if(el.style.display==="none") el.style.display="";
     const tgt="恐竜";
@@ -9523,11 +9424,6 @@ function toggleTool(){ if(!toolSwapAllowed) return;   // 「持ち替えない�
 document.getElementById("dTool").onclick=toggleTool;
 document.getElementById("dTA").onclick=(e)=>{ e.currentTarget.blur(); taAdvance(); if(typeof updateBuddyStandbyUI==="function") updateBuddyStandbyUI(); };
 document.getElementById("dAsk").onclick=()=>{ askDog(); };
-document.getElementById("dBuddy").onclick=()=>{
-    const keys=Object.keys(COMPANIONS);
-    setCompanion(keys[(keys.indexOf(companionKind)+1)%keys.length]);
-    if(typeof sfxSelect==="function") sfxSelect();
-};
 document.getElementById("dDex").onclick=()=>{ refreshDexHTML(); document.getElementById("dex").classList.add("open"); };
 // TOP5 記録モーダル
 function openTAModal(){
@@ -9874,12 +9770,6 @@ function makeStarSprite(){
     return mesh;
 }
 function starFieldPos(){
-    if(tabarRound()){   // そのばで ぐるっと：円の上の、ほかの点から離れた所
-        const R=TABAR_CFG.roundR, sp=(GAME.customSpots||[]).concat(GAME.targets.map(t=>t.pos)); let best=null, bd=-1;
-        for(let k=0;k<72;k++){ const a=Math.random()*Math.PI*2, p=new THREE.Vector3(fieldCX+Math.sin(a)*R, GROUND_Y, fieldCZ+Math.cos(a)*R);
-            let m=Infinity; for(const s of sp){ if(s) m=Math.min(m, Math.hypot(p.x-s.x, p.z-s.z)); } if(m>bd){ bd=m; best=p; } }
-        return best;
-    }
     const spots=GAME.customSpots||[];
     for(let k=0;k<120;k++){
         const p=fieldRandomPoint();
@@ -9892,13 +9782,13 @@ function starFieldPos(){
 function clearStarPoint(){ if(GAME.star){ if(GAME.star.block)stage.remove(GAME.star.block); if(GAME.star.star)stage.remove(GAME.star.star); GAME.star=null; } }
 function planStarPosition(){        // ②カウントダウン中：位置だけ新しく決定（表示しない）
     clearStarPoint();
-    if(!starEnabled || tabarCard() || tabarRound()){ GAME.starPlanned=null; GAME.starUsed=true; return; }   // スターなし（カードを さがす・そのばで ぐるっと：出さない）
+    if(!starEnabled || tabarCard()){ GAME.starPlanned=null; GAME.starUsed=true; return; }   // スターなし（カードを さがす：出さない）
     GAME.starPlanned = starFieldPos().clone();
     GAME.starUsed = false;
 }
 function spawnStarPoint(){          // ③プレイ開始：②で決めた位置に表示（無ければその場で決定）
     clearStarPoint();
-    if(!starEnabled || tabarCard() || tabarRound()){ return; }     // スターなし（カードを さがす・そのばで ぐるっと：出さない）
+    if(!starEnabled || tabarCard()){ return; }     // スターなし（カードを さがす：出さない）
     const pos = (GAME.starPlanned ? GAME.starPlanned.clone() : starFieldPos());
     const fs=Math.min(1.0, fieldScale())*0.9;
     const block=new THREE.Mesh(new THREE.BoxGeometry(DIG_BLOCK*fs, DIG_BLOCK*0.9*fs, DIG_BLOCK*fs),
@@ -10052,6 +9942,7 @@ let lastProbes=[];             // 直近の探査デバイス（手/コントロ
 function currentHitProb(){ let base=0.5; const tg=GAME.targets.find(x=>!x.discovered); if(tg&&tg.diff) base=tg.diff.dogRel; return Math.min(1, base+petBoost); }
 let lastPetLine="", dogSpinT=0, dogTailWagT=0;
 function petDog(){
+    if(noBuddy()) return;
     if(typeof holo!=="undefined"&&holo&&holoFreezeTime) return;   // 図鑑カード表示中（止まる設定の時のみ抑制）は不可（暗転中）
     if(typeof dogAttentive!=="undefined" && !dogAttentive) return;   // 歩行中／プレイヤーを向いていない時は撫でられない（全入力方式共通）
     if(GAME.complete) return;   // コンプリート後は反応しない
@@ -11034,7 +10925,6 @@ function litePhoneRefresh(){
     liteSelList().forEach(it=>{ const b=document.createElement("button"); b.textContent=it.name; b.dataset.idx=it.idx; if(it.plain) b.dataset.plain="1"; if(it.pk) b.dataset.pk=it.pk; if(liteSelIsCur(it.idx, it.plain, it.pk)) b.classList.add("on"); sel.appendChild(b); });
     const on=sel.querySelector("button.on"); if(on) try{ on.scrollIntoView({block:"nearest", inline:"center"}); }catch(_){ }
     sel.style.display=(LITE.nuri && !LITE.nuri.pick)?"none":"";   // ぬりえを読んだ時：その恐竜だけ（切り替えなし）。ぬりえを もういちど みる・ARで おおきく みる：ぬりえの恐竜を選べる
-    { const ex=lph$("lphExplore"); if(ex) ex.setAttribute("aria-label", "この きょうりゅうと たんけんする"); }
     lphPaintBtns(); LITE._phPct=-1; litePhoneTick();
     lphCardBar();   // たんけん「ほって かえす」の帯
 }
@@ -12330,7 +12220,7 @@ renderer.setAnimationLoop((_t, _xrFrame)=>{
     if(GAME.active){
         // ── 移動（VR：左スティック / デスクトップ：WASD） ──
         if(isVR){ handleVRLocomotion(dt); }
-        else if(GAME.desktop && !TABAR.on){ handleDesktopMove(dt); }   // タブレットARは実際に歩いて移動
+        else if(GAME.desktop && !TABAR.on){ handleDesktopMove(dt); }   // タブレットARは画面の操作では移動しない
 
         // ── 探査（プローブ位置と最寄りターゲットの信号） ──
         updateScan(dt, isVR);
@@ -12519,9 +12409,7 @@ function updateScan(dt, isVR){
     let heat=0, sniffSig=0;
     for(const t of GAME.targets){
         const dmods=toolMods();
-        const detectR = t.diff.detectR * dmods.detectMul * DETECT_SCALE * companionStats().discovery   // 探知半径×道具の倍率×広さ×DISCOVERY(相棒)
-                      * ((TABAR.on && tabarRound()) ? TABAR_CFG.roundDetectMul : 1)                     // そのばで ぐるっと：点が近く並ぶので狭める（向きが合った時だけ強く反応）
-                      ;
+        const detectR = t.diff.detectR * dmods.detectMul * DETECT_SCALE * companionStats().discovery;   // 探知半径×道具の倍率×広さ×DISCOVERY(相棒)
         let bestSig=0, bestProbe=null;
         for(const pr of probes){
             const dist=Math.hypot(pr.pos.x-t.pos.x, pr.pos.z-t.pos.z);
@@ -12752,8 +12640,8 @@ let _dogWalkPhase = 0;
 let _dogInit = false;
 const _udPlayer=new THREE.Vector3(),_udVel=new THREE.Vector3(),_udGoal=new THREE.Vector3(),_udTo=new THREE.Vector3(),_udS=new THREE.Vector3(),_udF=new THREE.Vector3(),_udFace=new THREE.Vector3(),_udW1=new THREE.Vector3(),_udW2=new THREE.Vector3(),_udW3=new THREE.Vector3(),_hkA=new THREE.Vector3(),_hkB=new THREE.Vector3();   // updateDog用スクラッチ（毎フレームVector3生成を排除）＋頭注視用スクラッチ
 function updateDog(dt, now){
-    if(tabarNoBuddy()){ dog.visible=false; return; }   // 相棒を出さない
-    if(TABAR.on && !dog.visible && !(typeof LITE!=="undefined" && LITE.active)) dog.visible=true;
+    if(noBuddy()){ dog.visible=false; dog.userData.hidden=true; return; }   // 相棒を出さない
+    if(dog.userData.hidden && !(typeof LITE!=="undefined" && LITE.active)){ dog.userData.hidden=false; dog.visible=true; }   // 出さなかった遊びの後：もとに戻す
     const camWorld=camera.getWorldPosition(tmpV);
     const playerPos=_udPlayer.set(camWorld.x,0,camWorld.z);
     if(!_dogInit){ _playerPrev.copy(playerPos); _dogInit=true; }
@@ -13000,9 +12888,9 @@ const tabarUI = {
 };
 Object.assign(TABAR, {
     support:null, session:null, hitSource:null, stream:null, saved:null,
-    floorY:0, floorN:0, floorOk:false, reticle:null, area:null, siteBorder:null,
+    floorY:0, floorN:0, floorOk:false, reticle:null,
     orient:{ has:false, a:0, b:0, g:0 }, step:{ lp:null, base:null, up:false, lastT:0, times:[] },
-    walk:new THREE.Vector3(), tracking:true, spd:0, prevPos:new THREE.Vector3(), prevOk:false, runT:0,
+    tracking:true, spd:0, prevPos:new THREE.Vector3(), prevOk:false, runT:0,
     keepPrep:false, rescan:false, warnKey:"", lvl:-1, radarOn:false, digShown:false, pointers:new Map(), tapHintT:0, starting:false
 });
 const _taCp=new THREE.Vector3(), _taD=new THREE.Vector3(), _taFw=new THREE.Vector3(), _taProbe=new THREE.Vector3();
@@ -13037,14 +12925,11 @@ function tabarRefreshPrep(){
     const sup=TABAR.support;
     if(!sup || !gameReady()){ tabarUI.startBtn.disabled=true; tabarPrepStatus("じゅんびしているよ…"); return; }
     if(!sup.secure){ tabarPrepStatus._final=true; tabarPrepStatus("カメラARは https:// で開いたページでだけ使えます。\nURLを確認してください。", true); return; }
-    const round=tabarRound(), card=tabarCard(), camOnly=tabarCamOnly(sup);   // そのばで ぐるっと／カードを さがす：カメラ＋センサー（iPhone・iPad・選んだ時）／ARCore（Android の既定）
-    if(camOnly ? !(sup.camera && sup.orient) : (!sup.webxr && !(sup.camera && sup.orient))){ tabarPrepStatus._final=true; tabarPrepStatus(camOnly ? "この端末・ブラウザでは「"+(card?"カードを さがす":"そのばで ぐるっと")+"」を使えません。\nカメラと 向きセンサーが必要です。" : "この端末・ブラウザではカメラARを使えません。\nメニューの「画面操作で発掘する」で遊べます。", true); return; }
+    const camOnly=tabarCamOnly(sup);   // カメラ＋センサー（iPhone・iPad・ARCore でカードを読めない時）／ARCore（Android の既定）
+    if(camOnly ? !(sup.camera && sup.orient) : (!sup.webxr && !(sup.camera && sup.orient))){ tabarPrepStatus._final=true; tabarPrepStatus(camOnly ? "この端末・ブラウザでは「カードを さがす」を使えません。\nカメラと 向きセンサーが必要です。" : "この端末・ブラウザではカメラARを使えません。\nメニューの「画面操作で発掘する」で遊べます。", true); return; }
     tabarUI.startBtn.disabled=false;
     document.getElementById("tabarHeightOpt").style.display = (sup.webxr && !camOnly) ? "none" : "";   // 高さを実測できない方式のときだけ選ぶ
-    tabarPrepStatus(card ? "じゅんび できたよ！（ゆかの カードを さがして あそぶよ"+(camOnly?"":"・ARCore")+"）"
-        : round ? "じゅんび できたよ！（そのばで まわりを みて さがすよ"+(camOnly?"":"・ARCore")+"）"
-        : sup.webxr ? "じゅんび できたよ！"
-        : "じゅんび できたよ！（カメラと うごきの センサーで あそぶよ）\n※"+tabarNoXRReason(sup).replace(/\n/g,""));
+    tabarPrepStatus("じゅんび できたよ！（ゆかの カードを さがして あそぶよ"+(camOnly?"":"・ARCore")+"）");
 }
 function tabarClosePrep(){
     tabarUI.prep.classList.remove("open");
@@ -13057,7 +12942,7 @@ async function tabarStart(){
     TABAR.starting=true; tabarUI.startBtn.disabled=true; unlockAudio();
     tabarPrepStatus("カメラを じゅんびしているよ…");
     const errs=[];   // 方式ごとの失敗理由（どちらで止まったか分かるように全て表示）
-    if(tabarCamOnly(sup)){ }   // そのばで ぐるっと／カードを さがす：カメラ＋センサーを選んだ時・iPhone・iPad（下へ）
+    if(tabarCamOnly(sup)){ }   // カメラ＋センサー：iPhone・iPad・ARCore でカードを読めない時（下へ）
     else if(sup.webxr){
         const r=await tabarStartWebXR();   // requestSession はタップ直後に呼ぶ（ユーザー操作が必要）
         if(r===true){ TABAR.starting=false; return; }
@@ -13153,7 +13038,7 @@ const R4={
 const L={ gen:0, session:null, viewer:null, hc:null, hn:null, sup:false, placed:false, fy:0,
     list:[], creating:false, lastMake:0, wantPrimary:false, primaryT:0, refHooked:null, wasTracking:true, lastCam:{x:0,y:0,z:0},
     scan:[], cand:null, candT:0, best:null, ys:[],
-    st:{ lost:0, resets:0, made:0, fail:0, dropped:0, used:0, tracked:0, jump:0, jumpMax:0, fix:0, mode:"-" } };
+    st:{ lost:0, resets:0, made:0, fail:0, dropped:0, used:0, tracked:0, jump:0, jumpMax:0, mode:"-" } };
 const DBG=/[?&]tabardebug=1/.test(location.search);
 
 function rigGet(){ return {yaw:player.rotation.y, x:player.position.x, y:player.position.y, z:player.position.z}; }
@@ -13338,18 +13223,9 @@ function tick(dt, now, fr){
         if(DBG) dbgShow(now);
     }catch(e){ console.warn("[床ロック]", e); }
 }
-/* ---- ずれなおし：今の台に「水平の回転 dyaw（世界の原点まわり）＋平行移動」を足して、カメラの位置 cw（世界）を H に移す。
- *   見えているアンカーは合わせ直した台で覚え直し、見えていないアンカーは次に見えた時に覚え直す（食い違いを持ち越さない）---- */
-function realign(dyaw, cw, H){
-    const [rx,rz]=R4.rot(dyaw, cw.x, cw.z);
-    const n=R4.compose({ yaw:R4.wrap(dyaw), x:H.x-rx, y:0, z:H.z-rz }, rigGet());
-    rigSet(n);
-    for(const A of L.list){ if(A.ok && A.P){ A.W=R4.compose(n, A.P); A.W.y=L.fy; } else { A.W=null; A.fade=0; } }
-    L.st.fix++; L.st.jump=0; L.st.jumpMax=0;
-}
 function reset(){
     clearAnchors(); L.placed=false; L.wantPrimary=false; L.refHooked=null; L.wasTracking=true; L.ys.length=0; scanReset();
-    Object.assign(L.st,{ lost:0, resets:0, made:0, fail:0, dropped:0, used:0, tracked:0, jump:0, jumpMax:0, fix:0, mode:"-" });
+    Object.assign(L.st,{ lost:0, resets:0, made:0, fail:0, dropped:0, used:0, tracked:0, jump:0, jumpMax:0, mode:"-" });
 }
 function cleanup(){
     for(const s of [L.hc, L.hn]){ if(s){ try{ s.cancel(); }catch(_){ } } }
@@ -13364,10 +13240,10 @@ function dbgShow(now){
     d.style.display=""; const r=rigGet(), s=L.st;
     d.textContent=`床ロック ${s.mode}  追跡 ${TABAR.tracking?"○":"×"}  見失い ${s.lost}回  reset ${s.resets}回\n`+
         `アンカー ${L.list.length}個（見えている ${s.tracked}・使用 ${s.used}）  作成 ${s.made}  削除 ${s.dropped}  失敗 ${s.fail}\n`+
-        `補正 今${(s.jump*100).toFixed(1)}cm 最大${(s.jumpMax*100).toFixed(1)}cm  床 ${L.fy.toFixed(3)}m  ずれなおし ${s.fix}回\n`+
+        `補正 今${(s.jump*100).toFixed(1)}cm 最大${(s.jumpMax*100).toFixed(1)}cm  床 ${L.fy.toFixed(3)}m\n`+
         `台 (${r.x.toFixed(2)}, ${r.y.toFixed(2)}, ${r.z.toFixed(2)}) ${(r.yaw*180/Math.PI).toFixed(1)}°`;
 }
-return { begin, scan, scanReset, onPlace, tick, reset, cleanup, realign };
+return { begin, scan, scanReset, onPlace, tick, reset, cleanup };
 })();
 
 /* ---------- camera バックエンド（iPadOS Safari 等） ---------- */
@@ -13426,7 +13302,7 @@ function tabarRemoveSensorListeners(){
     window.removeEventListener("deviceorientationabsolute", tabarOnOrientAbs);
     window.removeEventListener("devicemotion", tabarOnMotion);
 }
-// 歩数検出：重力込み加速度の大きさの山を1歩とみなし、その時点の向きへ歩幅ぶん進む
+// 歩数検出：重力込み加速度の大きさの山を1歩とみなす（走りすぎの判定に使う。歩いても進まない＝場所はカードの見え方で決める）
 function tabarOnMotion(e){
     const a=e.accelerationIncludingGravity; if(!a || a.x==null) return;
     const m=Math.sqrt(a.x*a.x + a.y*a.y + a.z*a.z), S=TABAR.step;
@@ -13435,24 +13311,15 @@ function tabarOnMotion(e){
     if(!(TABAR.phase==="play" && GAME.active)) return;
     const t=performance.now();
     if(!S.up && S.lp > S.base + TABAR_CFG.stepThresh){ S.up=true; }
-    else if(S.up && S.lp < S.base + 0.3){ S.up=false; if(t-S.lastT > 280){ S.lastT=t; tabarOnStep(t); } }
+    else if(S.up && S.lp < S.base + 0.3){ S.up=false; if(t-S.lastT > 280){ S.lastT=t; S.times.push(t); } }
 }
-function tabarOnStep(t){
-    if(tabarRound()) return;   // そのばで ぐるっと：歩いても進まない（その場に立ったまま見回す）
-    if(tabarCard()){ TABAR.step.times.push(t); return; }   // カードを さがす：歩いても進まない（場所はカードの見え方で決める）。走りすぎの判定には使う
-    TABAR.step.times.push(t);
-    TABAR.walk.addScaledVector(forwardH(_taFw), TABAR_CFG.stride);
-}
-function tabarCamPose(dt){
+function tabarCamPose(){
     const o=TABAR.orient;
     if(o.has){
         const sa=((screen.orientation && screen.orientation.angle) || window.orientation || 0)*_TA_DEG;
         _taEul.set(o.b, o.a, -o.g, "YXZ");
         camera.quaternion.setFromEuler(_taEul).multiply(_taQ1).multiply(_taQ0.setFromAxisAngle(_taZee, -sa));
     }
-    const k=Math.min(1, dt*6);   // 1歩ぶんをなめらかに進む
-    player.position.x += (TABAR.walk.x - player.position.x)*k;
-    player.position.z += (TABAR.walk.z - player.position.z)*k;
 }
 // カメラ映像（object-fit:cover）と3Dの画角を合わせる
 function tabarFitCameraFov(){
@@ -13484,11 +13351,10 @@ function tabarEnterCommon(backend){
     TABAR.savedVis={ ctl:controllers.map(c=>[c.visible, c.userData.grip? c.userData.grip.visible : null, c.userData.line? c.userData.line.visible : null]), hands:hands.map(h=>h.visible) };   // 入る前の表示状態を覚える（終わった時に戻す）
     controllers.forEach(c=>{ c.visible=false; if(c.userData.grip) c.userData.grip.visible=false; });   // 画面タップの入力元にレーザー等を出さない
     hands.forEach(h=>{ h.visible=false; });
-    TABAR.walk.set(0,0,0); TABAR.step.times.length=0; TABAR.step.up=false; TABAR.spd=0; TABAR.prevOk=false; TABAR.runT=0;
+    TABAR.step.times.length=0; TABAR.step.up=false; TABAR.spd=0; TABAR.prevOk=false; TABAR.runT=0;
     TABAR.warnKey=""; TABAR.lvl=-1; TABAR.radarOn=false; TABAR.digShown=false; TABAR.tracking=true; TABAR.pointers.clear();
     tabarUI.warn.className=""; tabarUI.dig.classList.remove("show"); tabarUI.radar.classList.remove("on");
     tabarLock.reset();   // 床ロックの状態を消す
-    TABAR.home=null; document.body.classList.remove("tabar-placed");   // ずれなおしの基準（フィールドを置いた時の位置・向き）
     tabarCardReset();   // カードを さがす の状態
     tabarBuddyReset();   // 相棒の待機位置を消す
     kidStart();          // タブレットARの間は、画面のことばを幼児向け（ひらがな）に
@@ -13547,13 +13413,9 @@ function tabarPlace(){
     recenterFieldHere();   // 現在地＝フィールド中央、向いている方向＝奥(-Z)（Quest の基準設定と同じ処理）
     stage.position.y=fy; worldYAdjust=fy;
     if(TABAR.backend==="webxr") tabarLock.onPlace(fy);   // 床ロック：床の高さを記録し、床にアンカーを打ち始める
-    { const cw=camera.getWorldPosition(new THREE.Vector3()), f=forwardH(new THREE.Vector3());   // ずれなおしの基準＝置いた時のタブレットの位置と向き（recenterFieldHere と同じ求め方）
-      TABAR.home={ x:cw.x, z:cw.z, yaw:Math.atan2(-f.x,-f.z) }; if(!tabarCard()) document.body.classList.add("tabar-placed"); }   // カードを さがす：場所はカードで決まるので「ずれを なおす」は出さない
     stage.visible=true;
     tabarReticle().visible=false;
     tabarUI.scan.classList.remove("open");
-    TABAR.area=tabarComputeArea();
-    tabarRoundDeco();   // そのばで ぐるっと：足もとの わっか と 発掘ポイントの円
     TABAR.phase="play";
     if(TABAR.rescan){   // 置き直し：ゲームはスタンバイのまま、発掘ポイントだけ新しい範囲に
         TABAR.rescan=false; document.body.classList.remove("tabar-rescan");
@@ -13561,9 +13423,7 @@ function tabarPlace(){
         showCenterHint("ここを まんなかに して、おきなおしたよ", 2000);
         return;
     }
-    TABAR.walk.copy(player.position);
     startGame(true);   // 既存のタッチ経路で開始（スタンバイ→カウントダウン→プレイ）
-    DOG_FWD=tabarRound() ? TABAR_CFG.roundDogFwd : TABAR_CFG.dogFwd;   // そのばで ぐるっと：相棒は円の外（発掘ポイントを隠さない）
     GAME._heightReady=true;
 }
 let _tabarAskResolve=null;
@@ -13598,25 +13458,6 @@ function tabarBeginRescan(){
     tabarUI.warn.className=""; TABAR.warnKey="";
     tabarBeginScan();
 }
-/* ずれなおし（HUDの「📍 ずれを なおす」）：床の「まんなか」の印に立ち「まえ」の印を向いて押す
- *   →「ここで はじめる」を押した時の位置・向き（TABAR.home）に、今のタブレットの位置・向きを合わせ直す。
- *   フィールド・発掘ポイント・スコア・タイム・進み具合はそのまま（台＝カメラの親 だけを動かす）。
- *   床ロック（webxr）のアンカーは、合わせ直した位置で覚え直す。camera 方式（iPad 等）でも使える。 */
-function tabarFixAsk(){
-    if(!(TABAR.on && TABAR.phase==="play" && TABAR.home && !TABAR.rescan)) return;
-    tabarAsk("📍 ずれを なおす", "まんなかの しるしの うえに たって、\nまえの しるしの ほうを むいてね。\nじゅんびが できたら「なおす」を おしてね。", "なおす", "もどる")
-        .then(r=>{ if(r===true) tabarFixNow(); });
-}
-function tabarFixNow(){
-    const H=TABAR.home; if(!(TABAR.on && TABAR.phase==="play" && H && !TABAR.rescan)) return;
-    const cw=camera.getWorldPosition(new THREE.Vector3()), f=forwardH(new THREE.Vector3());
-    tabarLock.realign(H.yaw-Math.atan2(-f.x,-f.z), cw, H);
-    if(TABAR.backend==="camera"){ TABAR.walk.x=player.position.x; TABAR.walk.z=player.position.z; }   // 歩数で進む位置も合わせる
-    tabarBuddyReset();   // 相棒は新しい位置から追い直す
-    showCenterHint("ずれを なおしたよ！", 1800);
-    try{ chord([523,784],0.06,"triangle",0.35); }catch(_){ }
-}
-document.getElementById("dFix").addEventListener("click", e=>{ e.stopPropagation(); tabarFixAsk(); });
 function tabarCancelRescan(){   // 床さがしで「もどる」：置き直さずにスタンバイへ戻る（前の配置のまま）
     TABAR.rescan=false; document.body.classList.remove("tabar-rescan");
     tabarReticle().visible=false; tabarUI.scan.classList.remove("open");
@@ -13644,15 +13485,13 @@ function tabarFinishXREnd(){
 }
 function tabarCleanup(){
     if(!TABAR.on) return;
-    try{ dog.visible=true; }catch(_){ }   // 相棒を出さない たんけんの後：もとに戻す
     if(GAME.active) endGame(false);
     tabarLock.cleanup(); TABAR.hitSource=null;   // 床ロック：アンカー・ヒットテストを片付ける
     TABAR.session=null;
     tabarRemoveSensorListeners();
     if(TABAR.stream){ try{ TABAR.stream.getTracks().forEach(t=>t.stop()); }catch(_){} TABAR.stream=null; }
     tabarUI.video.srcObject=null;
-    TABAR.area=null; tabarRoundDecoRemove(); tabarCardReset();
-    TABAR.home=null; document.body.classList.remove("tabar-placed");
+    tabarCardReset();
     if(TABAR.reticle) TABAR.reticle.visible=false;
     const sv=TABAR.saved||{};
     scene.background=(sv.bg!==undefined)?sv.bg:scene.background; scene.fog=(sv.fog!==undefined)?sv.fog:scene.fog; renderer.setClearColor(0x000000, 1);
@@ -13685,10 +13524,6 @@ function tabarCleanup(){
     if(LDIG.on) ldigFinish();   // はっくつ：発掘を終えた → 設定を戻して ARモデル画面へ戻る
 }
 
-/* ---------- 活動範囲（安全）：境界の表示・接近/はみ出し/走りすぎの警告 ---------- */
-function tabarComputeArea(){
-    return { cx:fieldCX, cz:fieldCZ, yaw:fieldYaw, hx:WORLD_X/2, hz:WORLD_Z/2 };   // 既存のフィールド境界（水色の線）と同じ
-}
 /* ---- たんけん「🃏 カードを さがす」----
  *   床に置いた きょうりゅうカード（No.1〜8＝マーカー 20〜27。ほって かえす と同じカード）が発掘ポイントになる。
  *   カメラ映像からカードを探し、見えたカードの場所＝「画面上のカードの向きの光線が床（持つ高さの下）に当たる所」に発掘ポイントを動かす。
@@ -13915,26 +13750,11 @@ function tabarCardMsg(C, now){   // いま映っているカードのことば�
     }
     if(msg!==C.msg){ C.msg=msg; const el=document.getElementById("tabarCardMsg"); if(el){ el.textContent=msg; el.className=msg? "show" : ""; } }
 }
-// たんけん「そのばで ぐるっと」：足もとの わっか（ここに立つ）と、発掘ポイントの円（うすく）。置いた時のまんなか（フィールドの中心）に出す
-function tabarRoundDeco(){
-    tabarRoundDecoRemove();
-    if(!tabarRound()) return;
-    const g=new THREE.Group(), R=TABAR_CFG.roundR;
-    const ring=(r0,r1,op)=>{ const m=new THREE.Mesh(new THREE.RingGeometry(r0,r1,72), new THREE.MeshBasicMaterial({ color:0x8ff0ff, transparent:true, opacity:op, side:THREE.DoubleSide, depthWrite:false })); m.rotation.x=-Math.PI/2; return m; };
-    g.add(ring(0.26,0.33,0.9));          // 足もと
-    g.add(ring(R-0.025,R+0.025,0.35));   // 発掘ポイントの円
-    g.position.set(fieldCX, GROUND_Y+0.01, fieldCZ);
-    stage.add(g); TABAR.roundDeco=g;
-}
-function tabarRoundDecoRemove(){ const g=TABAR.roundDeco; if(!g) return; stage.remove(g); g.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material) o.material.dispose(); }); TABAR.roundDeco=null; }
+/* ---------- 安全：走りすぎ・トラッキングの警告 ---------- */
 function tabarSafety(dt, now){
-    const cp=camera.getWorldPosition(_taCp);
-    let edge=Infinity;
-    const A=TABAR.area;
-    if(A){ const dx=cp.x-A.cx, dz=cp.z-A.cz, c=Math.cos(A.yaw), s=Math.sin(A.yaw);
-        const lx=dx*c-dz*s, lz=dx*s+dz*c; edge=Math.min(A.hx-Math.abs(lx), A.hz-Math.abs(lz)); }   // worldToField と同じ回転
     let running=false;
     if(TABAR.backend==="webxr"){
+        const cp=camera.getWorldPosition(_taCp);
         if(TABAR.prevOk && dt>0){ const v=Math.hypot(cp.x-TABAR.prevPos.x, cp.z-TABAR.prevPos.z)/dt; TABAR.spd=TABAR.spd*0.85 + Math.min(v,6)*0.15; }
         TABAR.prevPos.copy(cp); TABAR.prevOk=true;
         TABAR.runT = (TABAR.spd>TABAR_CFG.runSpeed) ? TABAR.runT+dt : Math.max(0, TABAR.runT-dt*2);
@@ -13944,14 +13764,8 @@ function tabarSafety(dt, now){
         running = ts.length>=TABAR_CFG.runSteps;
     }
     let key="", msg="";
-    if(TABAR.backend==="webxr" && tabarCard()) edge=Infinity;   // カードを さがす（ARCore）：線は無い（カードの所で遊ぶ）
-    if(TABAR.backend==="webxr" && tabarRound()){ edge=Infinity;   // そのばで ぐるっと（ARCore）：足もとの わっかから はなれたら
-        if(Math.hypot(cp.x-fieldCX, cp.z-fieldCZ)>TABAR_CFG.roundLeaveR){ key="out"; msg="わっかから はなれているよ\nあしもとの わっかに もどろう"; } }
-    if(key){ }
-    else if(edge<0){ key="out"; msg="せんの そとに でているよ\nみずいろの せんの なかに もどろう"; }
-    else if(running){ key="run"; msg="はしらないで、ゆっくり あるこうね"; }
+    if(running){ key="run"; msg="はしらないで、ゆっくり あるこうね"; }
     else if(TABAR.backend==="webxr" && !TABAR.tracking){ key="track"; msg="まわりを うつしながら\nタブレットを ゆっくり うごかしてね"; }
-    // はしに近いだけ（edge≥0）の時は警告しない
     if(key!==TABAR.warnKey){
         TABAR.warnKey=key; tabarUI.warn.textContent=msg; tabarUI.warn.className=key?("show "+key):"";
         // 警告は文字だけ（音は鳴らさない）
@@ -13962,7 +13776,6 @@ function tabarSafety(dt, now){
 function tabarProbe(){   // 探知の基準点：タブレットの真下から0.5m前（Questで手に持つコントローラーの位置に相当）
     const cp=camera.getWorldPosition(_taCp);
     forwardH(_taFw);
-    if(tabarRound()){ const R=TABAR_CFG.roundR; return _taProbe.set(cp.x+_taFw.x*R, GROUND_Y, cp.z+_taFw.z*R); }   // そのばで ぐるっと：向いている方向の円の上の点（向きが合うほど反応が強い）
     return _taProbe.set(cp.x+_taFw.x*0.5, GROUND_Y, cp.z+_taFw.z*0.5);
 }
 function tabarPulse(sig){
@@ -13998,55 +13811,55 @@ function tabarTick(dt, now){
     const fr=(TABAR.backend==="webxr") ? tabarXRFrame() : null;
     if(fr){ for(const c of controllers){ if(c.userData.line) c.userData.line.visible=false; } }   // 画面タッチの入力元（レーザー）は描かない
     if(TABAR.backend==="camera"){
-        tabarCamPose(dt);
+        tabarCamPose();
         const v=tabarUI.video;
         if(v.paused && !document.hidden && now-(TABAR.vidRetryT||0)>1000){ TABAR.vidRetryT=now; const pr=v.play(); if(pr && pr.catch) pr.catch(()=>{}); }   // 映像が止まったら再生し直す
     }
     if(fr) tabarLock.tick(dt, now, fr);   // 床ロック：アンカーから台（カメラの親）を求め直す（床さがし・判定より先に）
-    if(fr && fr.vp && TABAR.backend==="webxr" && tabarCard() && !TABAR.camOk){   // カードを さがす（ARCore）：カメラ映像が来ているか
+    if(fr && fr.vp && TABAR.backend==="webxr" && !TABAR.camOk){   // カードを さがす（ARCore）：カメラ映像が来ているか
         const v=fr.vp.views && fr.vp.views[0];
         if(v && v.camera) TABAR.camOk=true; else if(++TABAR.camMissN>90) tabarCardCamFallback();   // 約1.5〜3秒 来なければ、この端末では読めない
     }
     if(TABAR.phase==="scan") tabarScanTick(fr);
-    else if(TABAR.phase==="play"){ tabarSafety(dt, now); if(GAME.active) tabarFeedback(); if(tabarCard()) tabarCardTick(now, fr); }
+    else if(TABAR.phase==="play"){ tabarSafety(dt, now); if(GAME.active) tabarFeedback(); tabarCardTick(now, fr); }
 }
 
 
 /* =====================================================
  * ARモデル画面（craftARt Lite のスマホ・タブレット操作パネル）の「🗺 たんけん」（かいはつちゅう）
- * ・パネルの「🗺 たんけん」→「たんけんの じゅんび」（あそびかた：3かい ちょうせん／じかんまで さがす（既定）／ぜんぶ みつける、
- *   さがす ばしょの ひろさ：3〜10m・既定 5×5m、恐竜のときは はっくつする きょうりゅうの模様）
- * ・「たんけんに いく」→ ARモデル画面を終える → おすすめ設定オン・選んだモード／広さを一時的に当てる
+ * ・恐竜を表示している時のパネルの「🗺 たんけん」→「たんけんの じゅんび」（さがしかた：ほって かえす（既定）／カードを さがす、
+ *   カードを さがす の あそびかた：ぜんぶ みつける（既定）／じかんまで さがす（60〜300秒）、はっくつする きょうりゅうの模様・大きさ など）
+ * ・ほって かえす：ARモデル画面のまま、きょうりゅうカードを読む（lphCardGo）
+ * ・カードを さがす：「たんけんに いく」→ ARモデル画面を終える → おすすめ設定オン・選んだ あそびかたを一時的に当てる
  *   → タブレットARの準備画面（「はじめる」で開始。ARの開始にはタップが必要なため）
  * ・発掘を終えたら（または準備画面で「もどる」）→ メイン画面の設定を元に戻す → 「ARの モデルに もどる」で前のARモデル画面へ
  *   （ARの開始にはタップが必要なため、ボタンを1回押してもらう）
  * ・メイン画面の設定とは連動しない（たんけんで選んだ値はこの画面だけで覚える）
  * ===================================================== */
-const LDIG={ plan:null, mode:"time", wx:5, wz:5, min:3, max:10, on:false, leaving:false, ret:null, snap:null, waitT:0, prepTitle:null,
-    style:"walk",          // さがしかた：walk＝あるいて さがす（ARCore／歩数）／round＝そのばで ぐるっと（向きだけ・その場に立ったまま）／dig＝ほって かえす／card＝カードを さがす
+const LDIG={ plan:null, on:false, leaving:false, ret:null, snap:null, waitT:0,
+    style:"dig",           // さがしかた：dig＝ほって かえす（既定）／card＝カードを さがす
+    mode:"collect",        // カードを さがす の あそびかた：collect＝ぜんぶ みつける（既定）／time＝じかんまで さがす（ほって かえす は ぜんぶ みつける だけ）
+    timeSec:90,            // じかんまで さがす：さがす じかん(秒)（60〜300・10びょう きざみ・既定 90）
     arRun:null,            // この回だけの しくみ（ARCore でカードを読めない端末 → "camera"）
-    play:false,            // たんけんの設定でゲーム中（リザルトはポイント・タイムだけ／相棒は固定）
+    play:false,            // たんけんの設定でゲーム中（リザルトはポイント・タイムだけ）
     srcNuri:null,          // 発掘する恐竜の模様：ぬりえから入った時。null＝既定（じぶんで ぬった恐竜が1まいでもあれば じぶんで ぬった／なければ みほん）。選んだら ページを開いている間は覚える
     srcMv:null,            // 同：「ARで みる」（きょうりゅう）から入った時
     dinoH:2.0,             // 掘り出す恐竜の大きさ：ティラノサウルスの高さ(m)（1.2＝きみの おおきさ 〜 4.0＝ほんものの おおきさ。スライダー・既定 2.0）
-    digPlace:"floor",      // ほって かえす：あそぶ ばしょ（desk＝つくえの うえ（ぬりえの おおきさ だけ）／floor＝ゆかの うえ（既定））
-    markDesk:4, markFloor:4,   // ほって かえす：カードの くろい しかくの一辺(cm)（つくえ＝4 だけ／ゆか＝4（既定） か 9（はがき））
-    showAll:false,         // すべて はっくつ ボタンを 出す（たんけん 4つ とも。既定：ださない）
-    dinoIdle:20,           // うまれてから あるきだすまで(秒)：10〜30（スライダー・既定 20）。卵から かえってから その場で においを かぐ・こちらを見る・はねる など。たんけん（恐竜）・ほって かえす
-    dinoMove:"move" };     // 掘り出した恐竜の うごき（move＝あるく＝歩き回る（既定）／stay＝とまる＝その場。どちらも においを かぐ・タッチで よろこぶ）。ほって かえす 以外の たんけん     // 掘り出す恐竜の大きさ：real＝実寸大（既定）／big＝ARで おおきく みる と同じ
+    digPlace:"floor",      // ほって かえす：あそぶ ばしょ（floor＝ゆかの うえ（既定）／desk＝つくえの うえ（ぬりえの おおきさ だけ））
+    markFloor:4,           // ほって かえす・ゆかの うえ：カードの くろい しかくの一辺(cm)（4（既定） か 9（はがき））。つくえの うえ は 4 だけ
+    showAll:false,         // すべて はっくつ ボタンを 出す（たんけん 2つ とも。既定：ださない）
+    dinoIdle:20,           // うまれてから あるきだすまで(秒)：10〜30（スライダー・既定 20）。卵から かえってから その場で においを かぐ・こちらを見る・はねる など
+    dinoMove:"move" };     // カードを さがす：掘り出した恐竜の うごき（move＝あるく＝歩き回る（既定）／stay＝とまる＝その場。どちらも においを かぐ・タッチで よろこぶ）
 function ldigDinoH(){ const h=Math.round((+LDIG.dinoH||DIG_SIZE.def)*10)/10; return Math.max(DIG_SIZE.min, Math.min(DIG_SIZE.max, h)); }   // スライダーの値（0.1m きざみ）
 function ldigPlaying(){ try{ return !!LDIG.play; }catch(_){ return false; } }   // 毎フレーム呼ばれるので、準備前（LDIG の宣言前）でも落ちないように
-// さがしかた ごとの あそびかた：そのばで ぐるっと・ほって かえす＝ぜんぶ みつける だけ／カードを さがす＝じかんまで さがす・ぜんぶ みつける／あるいて さがす＝3つ
-function ldigModes(){ const st=LDIG.style; return (st==="round" || st==="dig") ? ["collect"] : st==="card" ? ["time","collect"] : ["challenge","time","collect"]; }
-function ldigModeCur(){ const a=ldigModes(); return a.includes(LDIG.mode) ? LDIG.mode : (a.includes("time") ? "time" : a[0]); }
+function ldigModeCur(){ return (LDIG.style==="card" && LDIG.mode==="time") ? "time" : "collect"; }   // ほって かえす は ぜんぶ みつける だけ
+function ldigTimeSec(){ return Math.max(60, Math.min(300, Math.round((+LDIG.timeSec||90)/10)*10)); }
 function tabarCardCamFallback(){   // ARCore でカードを読めない端末：自動で「カメラ＋センサー」に切り替えて続ける
     if(TABAR.camFallbackGo || !TABAR.on || TABAR.backend!=="webxr") return;
     TABAR.camFallbackGo=true; LDIG.arRun="camera"; TABAR.keepPrep=true; TABAR.autoCam=true;
     console.warn("[カードを さがす] この端末では ARCore のカメラ映像をもらえないので、カメラ＋センサーに切り替えます");
     tabarExit();
 }
-function tabarRound(){ try{ return !!(LDIG.play && LDIG.style==="round"); }catch(_){ return false; } }
-function tabarNoBuddy(){ try{ return !!(TABAR.on && (tabarRound() || tabarCard())); }catch(_){ return false; } }   // そのばで ぐるっと・カードを さがす：相棒は出さない（きく・なでる・セリフも なし）   // たんけん「そのばで ぐるっと」で遊んでいる（準備画面〜終わるまで）
 function tabarCard(){ try{ return !!(LDIG.play && LDIG.style==="card"); }catch(_){ return false; } }     // たんけん「カードを さがす」で遊んでいる（準備画面〜終わるまで）
 // 発掘する恐竜の模様の選び方：ぬりえから入った時＝見本／じぶんで ぬった、「ARで みる」（きょうりゅう）＝ぬりえなし／見本／じぶんで ぬった
 function ldigSrcKind(){ if(LITE.mvPick) return "mv"; if(LITE.nuri) return "nuri"; return null; }
@@ -14072,16 +13885,13 @@ function ldigPaint(){
         if(box.dataset.k!==k+"|"+opts.length){ box.dataset.k=k+"|"+opts.length; box.innerHTML="";
             opts.forEach(o=>{ const b=document.createElement("button"); b.type="button"; b.dataset.v=o[0]; b.innerHTML=o[1]+"<span>"+o[2]+"</span>"; box.appendChild(b); }); }
         box.querySelectorAll("button").forEach(b=>b.classList.toggle("on", b.dataset.v===cur)); } }
-    { const ms=ldigModes(), cur=ldigModeCur(), mb=lph$("lphDigMode");
-      if(mb) mb.style.gridTemplateColumns="repeat("+ms.length+",1fr)";
-      document.querySelectorAll("#lphDigMode button").forEach(b=>{ b.style.display=ms.includes(b.dataset.v)? "" : "none"; b.classList.toggle("on", b.dataset.v===cur); }); }
+    { const cur=ldigModeCur(); document.querySelectorAll("#lphDigMode button").forEach(b=>b.classList.toggle("on", b.dataset.v===cur)); }
     document.querySelectorAll("#lphDigStyle button").forEach(b=>b.classList.toggle("on", b.dataset.v===LDIG.style));
-    { const dig=(LDIG.style==="dig"), show=(LITE.target==="dino" || dig), desk=(dig && LDIG.digPlace==="desk");   // 掘り出す恐竜の大きさ（恐竜を掘る時。ほって かえす は いぬの時も恐竜。つくえの うえ は ぬりえの おおきさ だけ）
-      const lb=lph$("lphDigDsLbl"), box=lph$("lphDigDs"), nt=lph$("lphDigDsNote");
+    { const dig=(LDIG.style==="dig"), desk=(dig && LDIG.digPlace==="desk");   // 掘り出す恐竜の大きさ（つくえの うえ は ぬりえの おおきさ だけ）
+      const box=lph$("lphDigDs"), nt=lph$("lphDigDsNote");
       const sl=lph$("lphDigDsSlider"), rg=lph$("lphDigDsRange"), H=ldigDinoH();   // つくえ＝ぬりえの おおきさ（ボタン1つ）／ほか＝スライダー（ティラノサウルスの高さ）
-      [lb, nt].forEach(e=>{ if(e) e.style.display=show? "" : "none"; });
       if(box){ box.style.display="none"; box.querySelectorAll("button").forEach(b=>b.classList.toggle("on", b.dataset.v==="paper")); }   // つくえ：ボタンは 1つ（ぬりえの おおきさ）だけなので 出さない（説明の文で 知らせる）
-      if(sl) sl.style.display=(show && !desk)? "" : "none";
+      if(sl) sl.style.display=desk? "none" : "";
       if(rg && document.activeElement!==rg) rg.value=String(H);
       if(nt) nt.innerHTML = desk ? "ぬりえの おおきさ（ティラノサウルスは たかさ 15cm）" : "ティラノサウルスの たかさ <b>"+H.toFixed(1)+"m</b>（ほかの きょうりゅうも あわせて かわるよ）"; }
     { const dig=(LDIG.style==="dig"), desk=(LDIG.digPlace==="desk");   // ほって かえす：あそぶ ばしょ・カードの くろい しかくの おおきさ
@@ -14094,29 +13904,25 @@ function ldigPaint(){
       const pn=lph$("lphDigPlaceNote"); if(pn) pn.textContent = desk ? "つくえ（ながづくえ 3きゃく くらい）の うえに カードを おくよ。カードから 30〜50cm はなして うつしてね"
           : "ホールの ゆかに カードを おくよ。カードから 1.5m くらい はなれて うつしてね";
       const mn=lph$("lphDigMarkNote"); if(mn){ const t=!dig ? "" : desk ? "くろい しかくが 4cm の カードを つかうよ" : (+mk<=4) ? "4cm は 1.5m からだと よみにくいよ。よめない ときは すこし ちかづいてね" : ""; mn.textContent=t; mn.style.display=t? "" : "none"; } }
-    { const show=(LDIG.style!=="dig" && LITE.target==="dino"), lb=lph$("lphDigMoveLbl"), box=lph$("lphDigMove");   // 恐竜を掘る たんけん（ほって かえす 以外）：あるく／とまる
+    { const show=(LDIG.style==="card"), lb=lph$("lphDigMoveLbl"), box=lph$("lphDigMove");   // カードを さがす：あるく／とまる
       if(lb) lb.style.display=show? "" : "none"; if(box) box.style.display=show? "" : "none";
       document.querySelectorAll("#lphDigMove button").forEach(b=>b.classList.toggle("on", b.dataset.v===LDIG.dinoMove)); }
-    { const dig=(LDIG.style==="dig"), show=(LITE.target==="dino" || dig), S=dinoIdleClamp(LDIG.dinoIdle);   // うまれてから あるきだすまで（恐竜を掘る たんけん。ほって かえす は いぬの時も恐竜）
-      ["lphDigIdleLbl","lphDigIdleSlider","lphDigIdleNote"].forEach(id=>{ const e=lph$(id); if(e) e.style.display=show? "" : "none"; });
+    { const dig=(LDIG.style==="dig"), S=dinoIdleClamp(LDIG.dinoIdle);   // うまれてから あるきだすまで
       const rg=lph$("lphDigIdleRange"); if(rg && document.activeElement!==rg) rg.value=String(S);
       const nt=lph$("lphDigIdleNote"); if(nt) nt.innerHTML = (!dig && LDIG.dinoMove==="stay") ? "「とまる」の ときは、ずっと その ばで すごすよ"
           : "<b>"+S+"びょう</b> においを かいだり、こっちを みたり、はねたりしてから あるきだすよ"; }
-    { const round=(LDIG.style==="round"), dig=(LDIG.style==="dig"), card=(LDIG.style==="card");   // そのばで ぐるっと：広さは選ばない（まわり1.3mの円の上）／ほって かえす：広さ・あそびかた は選ばない（時間なし）／カードを さがす：広さは選ばない（カードの所）
-      const sl=lph$("lphDigSizeLbl"); if(sl) sl.style.display=(round||dig||card)? "none" : "";
-      document.querySelectorAll("#lphDig .szrow").forEach(r=>{ r.style.display=(round||dig||card)? "none" : ""; });
-      { const one=ldigModes().length<2, ml=lph$("lphDigModeLbl"), mb=lph$("lphDigMode"); if(ml) ml.style.display=one? "none" : ""; if(mb) mb.style.display=one? "none" : ""; }   // そのばで ぐるっと・ほって かえす：あそびかたは1つ（ぜんぶ みつける）なので出さない
-      const lead=lph$("lphDigLead"), nm=(LITE.curName||"").replace(/^\S+\s*/,"");
-      const what="きょうりゅう";   // 「〇〇と いっしょに」は 相棒と さがす「あるいて さがす」だけ
+    { const dig=(LDIG.style==="dig"), timed=(ldigModeCur()==="time"), S=ldigTimeSec();
+      { const ml=lph$("lphDigModeLbl"), mb=lph$("lphDigMode"); if(ml) ml.style.display=dig? "none" : ""; if(mb) mb.style.display=dig? "none" : ""; }   // ほって かえす：あそびかたは ぜんぶ みつける だけなので 出さない
+      { const sl=lph$("lphDigTimeSlider"), rg=lph$("lphDigTimeRange"), nt=lph$("lphDigTimeNote");   // じかんまで さがす：さがす じかん
+        if(sl) sl.style.display=timed? "" : "none";
+        if(rg && document.activeElement!==rg) rg.value=String(S);
+        if(nt){ nt.style.display=timed? "" : "none"; nt.innerHTML="<b>"+S+"びょう</b> の あいだ さがすよ"; } }
+      const lead=lph$("lphDigLead");
       if(lead) lead.innerHTML = dig ? "きょうりゅうカードを ほりだして うつすと、ブロックが でるよ。<br>ほると たまごが かえるよ。"
-          : round ? what+"を さがそう！<br>そのばに たったまま、まわりを ぐるっと みて さがすよ。"
-          : card ? what+"を さがそう！<br>ゆかに おいた カードを みつけて、ちかづいて ほるよ。"
-          : "「"+nm+"」と いっしょに "+what+"を さがそう！<br>あるいて さがして、つちを ほって みつけるよ。";
+          : "きょうりゅうを さがそう！<br>ゆかに おいた カードを みつけて、ちかづいて ほるよ。";
       const note=lph$("lphDigNote"), go=lph$("lphDigGo");
       if(note) note.innerHTML = dig ? "「はじめる」を おすと、きょうりゅうカードを よむ がめんに なるよ。<br>おわったら、この がめんに もどるよ。" : "「たんけんに いく」を おすと、たんけんの じゅんびに すすむよ。<br>おわったら、この がめんに もどれるよ。";
       if(go) go.textContent = dig ? "⛏ はじめる" : "🗺 たんけんに いく"; }
-    const wx=lph$("lphDigWx"), wz=lph$("lphDigWz"); if(wx) wx.textContent=LDIG.wx; if(wz) wz.textContent=LDIG.wz;
-    document.querySelectorAll("#lphDig .szrow button").forEach(b=>{ const v=LDIG[b.dataset.k]+(+b.dataset.d); b.disabled=(v<LDIG.min || v>LDIG.max); });
     try{ ldigPlanPaint(); }catch(e){ console.warn("[たんけん] はっくつする 8たい", e); }
 }
 /* ---- じぶんで ぬった の時：はっくつする 8たいを カードで 見せる（あたらしく よみこんだ じゅん → みほん）----
@@ -14145,7 +13951,7 @@ function ldigPlanPaint(){
     box.dataset.sig=sig; box.innerHTML=""; const gen=++_ldigPlanGen, G=NG();
     const nOwn=list.filter(e=>e.src==="own").length;
     if(nt) nt.textContent = (nOwn? "じぶんで ぬった "+nOwn+"たい" : "")+((nOwn && nOwn<list.length)? " ＋ " : "")+((nOwn<list.length)? "みほん "+(list.length-nOwn)+"たい" : "")
-        +"（あたらしく よみこんだ じゅん）。3かい ちょうせん の 1かいめは、この なかの 5たいが でるよ";
+        +"（あたらしく よみこんだ じゅん）";
     const cells=list.map(e=>{ const k=DINOS[e.i].key, card=document.createElement("div"); card.className="dexcard";
         let num=""; try{ num=(e.src==="own" && G.num)? G.num(e.pk) : ""; }catch(_){ }   // 同じ種類を いくつか ぬった時の 番号（①②…）：名前が きれても 見えるように 上に
         const no=document.createElement("span"); no.className="no"; no.textContent=(e.src==="own")? "🖍 ぬった"+num : "🎨 みほん"; card.appendChild(no);
@@ -14173,11 +13979,6 @@ async function ldigPlanCardUrl(e, k, noEl){   // ゲームと おなじ カー�
     let p=null; try{ p=await digSampleLoad(k); }catch(_){ p=null; }
     if(!p){ if(noEl) noEl.textContent="🦕 ぬりえなし"; await GC.ensure("dino", k, lab, false); return GC.src("dino", k, lab, false); }   // みほんを 作れない時は ゲームでも ぬりえなし
     await GC.ensure("dino", k, lab, "smp"); return GC.src("dino", k, lab, "smp");
-}
-function ldigBuddyKey(){   // 表示中のモデル → 相棒のキー（恐竜＝DINOS、末尾はしばいぬ）。8たいまで ためる：出している ぬりえの相棒
-    if(LITE.target==="dino"){ const k=(DINOS[LITE.curIdx]&&DINOS[LITE.curIdx].key)||null, pk=(LITE.mvPick && LITE.selPlain) ? null : litePk(LITE.curIdx);
-        return (pk && COMPANIONS[pk]) ? pk : k; }
-    return null;
 }
 
 /* =====================================================
@@ -14220,7 +14021,7 @@ function lphCardBegin(){
     LPH.card={ found:[], src, t0:0, t1:0, ended:false, comp:false, floor:_fl, place:(LDIG.digPlace==="desk")? "desk" : "floor", markMm:lphCardMarkMmOf(LDIG.digPlace==="desk" ? "desk" : "floor"), save:{ target:LITE.target, idx:LITE.curIdx, curPk:LITE.curPk, intrinsic:LITE.intrinsic, nuri:LITE.nuri, mvPick:LITE.mvPick, selPlain:LITE.selPlain,
         paperScale:LITE.paperScale, paper:LPH.paper } };
     { const G=window.NURI_GAME;   // 8たいまで ためる（じぶんで ぬった）：カードの番号を ばしょにして、ぬった恐竜を ぜんぶ出す（どのカードかは ランダム）
-      if(src==="own" && G && G.mode && G.mode()==="slots" && G.painted().length){ try{ LPH.card.spot=spotEntries(true); SPOTMAP=LPH.card.spot; }catch(e){ console.warn("[ほって かえす] ばしょ", e); LPH.card.spot=null; } } }
+      if(src==="own" && G && G.mode && G.mode()==="slots" && G.painted().length){ try{ LPH.card.spot=spotEntries(); SPOTMAP=LPH.card.spot; }catch(e){ console.warn("[ほって かえす] ばしょ", e); LPH.card.spot=null; } } }
     LITE.nuriSaved=LITE.nuri;
     LITE.target="dino"; LITE.intrinsic=1; LITE.mvPick=false; LITE.selPlain=false; LITE.paperScale=0; LPH.paper=null;
     if(LPH.card.place==="desk") LITE.paperScale=LITE_DINO_REF.paperTrexH/LITE_DINO_REF.phoneTrexH;   // つくえの うえ：ぬりえの おおきさ（ティラノサウルスの高さ15cm）
@@ -14610,18 +14411,21 @@ function lphCardFinish(){   // まとめの OK：入る前のモデル・設定�
     { const dv=document.getElementById("lphDexView"); if(dv) dv.addEventListener("click", e=>{ e.stopPropagation(); lphDexViewClose(); }); }   // カードの外・× で とじる
     const sm=document.getElementById("lphCardSum"); if(sm) sm.addEventListener("click", e=>e.stopPropagation());
 })();
-function ldigOpen(){ if(!LITE.active || LDIG.on || !ldigBuddyKey()) return;
+function ldigOpen(){ if(!LITE.active || LDIG.on || LITE.target!=="dino") return;
     LDIG.plan=null;   // はっくつする 8たい（みほんで うめる種類・カードの番号の ならび）は ひらくたびに きめなおす
     ldigPaint(); lph$("lphDig").classList.add("on"); }   // 説明（さがしかたで変わる）は ldigPaint で書く
 function ldigClose(){ const d=lph$("lphDig"); if(d) d.classList.remove("on"); }
-function tabarCamOnly(sup){   // そのばで ぐるっと・カードを さがす を カメラ＋センサーで動かすか（iPhone・iPad／ARCore が無い／ARCore でカードを読めなかった）
-    if(!(tabarRound() || tabarCard())) return false;
+function tabarCamOnly(sup){   // カードを さがす を カメラ＋センサーで動かすか（iPhone・iPad／ARCore が無い／ARCore でカードを読めなかった）
+    if(!tabarCard()) return false;
     return !(sup && sup.webxr && LDIG.arRun!=="camera");
 }
 (function ldigWire(){
     const d=document.getElementById("lphDig"); if(!d) return;
     d.addEventListener("click", e=>e.stopPropagation());
-    d.querySelectorAll("#lphDigMode button").forEach(b=>b.addEventListener("click",()=>{ if(ldigModes().length<2) return; LDIG.mode=b.dataset.v; ldigPaint(); try{ lphSnd(); }catch(_){ } }));
+    d.querySelectorAll("#lphDigMode button").forEach(b=>b.addEventListener("click",()=>{ LDIG.mode=(b.dataset.v==="time")? "time" : "collect"; ldigPaint(); try{ lphSnd(); }catch(_){ } }));
+    { const rg=document.getElementById("lphDigTimeRange"); if(rg){   // じかんまで さがす：さがす じかん（びょう）
+        const set=()=>{ LDIG.timeSec=+rg.value||90; LDIG.timeSec=ldigTimeSec(); ldigPaint(); };
+        rg.addEventListener("input", set); rg.addEventListener("change", ()=>{ set(); try{ lphSnd(); }catch(_){ } }); } }
     d.querySelectorAll("#lphDigMove button").forEach(b=>b.addEventListener("click",()=>{ LDIG.dinoMove=b.dataset.v; ldigPaint(); try{ lphSnd(); }catch(_){ } }));   // 恐竜の うごき
     d.querySelectorAll("#lphDigAll button").forEach(b=>b.addEventListener("click",()=>{ LDIG.showAll=(b.dataset.v==="on"); ldigPaint(); try{ lphSnd(); }catch(_){ } }));   // すべて はっくつ ボタン
     { const rg=document.getElementById("lphDigIdleRange"); if(rg){   // うまれてから あるきだすまで（秒）
@@ -14632,8 +14436,7 @@ function tabarCamOnly(sup){   // そのばで ぐるっと・カードを さが
         rg.addEventListener("input", set); rg.addEventListener("change", ()=>{ set(); try{ lphSnd(); }catch(_){ } }); } }
     d.querySelectorAll("#lphDigPlace button").forEach(b=>b.addEventListener("click",()=>{ LDIG.digPlace=(b.dataset.v==="desk")? "desk" : "floor"; ldigPaint(); try{ lphSnd(); }catch(_){ } }));   // ほって かえす：あそぶ ばしょ
     d.querySelectorAll("#lphDigMark button").forEach(b=>b.addEventListener("click",()=>{ const v=(+b.dataset.v===4)? 4 : 9; if(LDIG.digPlace!=="desk") LDIG.markFloor=v; ldigPaint(); try{ lphSnd(); }catch(_){ } }));   // カードの くろい しかく（つくえ＝4cm だけ）
-    d.querySelectorAll("#lphDigStyle button").forEach(b=>b.addEventListener("click",()=>{ if(b.disabled) return; LDIG.style=b.dataset.v; ldigPaint(); try{ lphSnd(); }catch(_){ } }));
-    d.querySelectorAll(".szrow button").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.k; LDIG[k]=Math.max(LDIG.min, Math.min(LDIG.max, LDIG[k]+(+b.dataset.d))); ldigPaint(); try{ lphSnd(); }catch(_){ } }));
+    d.querySelectorAll("#lphDigStyle button").forEach(b=>b.addEventListener("click",()=>{ LDIG.style=(b.dataset.v==="card")? "card" : "dig"; ldigPaint(); try{ lphSnd(); }catch(_){ } }));
     { const sb=document.getElementById("lphDigSrc"); if(sb) sb.addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return;   // 発掘する恐竜の模様
         if(ldigSrcKind()==="nuri") LDIG.srcNuri=b.dataset.v; else LDIG.srcMv=b.dataset.v; ldigPaint(); try{ lphSnd(); }catch(_){ } }); }
     document.getElementById("lphDigBack").addEventListener("click", ldigClose);
@@ -14645,9 +14448,7 @@ function ldigGo(){
     if(!LITE.active || LDIG.on) return;
     LDIG.ret={ target:LITE.target, idx:LITE.curIdx, intrinsic:LITE.intrinsic||1,
         opts:liteReturnOpts(), iar:!!LITE.iar,   // 戻る時は卵からではなく、そのまま表示（「ARで みる」：選んでいた ぬりえ／ぬりえなし のまま）
-        buddy:ldigBuddyKey(), dig:"dino",   // 表示中のモデル＝相棒。恐竜＝恐竜を掘る
-        digSrc:(LITE.target==="dino") ? ldigSrcCur() : "plain",                  // 発掘する恐竜の模様（plain／sample／own）
-        buddyPlain:!!(LITE.target==="dino" && LITE.mvPick && LITE.selPlain) };   // 「ARで みる」で ぬりえなしを選んでいた＝相棒も ぬりえなし
+        digSrc:ldigSrcCur() };                   // 発掘する恐竜の模様（plain／sample／own）
     LDIG.arRun=null;   // この回の しくみ（ARCore でカードを読めない時だけ camera にする）
     LDIG.on=true; LDIG.leaving=true; window.__liteDigLeaving=true;   // ARモデル画面の終了後の画面（モデル表示・ぬりえ）を開かせない
     ldigClose();
@@ -14659,28 +14460,25 @@ window.addEventListener("litephoneend", ()=>{ if(!LDIG.leaving) return; LDIG.lea
 // ---- メイン画面の設定：覚える／はっくつ用に当てる／元に戻す ----
 function ldigSnapshot(){
     LDIG.snap={
-        v:{ recoOn, chosenMode, chosenTool, TIME_LIMIT, cardShown, buddyRandom, dogOnly, starEnabled, toolSwapAllowed, holoFreezeTime,
+        v:{ recoOn, chosenMode, chosenTool, TIME_LIMIT, colTimed, cardShown, buddyRandom, dogOnly, starEnabled, toolSwapAllowed, holoFreezeTime,
             rarityOn, buddyMode, dinoTrexH, dogLevelUp, WORLD_X, WORLD_Z, companionKind, dugDinoMove },
         seg:[...document.querySelectorAll("#menu .seg button")].map(b=>[b, b.classList.contains("on")]),
         inp:[...document.querySelectorAll("#menu input")].map(e=>[e, e.value, e.checked]),
         disp:[...document.querySelectorAll("#menu .opt, #worldSizeOpt")].map(e=>[e, e.style.display]) };
 }
 function ldigApply(){
-    const r=LDIG.ret||{};
-    BUDDY_LOCK = (r.buddy && COMPANIONS[r.buddy]) ? r.buddy : null;   // 表示していたモデルを最後まで相棒に（相棒えらびは出さない）
     LDIG.play=true; document.body.classList.add("ldig-play");   // リザルトはポイント・タイムだけ（相棒・カードは手に入らない）／リセット・記録は出さない
     recoOn=true; segSelect("segReco","on");
-    chosenMode=ldigModeCur(); segSelect("segMode", chosenMode);   // さがしかたで使えない あそびかたは、使えるものにする
-    if(LDIG.style==="round" || LDIG.style==="card"){ setWorldX(5, true); setWorldZ(5, true); }   // そのばで ぐるっと／カードを さがす：広さは使わない。恐竜の大きさは既定の 5×5 と同じ
-    else { setWorldX(LDIG.wx, true); setWorldZ(LDIG.wz, true); }
-    onDigTargetChosen();   // おすすめのプリセット（チャレンジはチャレンジ用）
-    if(BUDDY_LOCK) setCompanion(BUDDY_LOCK);
+    chosenMode=ldigModeCur(); segSelect("segMode", chosenMode);
+    setWorldX(5, true); setWorldZ(5, true);   // 広さは使わない。恐竜の大きさは既定の 5×5 と同じ
+    onDigTargetChosen();   // おすすめのプリセット
+    if(chosenMode==="time") TIME_LIMIT=ldigTimeSec();   // じかんまで さがす：さがす じかん（60〜300秒。メイン画面の制限時間とは別）
     updateEntryButtons();
-    DIG_DINO_SIZE = ldigDinoH();   // 掘り出す恐竜の大きさ（たんけん中だけ。ティラノサウルスの高さ 1.2〜4.0m）
+    DIG_DINO_SIZE=ldigDinoH();   // 掘り出す恐竜の大きさ（たんけん中だけ。ティラノサウルスの高さ 1.2〜4.0m）
     if(loadDiffs().length) loadApplyAll();   // 広さ・恐竜の大きさが変わればモデルを作り直す
 }
 function ldigSetVars(v){
-    recoOn=v.recoOn; chosenMode=v.chosenMode; chosenTool=v.chosenTool; cardShown=v.cardShown; buddyRandom=v.buddyRandom; dogOnly=v.dogOnly;
+    recoOn=v.recoOn; chosenMode=v.chosenMode; chosenTool=v.chosenTool; colTimed=v.colTimed; cardShown=v.cardShown; buddyRandom=v.buddyRandom; dogOnly=v.dogOnly;
     starEnabled=v.starEnabled; toolSwapAllowed=v.toolSwapAllowed; holoFreezeTime=v.holoFreezeTime; rarityOn=v.rarityOn; buddyMode=v.buddyMode;
     dogLevelUp=v.dogLevelUp;
     if(v.dugDinoMove) dugDinoMove=v.dugDinoMove;   // 掘り出した恐竜の動き（ボタンの表示は seg の復元で戻る）
@@ -14689,11 +14487,9 @@ function ldigSetVars(v){
     if(companionKind!==v.companionKind && typeof setCompanion==="function"){ try{ setCompanion(v.companionKind); }catch(_){ } }
 }
 function ldigRestore(){
-    BUDDY_LOCK=null;   // 相棒の固定をやめる
     LDIG.play=false; document.body.classList.remove("ldig-play");
     DIG_DINO_SIZE=null;   // 恐竜の大きさを ふだん（広さに合わせる）に戻す（この後のモデルの作り直しで反映）
     try{ digPaintClear(); }catch(e){ console.warn("[たんけん] 模様を戻せませんでした", e); }   // 発掘する恐竜の模様をはがす（メイン画面の設定でモデルを作り直す前に）
-    try{ if(window.__nuriPlainOff) window.__nuriPlainOff(); }catch(_){ }                       // 相棒の ぬりえ を戻す
     const S=LDIG.snap; if(!S) return; LDIG.snap=null;
     try{
         ldigSetVars(S.v);
@@ -14775,7 +14571,6 @@ async function ldigPrepDig(){
         try{ await digPaintStart(r.digSrc, (t)=>{ if(LDIG.on) ldigCard("wait", t); }); }
         catch(e){ console.warn("[たんけん] 発掘する恐竜の模様を用意できませんでした", e); try{ digPaintClear(); }catch(_){ } }
     }
-    if(r.buddyPlain && r.buddy){ try{ window.__nuriPlainOn(r.buddy); }catch(e){ console.warn("[たんけん] 相棒", e); } }
 }
 /* ---- 発掘する恐竜の模様（たんけん中だけ）----
  *   ・見本＝cardDebug=2 の見本と同じ設定（EV_SAMPLES）で、この端末で塗る。作った模様は端末に保存（2回目からはすぐ）
@@ -14864,7 +14659,7 @@ function digDexRedraw(){
 async function digPaintStart(src, say){
     digPaintClear();
     const G0=NG(), slots=!!(G0.mode && G0.mode()==="slots");
-    if(slots && src==="own" && (LDIG.style==="walk" || LDIG.style==="round" || LDIG.style==="card") && G0.painted().some(pk=>G0.st.paint[pk])) return digSpotStart(say, LDIG.style==="card");   // ぬった数だけ出す（カードを さがす＝カードの番号が ばしょ）
+    if(slots && src==="own" && LDIG.style==="card" && G0.painted().some(pk=>G0.st.paint[pk])) return digSpotStart(say);   // ぬった数だけ出す（カードの番号が ばしょ）
     const gen=++DIGP.gen, keys=(typeof DINOS!=="undefined"? DINOS : []).map(d=>d.key), want={};
     DIGP.pk={};
     for(const k of keys){ const pk=slots? G0.randomPk(k) : k;   // 8たいまで ためる（カードを さがす）：その回は 種類ごとに ぬりえを ランダムに1体
@@ -14903,9 +14698,9 @@ async function digPaintStart(src, say){
     try{ if(EG()) EG().disposeRenderer(); }catch(_){ }   // 撮影用の WebGL は返す
     digDexRedraw();
 }
-// 8たいまで ためる の たんけん（あるいて さがす・そのばで ぐるっと・カードを さがす／じぶんで ぬった）：ぬった数だけ出す（同じ種類も1体ずつ）
-//   のこりの ばしょは、ぬっていない種類から ランダム（みほん の模様）。ばしょの順は 種類の順（図鑑）・出る場所は ばらばら（roundSpots・regenerateCustomSpots）
-//   カードを さがす は カードの番号が ばしょ（どのカードに どの恐竜かは ランダム。図鑑は カードの番号順）
+// 8たいまで ためる の たんけん（カードを さがす／じぶんで ぬった）：ぬった数だけ出す（同じ種類も1体ずつ）
+//   のこりの ばしょは、ぬっていない種類から ランダム（みほん の模様）
+//   カードの番号が ばしょ（どのカードに どの恐竜かは ランダム。図鑑は カードの番号順）
 //   モデルは ばしょごとに 種類の発掘モデルを複製して貼る（種類の モデル＝_dinoCacheS には貼らない）
 function digShuffle(a){ for(let j=a.length-1;j>0;j--){ const r=Math.floor(Math.random()*(j+1)); const t=a[j]; a[j]=a[r]; a[r]=t; } return a; }
 // はっくつする 8たいの きまり（LDIG.plan）：ぬった恐竜＋みほんで うめる種類（ランダム）・カードの番号の ならび（ランダム）
@@ -14923,17 +14718,13 @@ function spotPlan(){
     }
     return P;
 }
-function spotEntries(byCard){   // ばしょ（0〜7）ごとの恐竜：ぬった数だけ（同じ種類も1体ずつ）＋のこりは ぬっていない種類から ランダム（みほん）
-    //   byCard＝カードの番号を ばしょに使う（カードを さがす・ほって かえす）：どのカードに どの恐竜かは ランダム／それ以外＝種類の順（同じ種類は 読み込んだ順）
-    //   どれも LDIG.plan（じゅんびで きめた）を 使う
-    const P=spotPlan(), ents=(byCard? P.card : P.base).map(e=>Object.assign({}, e));   // うつして 使う（たんけん中に src を かえることが ある）
-    if(!byCard) ents.sort((a,b)=>a.i-b.i);
-    ents.byCard=!!byCard;
-    return ents;
+function spotEntries(){   // ばしょ（0〜7＝カードの番号）ごとの恐竜：ぬった数だけ（同じ種類も1体ずつ）＋のこりは ぬっていない種類から ランダム（みほん）
+    //   どのカードに どの恐竜かは ランダム。LDIG.plan（じゅんびで きめた）を 使う（カードを さがす・ほって かえす）
+    return spotPlan().card.map(e=>Object.assign({}, e));   // うつして 使う（たんけん中に src を かえることが ある）
 }
-async function digSpotStart(say, byCard){
+async function digSpotStart(say){
     const G=NG(), gen=++DIGP.gen;
-    const ents=spotEntries(byCard);
+    const ents=spotEntries();
     const need=ents.filter(e=>e.src==="smp");
     for(let j=0;j<need.length;j++){ const k=DINOS[need[j].i].key;
         if(say) say("みほんの もようを じゅんびしているよ（"+(j+1)+"/"+need.length+"）");
@@ -14983,23 +14774,12 @@ function digPaintClear(){
     if(was) digDexRedraw();
 }
 function ldigOpenPrep(){
-    const h=document.querySelector("#tabarPrep h2");
-    if(h){ if(LDIG.prepTitle==null) LDIG.prepTitle=h.textContent; h.textContent="⛏ はっくつ（かいはつちゅう）"; }
-    { const ul=document.getElementById("tabarRules");   // 注意書き：そのばで ぐるっと 用に入れ替える（終わったら戻す）
-      if(ul){ if(LDIG.rulesHTML==null) LDIG.rulesHTML=ul.innerHTML;
-          ul.innerHTML = (LDIG.style==="round")
-              ? "<li>🔄 そのばに たったまま、まわりを ぐるっと みて さがそう</li><li>🦶 あしもとの わっかから うごかないでね</li><li>👀 がめんだけで なく、まわりも よく みよう</li><li>🤲 タブレットは りょうてで もとう。ほる ときは かたてで もって、もう かたほうの てで つちを タッチ</li>"
-              : (LDIG.style==="card")
-              ? "<li>🃏 ゆかの カードを さがそう。はしらないでね</li><li>📷 カードを みつけたら、ちかづいて うつしてね</li><li>👀 がめんだけで なく、まわりも よく みよう</li><li>🤲 タブレットは りょうてで もとう。ほる ときは カードを うつした まま、つちを タッチ</li>"
-              : LDIG.rulesHTML; } }
     tabarOpenPrep();
     if(TABAR.phase!=="prep"){ ldigFinish(); }   // 開けなかった → 戻る
 }
 // ---- 発掘を終えた／準備画面で「もどる」：設定を戻し、ARモデル画面へ戻るボタンを出す ----
 function ldigFinish(){
     if(!LDIG.on) return;
-    const h=document.querySelector("#tabarPrep h2"); if(h && LDIG.prepTitle!=null){ h.textContent=LDIG.prepTitle; LDIG.prepTitle=null; }
-    { const ul=document.getElementById("tabarRules"); if(ul && LDIG.rulesHTML!=null) ul.innerHTML=LDIG.rulesHTML; }
     ldigRestore();
     if(!LDIG.ret){ LDIG.on=false; return; }
     ldigCard("back", "おつかれさま！\nつぎは どうする？");
@@ -15034,10 +14814,6 @@ const KID={ on:false, dict:{"確認": "かくにん", "発掘中": "はっくつ
 })();
 function kidText(t){
     if(typeof t!=="string" || !/[一-龥々]/.test(t)) return t;
-    return kidTextConv(t);
-}
-function kidTextConv(t){
-    if(!t || !/[一-龥々]/.test(t)) return t;
     return t.replace(/超激レア/g,"ちょうげきレア").replace(/激レア/g,"げきレア").replace(KID.re, m=>KID.dict[m]||m)
         .replace(/かくとく/g,"ゲット").replace(/([ァ-ヴー])中/g,"$1ちゅう");   // 「獲得」は「ゲット」に。カタカナの後の「中」は「ちゅう」
 }
@@ -15072,7 +14848,7 @@ tabarUI.touch.addEventListener("pointerup", e=>{
     TABAR.tapPx={ x:e.clientX, y:e.clientY };   // カードを さがす：恐竜の セリフ・ハートを出す場所
     const hit=tapAt((e.clientX/innerWidth)*2-1, -(e.clientY/innerHeight)*2+1);
     if(!hit && gamePhase()==="play" && GAME.targets.some(t=>t.discovered) && performance.now()-TABAR.tapHintT>3000){
-        TABAR.tapHintT=performance.now(); showToast("ブロックの そばまで あるいて、ひかったら タッチしよう", 2600);
+        TABAR.tapHintT=performance.now(); showToast("ブロックの そばまで ちかづいて、ひかったら タッチしよう", 2600);
     }
 });
 tabarUI.touch.addEventListener("pointercancel", e=>{ TABAR.pointers.delete(e.pointerId); });
@@ -15983,7 +15759,7 @@ function nuriStatsFor(key){
 function nuriApplyStats(key){
     const c=(typeof COMPANIONS!=="undefined")? COMPANIONS[key] : null, def=(YEAR_CONFIG.companions||{})[nsp(key)];
     if(!c || !def || !def.special) return;
-    const r=(NURI.plainKey===key)? null : nuriStatsFor(key);   // ぬりえなしの相棒で たんけん中は、元の値
+    const r=nuriStatsFor(key);
     const f= r? r.final : { power:def.power, discovery:def.discovery, smarts:def.smarts, discP:def.special.discP, discN:def.special.discN, digN:def.special.digN };
     c.power=f.power; c.discovery=f.discovery; c.smarts=f.smarts;
     c.special=Object.assign({}, def.special, { discP:f.discP, digP:100-f.discP, discN:f.discN, digN:f.digN });   // 元の設定（YEAR_CONFIG）は書き換えない
@@ -16042,11 +15818,6 @@ window.__dinoHasPaint = function(key){ return !!(NURI.paint[key] && NURI.maps[ns
 // カードのスコア用：ステータスの計算に実際に使った「色ごとの画素数」（整数）を返す。ぬり絵の値を使っていない時は null（＝ぬり絵なしの値）
 window.__dinoPaintStat = function(key){ if(!nuriStatsFor(key)) return null; const cs=NURI.cstat[key]; return { total:cs.total|0, counts:cs.counts.map(k=>k|0) }; };
 window.__dinoPaintApply = function(key, root){ if(!root || !NURI.paint[key] || !NURI.maps[nsp(key)]) return; try{ nuriApply(key, root); }catch(e){ console.warn("[ぬりえ]",e); } };
-window.__nuriPlainKey = ()=>NURI.plainKey||null;   // ぬりえなしで たんけんしている相棒（その恐竜は相棒の模様・ステータスを使わない）
-// ぬりえなしの相棒で たんけん：ぬっていても、相棒は元の姿・元の値にする（終わったら戻す）
-window.__nuriPlainOn = function(key){ NURI.plainKey=key; nuriApplyStats(key);
-    try{ const c=COMPANIONS[key]; if(c && c.body) nuriApplyStore(c.body, null); }catch(e){ console.warn("[ぬりえ]", e); } };
-window.__nuriPlainOff = function(){ const k=NURI.plainKey; if(!k) return; NURI.plainKey=null; nuriApplyStats(k); try{ nuriRefreshHolders(k); }catch(_){ } };
 
 // ---- 画面：メニュー ----
 // ぬりえを いんさつ：ぜんぶの きょうりゅう＝8まいを1つのページにまとめて開く（A4よこ・1まい1ページ）。1体ずつと同じく、印刷はブラウザの印刷から
@@ -17166,8 +16937,8 @@ window.NURI_EVENT={
     async withPaint(key, p, keysSha1, fn, blank){   // blank＝この模様の白い所の値（カードごと。省略＝じぶんで ぬった恐竜の値）
         await nuriLoadRegistry(); const D=await nuriLoadFaces(key), T=D.info.cellsPerSide;
         if(keysSha1!==D.info.keysSha1 || !p || !p.rgba || p.rgba.length!==D.F.face_part.length*T*T*4) throw new Error("ぬりえの表が更新されたため、このカードは作り直せません");
-        const op=NURI.paint[key], oc=NURI.cstat[key], os=NURI.store[key], pk=NURI.plainKey;
-        delete NURI.store[key]; NURI.plainKey=null;   // （ぬりえなしの相棒で たんけん中でも、この模様の値で計算する）
+        const op=NURI.paint[key], oc=NURI.cstat[key], os=NURI.store[key];
+        delete NURI.store[key];
         const hadOver=(key in NURI.blankOver), ob=NURI.blankOver[key]; if(blank!==undefined) NURI.blankOver[key]=!!blank;
         NURI.paint[key]={ rgba:p.rgba, cs:p.cs };
         if(nuriCsOk(p.cs)) NURI.cstat[key]=p.cs; else delete NURI.cstat[key];
@@ -17178,7 +16949,6 @@ window.NURI_EVENT={
             if(op) NURI.paint[key]=op; else delete NURI.paint[key];
             if(oc) NURI.cstat[key]=oc; else delete NURI.cstat[key];
             if(os) NURI.store[key]=os; else delete NURI.store[key];
-            NURI.plainKey=pk;
             if(hadOver) NURI.blankOver[key]=ob; else delete NURI.blankOver[key];
             nuriApplyStats(key);
             if(ts && ts!==os) nuriDisposeStore(ts);   // カード撮影用に作った模様は捨てる（ゲームの恐竜には貼っていない）
