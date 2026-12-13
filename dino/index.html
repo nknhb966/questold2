@@ -562,7 +562,7 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
           <button data-v="stay">🧍 とまる</button>
         </div>
       </div>
-      <!-- 生まれた恐竜が 歩き出すまで（恐竜のとき。おすすめ設定オン・発掘チャレンジでも表示）：卵から かえってから この秒数は、その場で においを かぐ・プレイヤーを見る・はねる／まわる／ふりふり をしてから 歩きはじめる（10〜30秒・1秒きざみ・既定 20秒）。
+      <!-- 生まれた恐竜が 歩き出すまで（恐竜のとき。おすすめ設定オフで「あるく」の時だけ表示。オンは 20秒）：卵から かえってから この秒数は、その場で においを かぐ・プレイヤーを見る・はねる／まわる／ふりふり をしてから 歩きはじめる（10〜30秒・1秒きざみ・既定 20秒）。
            ほんかくはっくつ（ヘッドセット・画面操作）と ぬりえの AR で使う。たんけん・ほって かえす は「たんけんの じゅんび」の値。「とまる」の時は 変わらない（ずっと その場） -->
       <div class="opt wide" id="optDinoIdle" style="display:none">
         <div class="lbl">生まれた恐竜が 歩き出すまで</div>
@@ -573,14 +573,14 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
           <button type="button" class="dszStep" data-d="1" aria-label="長く">＋</button>
         </div>
         <div id="dinoIdleInfo">20秒</div>
-        <div id="dinoIdleNote"></div>
+        <div id="dinoIdleNote">においを かいだり、こちらを見たり、はねたりしてから 歩きます</div>
       </div>
       <div class="opt wide" id="optMode">
         <div class="lbl">モード</div>
         <div class="seg" id="segMode">
           <button data-v="collect" class="on">🗺 コレクション</button>
           <button data-v="time">⏱ タイムアタック</button>
-          <button data-v="challenge">🏆 発掘チャレンジ</button>
+          <button data-v="challenge" id="challengeBtn">🏆 発掘チャレンジ</button>
         </div>
         <div id="recoSum" style="display:none"></div>   <!-- おすすめ設定オン：ほかの設定の 簡易表示（paintRecoSum） -->
       </div>
@@ -822,7 +822,7 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
         <h3>🕹 入室とおすすめ設定</h3>
         <p>タイトルで入室方法を選びます。<b>VR・ARで入る</b>（ヘッドセット）か、<b>画面操作で発掘する</b>（PC・スマホ）です。</p>
         <p>ページを開くと、まず<b>データの読み込み</b>（モデルやカードの準備）をします。「データを読み込み中…」と出ている間は、ボタンが<b>うすい色</b>になっていて押せません。読み込みが終わると、ボタンの色がこくなって押せるようになります。設定を変えて読み込み直すときも同じです。</p>
-        <p><b>おすすめ設定オン</b>（既定）では各設定をおすすめの値に固定し、<b>使っている端末に合う入室ボタンだけ</b>を表示します。モードのボタンの下に、<b>そのモードの設定</b>（その時に意味のある項目だけ）が小さな札で出ます。遊ぶ場所に合わせた大きさや広さは、タイトルの<b>「⚙ 会場設定」</b>で決めます（おすすめ設定のオン・オフに関係なく使われます）。<b>おすすめ設定オフ</b>にすると、その時に意味のある項目が並び、自分で調整できます（入室ボタンも両方表示）。ボタンの並びは モードで変わらず、おすすめの値に「おすすめ」の印が付いています。<b>モードを切り替えると、オン・オフに関わらず、その組み合わせのおすすめ値が自動でセット</b>されます（オフのときはそこから手動で変えられます）。</p>
+        <p><b>おすすめ設定オン</b>（既定）では各設定をおすすめの値に固定し、<b>使っている端末に合う入室ボタンだけ</b>を表示します。モードのボタンの下に、<b>そのモードの設定</b>（その時に意味のある項目だけ）が小さな札で出ます。遊ぶ場所に合わせた大きさや広さは、タイトルの<b>「⚙ 会場設定」</b>で決めます（おすすめ設定のオン・オフに関係なく使われます）。<b>おすすめ設定オフ</b>にすると、その時に意味のある項目が並び、自分で調整できます（入室ボタンも両方表示）。モードで決まっていて 下のボタンで選べない設定は、モードのボタンの下に札で出ます。ボタンの並びは モードで変わらず、おすすめの値に「おすすめ」の印が付いています。<b>モードを切り替えると、オン・オフに関わらず、その組み合わせのおすすめ値が自動でセット</b>されます（オフのときはそこから手動で変えられます）。</p>
       </section>
       <section>
         <h3>🗺 3つのモード</h3>
@@ -832,8 +832,8 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
       </section>
       <section>
         <h3>🏆 発掘チャレンジ（3ターン）</h3>
-        <p><b>3つのターン</b>を連続で挑戦します。各ターンのスコア（＝発掘ポイント＋残り時間のボーナス）に応じて<b>相棒が1体仲間</b>になり、次のターンから一緒に発掘できます。</p>
-        <p><b>1ターン目（ROUND 1・30秒）</b>はやさしめ（近くの<b>5か所</b>が最初から見えている・相棒は<b>しばいぬ</b>・スターブロックなし。<b>プチレアとノーマルの5種</b>）。<b>得点に応じてプチレア／ノーマルの相棒</b>が手に入ります。<b>2ターン目（ROUND 2・60秒）</b>と<b>3ターン目（FINAL ROUND）</b>は<b>すべての発掘ポイント</b>を歩いて探し、<b>スターブロック</b>も出ます。<b>高得点ほどレアな相棒</b>が手に入ります。3ターン目の制限時間は<b>おすすめ設定オンで90秒</b>（オフでは設定した秒数）。出ている発掘ポイントを<b>全部掘るか、時間切れ</b>でそのターンは終わりです。</p>
+        <p><b>3つのターン</b>を連続で挑戦します。各ターンのスコア（＝発掘ポイント＋残り時間のボーナス）に応じて<b>相棒（恐竜）が1体仲間</b>になり、次のターンから一緒に発掘できます。</p>
+        <p><b>1ターン目（ROUND 1・30秒）</b>はやさしめ（<b>プチレアとノーマルの5種</b>が最初から見えている・相棒は<b>しばいぬ</b>・スターブロックなし）。<b>得点に応じてプチレア／ノーマルの相棒</b>が手に入ります。<b>2ターン目（ROUND 2・60秒）</b>と<b>3ターン目（FINAL ROUND）</b>は<b>すべての発掘ポイント</b>を歩いて探し、<b>スターブロック</b>も出ます。<b>高得点ほどレアな相棒</b>が手に入ります。3ターン目の制限時間は<b>おすすめ設定オンで90秒</b>（オフでは設定した秒数）。出ている発掘ポイントを<b>全部掘るか、時間切れ</b>でそのターンは終わりです。</p>
         <p>2・3ターン目のスタンバイでは、<b>しばいぬと、それまでに仲間になった相棒</b>から選べます。</p>
         <p>3ターンの<b>合計スコア</b>で最後の獲得カードが決まり、<b>チャレンジのTOP5</b>に記録されます（最後の獲得カードでは相棒は増えません）。最後のリザルトのあとは、カードを閉じてフィールドや図鑑をゆっくり見られます。もう一度進むと、最初（1ターン目）に戻ります（仲間になった相棒も、しばいぬだけに戻ります）。</p>
         <p class="k">ターンの進行：PC/スマホは<b>「このターンをおわる」→（3ターン目）「おわる」→「スタンバイに戻る」</b>ボタン／VR・ARは<b>右トリガー2回</b>。3ターン目のリザルトは「スコア／獲得カード」の2ページです。どのターンも、リザルトで ふりかえりマップを見られます。</p>
@@ -916,13 +916,13 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
       </section>
       <section>
         <h3>⚙️ 設定（おすすめ設定オフのとき）</h3>
-        <p class="k">項目は、その時に意味のあるものだけが この順に並びます。ボタンの並びは モードで変わらず、おすすめの値に「おすすめ」の印が付いています。おすすめ設定オンのときは、モードのボタンの下の札で いまの設定を確かめられます。</p>
+        <p class="k">項目は、その時に意味のあるものだけが この順に並びます。ボタンの並びは モードで変わらず、おすすめの値に「おすすめ」の印が付いています。モードのボタンの下の札には、おすすめ設定オンのときは いまの設定が、オフのときは モードで決まっていて 下のボタンで選べない設定が出ます。</p>
         <p class="k"><b>モード</b>。<b>制限時間</b>（タイムアタック・発掘チャレンジの3ターン目。60〜180秒）。</p>
         <p class="k"><b>むずかしさ</b>（タイムアタック・じっくりコレクション）：<b>🌱 やさしい</b>＝発掘ポイントが最初から ぜんぶ見える・スターあり／<b>🙂 ふつう</b>＝いちばん近い発掘ポイントだけ見える・スターあり／<b>🔥 むずかしい</b>＝いちばん近い発掘ポイントだけ見える・スターなし。おすすめは じっくりコレクション＝やさしい／タイムアタック＝ふつう。</p>
         <p class="k"><b>相棒</b>（タイムアタック・じっくりコレクション）：<b>🎯 えらぶ</b>（おすすめ。スタンバイで選ぶ。選べるのはしばいぬと 仲間になった恐竜）／<b>🚫 なし</b>（相棒は出ず、仲間にも加わりません。聞く・なでる・相棒えらびも なし。発掘の力は しばいぬと同じ 2・2・2）／<b>🐶 しばいぬ</b>（しばいぬだけ。ステータスは 2・2・2）／<b>📈 そだつ しばいぬ</b>（しばいぬだけ。1・1・1から始まり、成績で育つ。くわしくは「📊 得点・カードの仕組み」へ）／<b>🎁 ランダム</b>（スタンバイで「カードをひく」。えらぶ と同じ相棒の中から）。</p>
         <p class="k"><b>獲得カード</b>：<b>🎴 あり</b>／<b>🙈 なし</b>（リザルトにカードのページを出さない）／<b>⭐ レア度あり</b>（タイムアタックだけ。おすすめ）。</p>
-        <p class="k"><b>掘り出した恐竜の動き</b>：あるく／とまる。<b>生まれた恐竜が 歩き出すまで</b>（10〜30秒。おすすめ設定オン・発掘チャレンジでも変えられます）：その間は においを かいだり、こちらを見たり、はねたりします。</p>
-        <p class="k">発掘チャレンジでは、多くの設定が自動で決まります（獲得カード あり・レア度あり・相棒は えらぶ（仲間になった相棒）・しばいぬは 2・2・2・スターは 2・3ターン目）。おすすめ設定オンでは<b>歩き出すまで</b>を変えられ、オフではさらに<b>3ターン目の制限時間・掘り出した恐竜の動き</b>を変えられます。</p>
+        <p class="k"><b>掘り出した恐竜の動き</b>：あるく／とまる。<b>生まれた恐竜が 歩き出すまで</b>（「あるく」のとき。10〜30秒。おすすめ設定オンでは20秒）：その間は においを かいだり、こちらを見たり、はねたりします。</p>
+        <p class="k">発掘チャレンジでは、多くの設定が自動で決まります（制限時間は1ターン目30秒・2ターン目60秒・獲得カード レア度あり・相棒は えらぶ（仲間になった相棒）・しばいぬは 2・2・2・スターは 2・3ターン目）。おすすめ設定オフでは<b>3ターン目の制限時間・掘り出した恐竜の動き・歩き出すまで</b>を変えられます。</p>
         <p class="k">会場に合わせる設定（ワールドの広さ・恐竜の大きさ）は、タイトルの<b>「⚙ 会場設定」</b>にあります。</p>
       </section>
       <section>
@@ -981,7 +981,7 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
         <p><b>各ターン</b>：そのターンのスコアで<b>相棒を1体獲得</b>します（まだ持っていない相棒から。リザルトにはスコアと相棒が出ます）。1ターン目は<b>1200点以上でプチレア／未満でノーマル</b>（そのレア度が全部そろっていたら、もう一方から）。2ターン目はスコアで中心レア度（<b>≥2400超激／≥1800激／≥1320レア／≥840プチ／他ノーマル</b>）、3ターン目は（<b>≥6000超激／≥3600激／≥1800レア／≥600プチ／他ノーマル</b>）を決め、<b>中心60%・隣±20%</b>（いちばん上・下のときは中心80%）で抽選します。抽選したレア度の相棒を全部持っていたら、近いレア度から選びます。</p>
 
         <p><b>最後の獲得カード</b>：<b>3ターン合計スコア</b>で、3ターン目と同じ境目（≥6000超激／≥3600激／≥1800レア／≥600プチ／他ノーマル）の中心レア度を決め、中心60%・隣±20%で抽選します（<b>持っているカードも出ます</b>）。このカードでは相棒は増えません。合計スコアは<b>チャレンジTOP5</b>に記録されます。</p>
-        <p class="k">恐竜のカードは いつも<b>レア度あり</b>です。仲間になった相棒は、チャレンジを最初からやり直すと、しばいぬだけに戻ります。</p>
+        <p class="k">カードは いつも<b>レア度あり</b>です。仲間になった相棒は、チャレンジを最初からやり直すと、しばいぬだけに戻ります。</p>
       </section>
       <section>
         <h3>🔁 獲得カード「⭐ レア度あり」と「🎴 あり」の違い</h3>
@@ -6373,7 +6373,7 @@ function updateTAClock(){
     if(GAME._heightReady===false){ taClock.draw("高さ調整中…",false); taClock.show(true); return; }   // 安定するまで開始不可
     if(GAME.mode!=="time"){   // コレクション：スタンバイ/カウントダウン/リザルトのサイン
         if(GAME.active && GAME.standby){ taClock.draw("右トリガー2回で開始",false); taClock.show(true); }
-        else if(GAME.active && GAME.complete){ taClock.draw((GAME.challenge?("右トリガー2回で"+((GAME.ch&&GAME.ch.turn>=3)?"おわる":"このターンをおわる")):(GAME.reviewing?"右トリガー2回でスタンバイに戻る":"右トリガー2回でおわる")),false); taClock.show(true); }
+        else if(GAME.active && GAME.complete){ taClock.draw(GAME.reviewing?"右トリガー2回でスタンバイに戻る":"右トリガー2回でおわる",false); taClock.show(true); }
         else if(TA.state==="countdown"){ const n=Math.max(1,Math.ceil((TA.cdEnd-performance.now())/1000)); taClock.draw(String(n),true); taClock.show(true); }
         else taClock.show(false);
         return;
@@ -6737,17 +6737,16 @@ function clearTargets(){
 // 全ポイントを同時に出す（どの順でも掘れる）
 function spawnAllTargets(){
     clearTargets();
-    if(GAME.challenge && GAME.ch && GAME.ch.turn===1){   // 1ターン目
+    if(GAME.challenge && GAME.ch && GAME.ch.turn===1){   // 発掘チャレンジ1ターン目：プレイヤーから約1.7〜2.0mの円周上に5点（スター無し・最初から発見済み）
         const H=camera.getWorldPosition(new THREE.Vector3());
-        // 恐竜：プレイヤーから約1.7〜2.0mの円周上に5点（スター無し）
         const idxs=chTurn1Idxs();
-        for(let k=0;k<5;k++){ const a=(k/5)*Math.PI*2+(Math.random()-0.5)*0.7, rad=1.7+Math.random()*0.3;   // プレイヤーから約1.7〜2.0m
+        for(let k=0;k<5;k++){ const a=(k/5)*Math.PI*2+(Math.random()-0.5)*0.7, rad=1.7+Math.random()*0.3;
             let wx=H.x+Math.cos(a)*rad, wz=H.z+Math.sin(a)*rad;
             {   // 必ずフィールド内に収める
                 const hx=WORLD_X/2-0.3, hz=WORLD_Z/2-0.3, f=worldToField(wx,wz);
                 const cf=fieldToWorld(Math.max(-hx,Math.min(hx,f.x)), Math.max(-hz,Math.min(hz,f.z))); wx=cf.x; wz=cf.z;
             }
-            const t=spawnTarget(idxs[k], idxs[k]); if(t){ moveTargetTo(t, new THREE.Vector3(wx, GROUND_Y, wz)); if(typeof discoverTarget==="function") discoverTarget(t, true); } }   // 最初から発見済み（ブロック表示）
+            const t=spawnTarget(idxs[k], idxs[k]); if(t){ moveTargetTo(t, new THREE.Vector3(wx, GROUND_Y, wz)); if(typeof discoverTarget==="function") discoverTarget(t, true); } }
         return;
     }
     for(let i=0;i<targetN();i++){ if(!GAME.doneIdx.has(i)) spawnTarget(i, i); }
@@ -7784,8 +7783,7 @@ function excavate(t, byPlayer){
     } else { // タイムアタック／発掘チャレンジ
         GAME.digScore = (GAME.digScore||0) + 110 + (7 - t.tier)*40;   // 恐竜：番号が小さい（レア）ほど高得点
         updateGoal();
-        if(GAME.challenge){ if(GAME.targets.length===0){ taFinish(); } }   // チャレンジ：出ているターゲットを全部掘ったらターン終了（時間切れを待たない）
-        else if(dexFoundCount()>=targetN()){ taFinish(); }   // 全部 掘り切ったら終了＝残り時間でスコア
+        if(GAME.challenge ? GAME.targets.length===0 : dexFoundCount()>=targetN()) taFinish();   // 全部 掘り切ったら終了＝残り時間でスコア（チャレンジは 出ている発掘ポイントを全部掘ったら ターン終了）
     }
     return firstTime;
 }
@@ -7933,7 +7931,7 @@ function clearNewStamps(){ let ch=false; for(const k in dexData){ if(dexData[k].
 
 /* ===================================================== * UI 配線（メニュー） * ===================================================== */
 const menu=document.getElementById("menu");
-document.querySelectorAll("#segMode button").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#segMode button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); chosenMode=b.dataset.v; withParamLoading(()=>{ if(chosenMode!=="challenge" && typeof applyAutoForTarget==="function") applyAutoForTarget(); if(typeof updateTimeLimitUI==="function") updateTimeLimitUI(); if(typeof updateRecoVisibility==="function") updateRecoVisibility(); }); });
+document.querySelectorAll("#segMode button").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#segMode button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); chosenMode=b.dataset.v; withParamLoading(()=>{ if(typeof applyAutoForTarget==="function") applyAutoForTarget(); if(typeof updateRecoVisibility==="function") updateRecoVisibility(); }); });
 // デスクトップHUDボタンの並び：dTA（スタンバイに戻る等）を先頭・黄色で目立たせ、リセットは「やめる」の直前
 (function(){
     const dTA=document.getElementById("dTA"), taCard=document.getElementById("taCardBtn"), dReset=document.getElementById("dReset"), dQuit=document.getElementById("dQuit");
@@ -7946,9 +7944,6 @@ document.querySelectorAll("#segMode button").forEach(b=>b.onclick=()=>{ document
 function setTimeLimit(v){ v=Math.max(60,Math.min(180,Math.round(v/5)*5)); TIME_LIMIT=v;
     const s=document.getElementById("tlSlider"), n=document.getElementById("tlNum"), t=document.getElementById("tlVal");
     if(s) s.value=v; if(n) n.value=v; if(t) t.textContent=v; }
-function updateTimeLimitUI(){ const o=document.getElementById("optTimeLimit"); if(!o) return;
-    // タイムアタック かつ おすすめオフ のときだけ表示（オンは非表示で90固定）
-    const show=(chosenMode==="time") && !recoOn; o.style.display = show ? "" : "none"; }
 { const s=document.getElementById("tlSlider"), n=document.getElementById("tlNum");
   if(s) s.oninput=()=>setTimeLimit(+s.value);
   if(n) n.oninput=()=>setTimeLimit(+n.value); }
@@ -8014,17 +8009,16 @@ const DINO_IDLE={ min:10, max:30, def:20,   // 生まれた恐竜が 歩き出�
 let dugDinoIdle=DINO_IDLE.def;   // 生まれた恐竜が 歩き出すまで(秒)：ほんかくはっくつ（ヘッドセット・画面操作）と ぬりえの AR。たんけん・ほって かえす は LDIG.dinoIdle（たんけんの じゅんび）
 function dinoIdleClamp(v){ const n=Math.round(+v); return Math.max(DINO_IDLE.min, Math.min(DINO_IDLE.max, Number.isFinite(n) ? n : DINO_IDLE.def)); }
 function setDugDinoIdle(v){ dugDinoIdle=dinoIdleClamp(v); paintDinoIdle(); paintRecoSum(); }
-function paintDinoIdle(){   // メニューの「生まれた恐竜が 歩き出すまで」：スライダーの位置・秒数・その間に すること
-    const r=document.getElementById("dinoIdleRange"), i=document.getElementById("dinoIdleInfo"), n=document.getElementById("dinoIdleNote");
+function paintDinoIdle(){   // メニューの「生まれた恐竜が 歩き出すまで」：スライダーの位置・秒数
+    const r=document.getElementById("dinoIdleRange"), i=document.getElementById("dinoIdleInfo");
     if(r && +r.value!==dugDinoIdle) r.value=String(dugDinoIdle);
     if(i) i.textContent=dugDinoIdle+"秒";
-    if(n) n.textContent=(dugDinoMove==="stay") ? "「とまる」の時は、ずっと その場で すごします" : "においを かいだり、こちらを見たり、はねたりしてから 歩きます";
 }
 function dinoIdleMs(tanken){ try{ return dinoIdleClamp(tanken ? LDIG.dinoIdle : dugDinoIdle)*1000; }catch(_){ return DINO_IDLE.def*1000; } }   // tanken＝たんけん・ほって かえす（たんけんの じゅんび の値）
 function segSelect(segId, v){   // 指定セグの値を選択状態にし、対応する内部変数も更新
     document.querySelectorAll("#"+segId+" button").forEach(x=>x.classList.toggle("on", x.dataset.v===v));
 }
-function setDigDinoMove(v){ dugDinoMove=(v==="stay") ? "stay" : "move"; segSelect("segDinoMove", dugDinoMove); paintDinoIdle(); }   // 掘り出した恐竜の動き（あるく／とまる）
+function setDigDinoMove(v){ dugDinoMove=(v==="stay") ? "stay" : "move"; segSelect("segDinoMove", dugDinoMove); }   // 掘り出した恐竜の動き（あるく／とまる）
 // おすすめの値：おすすめ設定オンで使う値（オフでも モードを選ぶと この値になる）。オフでは このボタンに「おすすめ」の印を付ける
 const RECO={
     segDifficulty:()=>(chosenMode==="collect") ? "easy" : "normal",   // むずかしさ：コレクション＝やさしい／タイムアタック＝ふつう
@@ -8032,7 +8026,7 @@ const RECO={
     segCard:()=>cardRareOk() ? "rare" : "on",                         // 獲得カード：レア度は 恐竜のタイムアタック・発掘チャレンジだけ
     segDinoMove:"move", segNuriMode:"slots", segNuriBlank:"paper",
 };
-function recoUnlockLike(){   // 相棒の候補が 仲間にした相棒：発掘チャレンジ・恐竜（ほかは 全ての相棒）
+function recoUnlockLike(){   // 相棒の候補が 仲間にした相棒：恐竜（出土品は 全ての相棒）
     return true;
 }
 function cardRareOk(){   // 獲得カードに レア度を付けられる時（恐竜のタイムアタック・発掘チャレンジ）
@@ -8063,25 +8057,24 @@ function applyAutoForTarget(){   // モードを選んだ時：おすすめの�
     if(chosenMode==="challenge") return;
     setTimeLimit(90);
     ["segDifficulty","segBuddy","segCard","segDinoMove"].forEach(recoSet);
+    setDugDinoIdle(DINO_IDLE.def);
     buddyMode=recoUnlockLike() ? "unlock" : "all";
     if(typeof updateWorldSizeUI==="function") updateWorldSizeUI();
 }
-function applyChallengePreset(){   // 発掘チャレンジ：カード・相棒（えらぶ・仲間にした相棒）・スター（2ターン目から）は いつも決まった値。おすすめ設定オンは 制限時間・恐竜の動きも
+function applyChallengePreset(){   // 発掘チャレンジ（恐竜）：カード・相棒（えらぶ・仲間にした相棒）・スター（2ターン目から）は いつも決まった値。おすすめ設定オンは 3ターン目の制限時間・恐竜の動き・歩き出すまで も
     ["segCard","segBuddy"].forEach(recoSet); buddyMode="unlock"; starEnabled=true;
-    if(recoOn){
-        setTimeLimit(90);
-        recoSet("segDinoMove");
-    }
+    if(recoOn){ setTimeLimit(90); recoSet("segDinoMove"); setDugDinoIdle(DINO_IDLE.def); }
     if(typeof updateWorldSizeUI==="function") updateWorldSizeUI();
 }
-function updateRecoVisibility(){   // オン＝モードと簡易表示（＋オンでも えらべる項目）／オフ＝その時 意味のある項目を おすすめの並びで表示
-    const on=recoOn, ch=(chosenMode==="challenge"), col=(chosenMode==="collect");
+function updateRecoVisibility(){   // オン＝モードと札（＋オンでも えらべる項目）／オフ＝その時 意味のある項目を おすすめの並びで表示
+    const on=recoOn, col=(chosenMode==="collect"), ch=(chosenMode==="challenge");
     const show=(id,vis)=>{ const e=document.getElementById(id); if(e) e.style.display=vis?"":"none"; };
     if(ch) applyChallengePreset();
-    else if(on) ["segDifficulty","segBuddy","segCard","segDinoMove"].forEach(recoSet);   // オンで隠す項目は おすすめの値
+    else
+    if(on){ ["segDifficulty","segBuddy","segCard","segDinoMove"].forEach(recoSet); setDugDinoIdle(DINO_IDLE.def); }   // オンで隠す項目は おすすめの値
     if(on) setTimeLimit(90);
     const off=!on, rareOk=cardRareOk();
-    show("optReco", true); show("optMode", true); show("recoSum", on);
+    show("optReco", true); show("optMode", true);
     show("optTimeLimit", off && !col);                      // タイムアタック・発掘チャレンジ（3ターン目）
     show("optDifficulty", off && !ch);
     show("optBuddy", off && !ch);
@@ -8092,28 +8085,33 @@ function updateRecoVisibility(){   // オン＝モードと簡易表示（＋オ
     { const n=document.getElementById("buddyNote"); if(n) n.textContent=BUDDY_TXT[buddyValue()]; }
     show("optDinoMove", off);
     show("optDinoSize", true);   // 会場設定
-    show("optDinoIdle", true);   // 歩き出すまで：おすすめ設定オン・発掘チャレンジでも えらべる
+    show("optDinoIdle", off && dugDinoMove==="move");   // 歩き出すまで：おすすめ設定オフで「あるく」の時だけ（オンは 20秒）
     show("worldSizeOpt", true);   // 広場
     paintRecoMarks(); paintRecoSum();
 }
-function paintRecoSum(){   // おすすめ設定オン：モードの下に ほかの設定を 小さな札で（その時 意味のある項目だけ）
-    const box=document.getElementById("recoSum"); if(!box || !recoOn) return;
-    const ch=(chosenMode==="challenge"), col=(chosenMode==="collect");
+function paintRecoSum(){   // モードの下の札：オン＝ほかの設定（その時 意味のある項目だけ）／オフ＝モードで決まっていて 下のボタンで えらべない設定だけ（ないときは 出さない）
+    const box=document.getElementById("recoSum"); if(!box) return;
+    const col=(chosenMode==="collect"), ch=(chosenMode==="challenge");
     const a=[];
-    if(ch) a.push("⏱ "+YEAR_CONFIG.challengeTimes.map(t=>t||TIME_LIMIT).join("・")+"秒");
-    else if(!col) a.push("⏱ "+TIME_LIMIT+"秒");
-    else a.push("🕊 時間なし");
-    if(ch) a.push("⭐ スター2ターン目から");
-    else a.push({ easy:"🌱 やさしい", normal:"🙂 ふつう", hard:"🔥 むずかしい" }[difficultyValue()]);
-    a.push({ none:"🚫 相棒なし", shiba:"🐶 しばいぬ", grow:"📈 そだつ しばいぬ", pick:"🎯 相棒をえらぶ", random:"🎁 相棒ランダム" }[ch ? "pick" : buddyValue()]);
-    a.push((cardShown || ch) ? (rarityOn ? "🎴 カード・レア度あり" : "🎴 カードあり") : "🙈 カードなし");
-    a.push(dugDinoMove==="stay" ? "🧍 恐竜はとまる" : "🚶 恐竜があるく");
-    a.push("⏳ "+dugDinoIdle+"秒で歩く");
-    box.innerHTML='<div class="rsT">この モードの せってい</div>'+a.map(t=>"<span>"+t+"</span>").join("");
+    if(col) a.push("🕊 時間なし");
+    else if(ch){ const T=YEAR_CONFIG.challengeTimes; a.push("⏱ "+(recoOn ? T.map(t=>t||TIME_LIMIT).join("・")+"秒" : "1ターン目"+T[0]+"秒・2ターン目"+T[1]+"秒")); }
+    else if(recoOn) a.push("⏱ "+TIME_LIMIT+"秒");
+    if(ch) a.push("⭐ スター2ターン目から", "🎯 相棒をえらぶ", "🎴 カード・レア度あり");
+    if(recoOn && !ch){
+        a.push({ easy:"🌱 やさしい", normal:"🙂 ふつう", hard:"🔥 むずかしい" }[difficultyValue()]);
+        a.push({ none:"🚫 相棒なし", shiba:"🐶 しばいぬ", grow:"📈 そだつ しばいぬ", pick:"🎯 相棒をえらぶ", random:"🎁 相棒ランダム" }[buddyValue()]);
+        a.push(cardShown ? (rarityOn ? "🎴 カード・レア度あり" : "🎴 カードあり") : "🙈 カードなし");
+    }
+    if(recoOn){
+        a.push(dugDinoMove==="stay" ? "🧍 恐竜はとまる" : "🚶 恐竜があるく");
+        if(dugDinoMove==="move") a.push("⏳ "+dugDinoIdle+"秒で歩く");
+    }
+    box.innerHTML=a.length ? '<div class="rsT">'+(recoOn ? "この モードの せってい" : "この モードで きまっている せってい")+'</div>'+a.map(t=>"<span>"+t+"</span>").join("") : "";
+    box.style.display=a.length ? "" : "none";
 }
 function onDigTargetChosen(){
     setDigTarget();
-    if(chosenMode==="challenge"){ applyChallengePreset(); updateRecoVisibility(); return; }   // チャレンジは対象を変えてもプリセット維持
+    if(chosenMode==="challenge"){ applyChallengePreset(); updateRecoVisibility(); return; }   // チャレンジは プリセット
     // オン/オフ共通：発掘対象に応じた自動セット
     applyAutoForTarget();
     updateRecoVisibility();
@@ -8133,7 +8131,7 @@ document.querySelectorAll("#segReco button").forEach(b=>b.onclick=()=>{ document
     try{ new MutationObserver(paint).observe(seg, { subtree:true, attributes:true, attributeFilter:["class"] }); }catch(_){ }   // ほかの所で切り替わった時（はっくつ など）も合わせる
     paint();
 })();
-document.querySelectorAll("#segDinoMove button").forEach(b=>b.onclick=()=>{ setDigDinoMove(b.dataset.v); });   // 掘り出した恐竜の動き（あるく／とまる）
+document.querySelectorAll("#segDinoMove button").forEach(b=>b.onclick=()=>{ setDigDinoMove(b.dataset.v); updateRecoVisibility(); });   // 掘り出した恐竜の動き（あるく／とまる）
 function setDinoTrexH(h, user){ dinoTrexH=dinoSizeStop(h).h; if(user) _dinoHUser=true; updateRsInfo(); paintRecoSum(); }   // 恐竜の大きさ（ティラノサウルスの高さ）。えらべる値に そろえる
 function updateRsInfo(){   // 恐竜の大きさの表示（スライダーの位置・説明・フィールドより大きい時の注意）
     const t=dinoSizeStop(dinoTrexH), r=document.getElementById("dszRange");
@@ -8274,7 +8272,7 @@ function dinoRescale(cont){   // 発掘する恐竜の大きさだけを、い�
   document.querySelectorAll("#wsQuick .szq").forEach(b=>b.onclick=()=>{ const n=+b.dataset.sz; if(typeof setWorldX==="function"){ setWorldX(n); setWorldZ(n); } });   // 10×10〜50×50 かんたん設定（X=Z=正方形）
   updateWorldSizeUI(); }
 // おすすめ設定の初期適用（既定オン）
-if(typeof applyAutoForTarget==="function"){ applyAutoForTarget(); updateRecoVisibility(); if(typeof updateTimeLimitUI==="function") updateTimeLimitUI(); }
+if(typeof applyAutoForTarget==="function"){ applyAutoForTarget(); updateRecoVisibility(); }
 document.getElementById("dexClose").onclick=()=>{ document.getElementById("dex").classList.remove("open"); clearNewStamps(); refreshDexHTML(); };
 { const dEl=document.getElementById("dex"); if(dEl) dEl.addEventListener("click", ev=>{ if(ev.target===dEl){ dEl.classList.remove("open"); clearNewStamps(); refreshDexHTML(); } }); }   // モーダル外側タップでも閉じる
 document.getElementById("dexBtn").onclick=()=>{ refreshDexHTML(); document.getElementById("dex").classList.add("open"); };
@@ -8305,7 +8303,7 @@ function startGame(desktop){
     buddyListOpen=false;   // 再入室時は相棒一覧を必ず閉じた状態から
     tabarBuddyReset();     // 相棒の待機位置（ゆれ止め）を消す（全モード）
     GAME.challenge = (chosenMode==="challenge");                         // 発掘チャレンジ（3ターン）
-    if(GAME.challenge){ const ut=(typeof TIME_LIMIT!=="undefined" && TIME_LIMIT>=60)?TIME_LIMIT:90; GAME.ch={turn:1, scores:[], buddies:[], cards:[], dug:[], userTime:ut}; if(typeof resetUnlocked==="function") resetUnlocked(); chApplyTurn(1); }   // userTimeはスライダー値（chApplyTurnでTIME_LIMITが30化される前に確定）
+    if(GAME.challenge){ const ut=(typeof TIME_LIMIT!=="undefined" && TIME_LIMIT>=60)?TIME_LIMIT:90; GAME.ch={turn:1, scores:[], buddies:[], cards:[], userTime:ut}; if(typeof resetUnlocked==="function") resetUnlocked(); chApplyTurn(1); }   // userTimeはスライダー値（chApplyTurnでTIME_LIMITが30化される前に確定）
     GAME.active=true; GAME.desktop=desktop; GAME.mode=(GAME.challenge?"time":chosenMode); GAME.starUsed=false; GAME.complete=false; GAME.reviewing=false;
     if(typeof resetUnlocked==="function") resetUnlocked();   // 入室で獲得候補を犬だけに
     if(typeof resetDogStats==="function") resetDogStats();   // 犬ステータス初期化
@@ -8536,7 +8534,7 @@ const worldHud=(function(){
             if(typeof holo!=="undefined" && holo) return;
             if(GAME.mode!=="time" && GAME.complete){ hudMapOn=!hudMapOn && !!TRAIL.last; this.renderCollectPage(); return; }
             if(!resData) return;
-            const c=resData.calc, pages=(c && c.chScores) ? (c.chFinal ? [0,1] : [resPage]) : (cardShown ? [0,1] : [1]);
+            const c=resData.calc; const pages=(c && c.chScores) ? (c.chFinal ? [0,1] : [resPage]) : (cardShown ? [0,1] : [1]);
             if(hudMapOn){ hudMapOn=false; resPage=pages[0]; }
             else { const i=pages.indexOf(resPage); if(i>=0 && i<pages.length-1) resPage=pages[i+1]; else hudMapOn=!!TRAIL.last; }
             this.renderResultPage();
@@ -8657,7 +8655,7 @@ const worldHud=(function(){
                     ctx.fillStyle="#ffcdea"; ctx.font="bold 40px sans-serif"; ctx.fillText("発掘チャレンジ終了！",384,78);
                     bigNum(c.chTotal,172);
                     ctx.fillStyle=(RARITY_COL[c.card.rarity]||"#fff"); ctx.font="bold 30px sans-serif"; ctx.fillText("🎴 今回の獲得カード"+(c.card.rarity ? "（"+c.card.rarity+"）" : ""),384,250);
-                    const im=cardImage(c.cardTarget||curTarget, c.card.idx, null, true);   // 獲得カード＝ぬり絵あり
+                    const im=cardImage("dino", c.card.idx, null, true);   // 獲得カード＝ぬり絵あり
                     if(im.complete&&im.naturalWidth){ try{ ctx.drawImage(im, 93, 285, 582, 873); }catch(_){}}   // 97%（600×900→582×873・中央）
                     else { im.addEventListener("load",()=>{ if(resData===d && resPage===0) worldHud.renderChallengePage(); },{once:true}); }
                 } else {        // 全体スコアページ：合計＋各ターン＋3ターン目の計算＋TOP5
@@ -8681,7 +8679,7 @@ const worldHud=(function(){
                 let y=calcBlock(c.digPts,c.secs,c.timeBonus,d.score,168);
                 // カードは出さず、板の下に相棒の3Dモデルを表示。板は「相棒◯◯…」の直下までに短縮
                 const bn=(GAME.ch&&GAME.ch.lastBuddyName) ? GAME.ch.lastBuddyName
-                         : (()=>{ const L=DINOS, e=L[c.card.idx];   // 相棒の一覧（恐竜）
+                         : (()=>{ const e=DINOS[c.card.idx];
                                   return e? (e.fullName||e.label||"").replace(/^\S+\s*/,"") : ""; })();
                 const rar=buddyRarityOf(c.card.idx);
                 if(rar){ ctx.fillStyle=(typeof RARITY_COL!=="undefined"&&RARITY_COL[rar])||"#fff"; ctx.font="bold 28px sans-serif"; ctx.fillText("レア度: "+rar,384,y+30); }   // レア度（合計と相棒の中間・上下に余白）
@@ -8700,7 +8698,7 @@ const worldHud=(function(){
 const resultBuddy=(function(){
     let holder=null, cont=null, active=false;
     let fitGeo=1, halfDepthGeo=0.2;
-    const _cache={};   // "x"+i(恐竜) 別にモデル保持
+    const _cache={};   // 恐竜ごとにモデル保持（"x"+i）
     let   lastKey="";
     function _ckey(i){ return "x"+i; }
     const TARGET_H=1.15, TARGET_W=1.02;   // 板ローカル(ジオメトリ)単位の基準サイズ（板は幅1.3×高2.098）
@@ -8715,15 +8713,13 @@ const resultBuddy=(function(){
     const _bb=new THREE.Box3(), _c=new THREE.Vector3(), _sz=new THREE.Vector3(), _off=new THREE.Vector3(), _fwd=new THREE.Vector3();
     function ensureHolder(){ if(holder) return; holder=new THREE.Group(); holder.visible=false; scene.add(holder); }   // 専用照明は付けない（本編シーンの明るさで表示＝リザルトだけ明るくしない）
     function makeBuddy(i){
-        let m=null;
-        {   // 恐竜：プリロード済みキャッシュからクローン（無ければその場生成）
-            const src=_dinoCacheS[i] ? _dinoCacheS[i] : ((!SPOT_MODELS&&dinoDigModels[i]) ? dinoDigModels[i] : null);
-            if(src){ try{ m=cloneContBase(src); }catch(e){ m=null; } }
-            if(!m){ const dn=DINOS[i]; if(dn){ const ps=voxSmooth;
-                try{ voxSmooth=true; m=makeDigDino(dn); }catch(e){ m=null; }
-                finally{ voxSmooth=ps; } } }
-            if(m && DINOS[i]){ try{ if(window.__dinoPaintApply) window.__dinoPaintApply(cardPk(i) || DINOS[i].key, m.userData.model||m); }catch(_){ } }   // 相棒扱い：ぬりえを適用（複製だけに貼る。8たいまで ためる＝カードの ぬりえ）
-        }
+        let m=null;   // プリロード済みキャッシュからクローン（無ければその場生成）
+        const src=_dinoCacheS[i] ? _dinoCacheS[i] : ((!SPOT_MODELS&&dinoDigModels[i]) ? dinoDigModels[i] : null);
+        if(src){ try{ m=cloneContBase(src); }catch(e){ m=null; } }
+        if(!m){ const dn=DINOS[i]; if(dn){ const ps=voxSmooth;
+            try{ voxSmooth=true; m=makeDigDino(dn); }catch(e){ m=null; }
+            finally{ voxSmooth=ps; } } }
+        if(m && DINOS[i]){ try{ if(window.__dinoPaintApply) window.__dinoPaintApply(cardPk(i) || DINOS[i].key, m.userData.model||m); }catch(_){ } }   // 相棒扱い：ぬりえを適用（複製だけに貼る。8たいまで ためる＝カードの ぬりえ）
         if(!m) return null;
         m.visible=true;   // キャッシュ元は非表示のことがあるので必ず表示に
         m.traverse(o=>{ if(o.isMesh) o.frustumCulled=false; });
@@ -8828,7 +8824,7 @@ function updateWorldHud(){
             const p=_whP.set(cam.x + hdir.x*dist, eyeY, cam.z + hdir.z*dist);
             worldHud.mesh.position.copy(p);
             worldHud.mesh.lookAt(_whL.set(cam.x, eyeY, cam.z));   // 水平にプレイヤーへ正対（傾かない）
-            resultBuddy.update(s);   // 相棒のモデルを板の手前へ
+            resultBuddy.update(s);   // 発掘チャレンジの相棒のモデルを板の手前へ
             return;
         }
         const topMargin=visH*0.04;
@@ -8839,7 +8835,7 @@ function updateWorldHud(){
         if(questXR()){ worldHud.mesh.lookAt(cam); }   // VRは常にカメラを向く
         else { worldHud.mesh.quaternion.copy(camQ); }                // PC/スマホは常に画面の真正面
         worldHud.mesh.userData.lock = (typeof TABAR!=="undefined" && TABAR.on) ? { dist, upOff } : null;   // タブレットAR：描く直前の カメラで置き直す（1コマ遅れで ふるえないように）
-        resultBuddy.update(s);   // 相棒のモデルを板の手前へ
+        resultBuddy.update(s);   // 発掘チャレンジの相棒のモデルを板の手前へ
         return;
     }
     resultBuddy.update(1);   // リザルト以外＝相棒モデルは非表示
@@ -8886,8 +8882,7 @@ function taBeginCountdown(){
     GAME.playStart=0;   // ③開始で計測開始
     regenerateCustomSpots();
     if(ldigPlaying()) tkResPrep();   // たんけん：結果パネルの カード8まいを 先に作って 画像を よみこんでおく（おわった時に 作らない）
-    if(GAME.challenge && GAME.ch && GAME.ch.turn===1) showWorldAura(true);   // 1ターン目はヒント演出なし（矩形オーラのみ）
-    else showWorldAura(!autoHintAllowed());   // 矩形内にランダム再配置＋オーラ（＋発掘ポイントのヒント。長辺7m以下はヒントなし）
+    showWorldAura((GAME.challenge && GAME.ch && GAME.ch.turn===1) || !autoHintAllowed());   // 矩形内にランダム再配置＋オーラ（＋発掘ポイントのヒント。長辺7m以下・チャレンジ1ターン目はヒントなし）
     TA.state="countdown"; TA.cdEnd=performance.now()+COUNTDOWN_MS; TA._lastN=null; if(typeof vibrate==="function") vibrate(220,0.9);   // カウントダウン開始（3）でバイブ（2/1はなし。1秒ごとの音は別途）
     if(typeof updateBuddyStandbyUI==="function") updateBuddyStandbyUI();
     worldHud.drawCountdown("3","まもなくスタート");
@@ -9022,7 +9017,7 @@ function acquireCard(score){   // タイムアタックの獲得カード
     const idx = rarityOn ? pickByRarityUnowned(scoreRarity(score)) : pickFromDugThisRun();   // レア度あり：基準→下位の未獲得／なし：その回に掘れた対象からランダム
     return { idx, rarity: cardRarityOf(idx) };
 }
-// ===== 発掘チャレンジ（3ターン）コントローラ =====
+// ===== 発掘チャレンジ（3ターン・恐竜）コントローラ =====
 const CH_TIMES=YEAR_CONFIG.challengeTimes;   // 1/2ターン目=固定秒、3ターン目=0=ユーザー指定(TIME_LIMIT)
 function chCenterRarityT2(sc){ if(sc>=2400) return "超激レア"; if(sc>=1800) return "激レア"; if(sc>=1320) return "レア"; if(sc>=840) return "プチレア"; return "ノーマル"; }   // 2ターン目＝タイムアタック条件(4000/3000/2200/1400)×0.6
 function chCenterRarityT3(sc){ if(sc>=6000) return "超激レア"; if(sc>=3600) return "激レア"; if(sc>=1800) return "レア"; if(sc>=600) return "プチレア"; return "ノーマル"; }   // 3ターン目と最後の獲得カード（合計スコア）
@@ -9056,11 +9051,9 @@ function chApplyTurn(n){   // ターン開始前の設定（時間・スター�
 // ターン結果の付与（taFinishから）：ターン得点を記録し相棒を1体獲得
 function chOnTurnFinish(score){
     GAME.ch.scores.push(score);
-    for(const i of dugThisRun()) if(GAME.ch.dug.indexOf(i)<0) GAME.ch.dug.push(i);   // 3ターンで掘ったもの（）
     const idx = chPickBuddyIdx(score, GAME.ch.turn);
     let buddyKey=null, buddyName=null;
-    const _bset=DINOS;
-    if(idx!=null && _bset[idx]){ buddyKey=pickCardPk("dino", idx) || _bset[idx].key;   // 8たいまで ためる：その種類の ぬりえから ランダムに1体
+    if(idx!=null && DINOS[idx]){ buddyKey=pickCardPk("dino", idx) || DINOS[idx].key;   // 8たいまで ためる：その種類の ぬりえから ランダムに1体
         GAME.ch.buddyNew=(buddyKey!=="dog" && unlockedBuddies.indexOf(buddyKey)<0); unlockBuddy(buddyKey); GAME.ch.buddies.push(buddyKey); GAME.ch.cards.push(idx);
         const c=(typeof COMPANIONS!=="undefined")?COMPANIONS[buddyKey]:null; buddyName=(c&&c.fullName)?c.fullName:buddyKey; }
     GAME.ch.lastBuddyName=buddyName;
@@ -9082,8 +9075,10 @@ function chAdvanceTurn(){
     chApplyTurn(GAME.ch.turn+1);
     enterStandby();   // 相棒選択（2/3ターン目）→ 右トリガーでカウントダウン
 }
-function chTurn1DinoIdxs(){ const a=[]; for(let i=0;i<DINO_N;i++){ const r=cardRarityOf(i); if(r==="プチレア"||r==="ノーマル") a.push(i); } return a; }   // ターン1の発掘5種＝プチレア＋ノーマル恐竜
-function chTurn1Idxs(){ const n=chTurn1DinoIdxs(); if(n.length>=5) return n.slice(0,5); if(n.length) return n; return [0,1,2,3,4]; }
+function chTurn1Idxs(){   // ターン1の発掘5種＝プチレア＋ノーマル恐竜
+    const n=[]; for(let i=0;i<DINO_N;i++){ const r=cardRarityOf(i); if(r==="プチレア"||r==="ノーマル") n.push(i); }
+    return n.length>=5 ? n.slice(0,5) : (n.length ? n : [0,1,2,3,4]);
+}
 function moveTargetTo(t, p){   // 生成済みターゲットを指定座標へ（1ターン目のプレイヤー近傍配置用）
     if(!t) return; t.pos.copy(p); if(t.marker) t.marker.position.copy(p);
     const fs=t.fs||1; if(t.block){ t.block.position.set(p.x, p.y+DIG_BLOCK*0.35*fs*(t.block.scale.y||1), p.z); if(t.outline) t.outline.position.copy(t.block.position); }   // 掘りかけ（低くなった）ブロックは その高さのまま動かす
@@ -9102,13 +9097,11 @@ function chTaFinishResults(score, calc){   // チャレンジ：ターン結果�
     chOnTurnFinish(score);
     const turn=GAME.ch.turn, total=GAME.ch.scores.reduce((a,b)=>a+b,0);
     let card, cardTarget;
-    if(turn>=3){   // 最終：今回の獲得カード＝合計ポイントを chCenterRarityT3 に通した中心レア度＋中心60%・隣±20%。掘る対象のカード（恐竜は重複可）
-        let fidx, rar;
-        rar=chWeightedRarity(chCenterRarityT3(total)); fidx=pickBuddyIdxByRarity(rar);
-        cardTarget=curTarget; card={idx:fidx, rarity:rar};
-        GAME.ch.finalCard={idx:fidx, rarity:rar, target:cardTarget};
-        recordChallenge(total, { turns:GAME.ch.scores.slice(), buddies:GAME.ch.buddies.slice(), card:GAME.ch.finalCard });   // 3ターン目終了＝リザルト表示直前に記録
-    } else {   // 各ターン：獲得した相棒のカード（恐竜の発掘＝恐竜）。画面にはカードを出さない（スコアパネル＋相棒の3Dモデル）
+    if(turn>=3){   // 最終：今回の獲得カード＝合計ポイントを chCenterRarityT3 に通した中心レア度＋中心60%・隣±20%（重複可）
+        const rar=chWeightedRarity(chCenterRarityT3(total)), fidx=pickBuddyIdxByRarity(rar);
+        cardTarget="dino"; card={idx:fidx, rarity:rar};
+        recordChallenge(total, { turns:GAME.ch.scores.slice(), buddies:GAME.ch.buddies.slice(), card:{idx:fidx, rarity:rar, target:cardTarget} });   // 3ターン目終了＝リザルト表示直前に記録
+    } else {   // 各ターン：獲得した相棒（恐竜）のカード。画面にはカードを出さない（スコアパネル＋相棒の3Dモデル）
         const bidx=GAME.ch.cards.length?GAME.ch.cards[GAME.ch.cards.length-1]:0;
         cardTarget="dino"; card={idx:bidx, rarity:buddyRarityOf(bidx)};
     }
@@ -9137,7 +9130,7 @@ function taFinish(){
         updateGoal(); updateTAButton();
         return;
     }
-    if(score>0 && !GAME.challenge) recordTimeAttack(score);   // チャレンジ中は個別ターンをTA記録に残さない（合計のみ後で記録）
+    if(score>0) recordTimeAttack(score);
     clearTargets(); if(typeof clearStarPoint==="function") clearStarPoint();
     TA.state="results";
     TA.lockUntil=performance.now()+1500;
@@ -12555,7 +12548,7 @@ function resetDexAndStandby(rotate){
     if(GAME.mode==="time"){ TA.state="ready"; worldHud.hide(); if(typeof taClock!=="undefined") taClock.show(false); showToast("リセット。スタート待ち"); }
     else { GAME.standby=true; GAME.complete=false; TA.state="idle"; if(GAME.desktop && !IS_TOUCH){ worldHud.drawCountdown("⭐","スタート/スペースで開始", true); } showToast("リセット。スタート待ち"); }
     GAME._bsKey=null;
-    if(GAME.challenge){ const ut=(GAME.ch && GAME.ch.userTime>=60)?GAME.ch.userTime:90; GAME.ch={turn:1, scores:[], buddies:[], cards:[], dug:[], userTime:ut}; if(typeof chApplyTurn==="function") chApplyTurn(1); }   // チャレンジは1ターン目からやり直し（userTimeは保持）
+    if(GAME.challenge){ const ut=(GAME.ch && GAME.ch.userTime>=60)?GAME.ch.userTime:90; GAME.ch={turn:1, scores:[], buddies:[], cards:[], userTime:ut}; chApplyTurn(1); }   // チャレンジは1ターン目からやり直し（userTimeは保持）
     updateBuddyStandbyUI();
     if(!GAME.challenge) showWorldAura(!autoHintAllowed());     // 矩形＋発掘ポイントを3秒オーラ表示（チャレンジはヒント演出なし・長辺7m以下はヒントなし）
     updateGoal(); updateTAButton();
@@ -13810,7 +13803,7 @@ function tabarFeedback(){
     if(dig!==TABAR.digShown){ TABAR.digShown=dig; tabarUI.dig.classList.toggle("show", dig); if(dig){ try{ chord([660,880],0.05,"triangle",0.3); }catch(_){} } }
 }
 
-// 相棒えらびパネル（▼▲で一覧を開閉）とROUNDパネルが重ならないよう、重なるときだけROUNDパネルをその下へ下げる
+// 相棒えらびパネル（▼▲で一覧を開閉）と発掘チャレンジのROUNDパネルが重ならないよう、重なるときだけROUNDパネルをその下へ下げる
 // （ヘッドセットなし・タブレットAR共通。重ならないときは既定位置 top:16%）
 let _roundLayoutT=0;
 function layoutRoundPanel(){
@@ -14512,7 +14505,7 @@ function ldigRestore(){
         ldigSetVars(S.v);
         S.seg.forEach(([b,on])=>b.classList.toggle("on", on));
         S.inp.forEach(([e,val,chk])=>{ e.value=val; e.checked=chk; });
-        updateWorldSizeUI(); updateTimeLimitUI(); updateEntryButtons(); updateRsInfo();
+        updateWorldSizeUI(); updateEntryButtons(); updateRsInfo();
         S.disp.forEach(([e,d])=>{ e.style.display=d; });
     }catch(e){ console.warn("[はっくつ] 設定を戻せませんでした", e); }
     if(loadDiffs().length) loadApplyAll(); else loadBarRefresh();   // メイン画面の設定でモデルを作り直す
