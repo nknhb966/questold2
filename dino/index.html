@@ -18,7 +18,7 @@
 
     /* ── タイトル / メニュー オーバーレイ ── */
     #menu{
-        position:fixed; inset:0; z-index:20; overflow-y:auto; -webkit-overflow-scrolling:touch;
+        position:fixed; inset:0; z-index:20; overflow-x:hidden; overflow-y:auto; overscroll-behavior-x:none; -webkit-overflow-scrolling:touch;   /* 左右には動かさない */
         display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
         padding:max(20px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
         background:
@@ -50,7 +50,7 @@
     #loadingPct{ display:inline-block; min-width:3em; text-align:left; font-variant-numeric:tabular-nums; }
     #menu #loadingNote #loadingRetry{ display:block; margin:10px auto 0; padding:10px 16px; border-radius:10px; border:1px solid #f2e7c9; background:#453c29; color:#fff;
         font-weight:800; font-size:14px; letter-spacing:0; pointer-events:auto !important; cursor:pointer !important; opacity:1 !important; filter:none !important; }   /* 読み込み中でも押せる */
-    .menu-inner{ width:min(620px,94vw); margin:auto 0; display:flex; flex-direction:column; align-items:center; }
+    .menu-inner{ width:min(620px,94vw,100%); margin:auto 0; display:flex; flex-direction:column; align-items:center; }
     .kicker{ letter-spacing:6px; font-size:12px; color:var(--dim); margin:0 0 10px; }
     .title{
         margin:0; font-size:clamp(30px,6vw,56px); font-weight:900; letter-spacing:2px; text-align:center;
@@ -531,9 +531,9 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
     <button type="button" data-v="off">オフ</button>
   </div>
   <div class="menu-inner">
-    <p class="kicker">FUKUI DINOSAUR · EXCAVATION</p>
-    <h1 class="title">福井恐竜発掘クエスト</h1>
-    <p class="subtitle">歩いて探して、恐竜を掘り当てよう</p>
+    <p class="kicker" id="appKicker">FUKUI DINOSAUR · EXCAVATION</p>
+    <h1 class="title" id="appTitle">福井恐竜発掘クエスト</h1>
+    <p class="subtitle" id="appSubtitle">歩いて探して、恐竜を掘り当てよう</p>
 
     <p id="loadingNote"><i></i>データを読み込み中… <span id="loadingPct"></span><button type="button" id="loadingRetry" style="display:none">🔄 うまく いかない ときは、もういちど よみこむ</button></p>
     <!-- VR・ARで ほんかくはっくつ（入室ボタン・まとめて更新・設定）。並び順は端末で変わる（下の .menu-inner の order） -->
@@ -797,6 +797,8 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
         <div id="dszPendNote" class="pendNote"></div>
       </div>
     </div>
+    <div class="qSub">🧪 デバッグモード（恐竜のカード）</div>
+    <div class="qRow" id="dbgRow"><button type="button" data-dbg="1">カード確認</button><button type="button" data-dbg="2">カード作成（イベント）</button><button type="button" data-dbg="3">ランキング</button></div>
     <div class="qRow"><button type="button" id="venueClose">閉じる</button></div>
   </div>
 </div>
@@ -814,9 +816,9 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
     <button class="dexclose" id="helpClose">×</button>
     <h2>❓ あそび方</h2>
     <div class="helpscroll">
-      <section>
+      <section class="hKeep">
         <h3>🎯 このゲームは</h3>
-        <p>福井の<b>恐竜</b>を掘り当てる発掘体験です。VR/ARヘッドセットでも、スマホ・PCでも遊べます。全<b>8種</b>の恐竜を集めて図鑑を完成させましょう。<b>ぬりえ</b>で自分だけの模様の恐竜も作れます。</p>
+        <p class="siteOnly">福井の<b>恐竜</b>を掘り当てる発掘体験です。VR/ARヘッドセットでも、スマホ・PCでも遊べます。全<b>8種</b>の恐竜を集めて図鑑を完成させましょう。<b>ぬりえ</b>で自分だけの模様の恐竜も作れます。</p>
       </section>
       <section>
         <h3>🕹 入室とおすすめ設定</h3>
@@ -908,7 +910,7 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
         <p class="k">「📱 ぬりえを もういちど みる」でぬった恐竜をARで見られます（ぬりえをした恐竜があるときだけ表示。おすすめ設定オフでは、ARが使えない端末でも押せない状態で表示）。「📄 ぬりえを いんさつ」の「ぜんぶの きょうりゅう」で8まいを まとめて開けます（印刷はブラウザの印刷から）。「🎨 みほんから とりこむ」の恐竜は、⬆＝ぬりえなし、🔄＝ぬりえあり（水色＝ぬりえを よみこみずみ／黄色＝みほんを とりこみずみ）です。「🗑 ぬりえを けす」で、恐竜ごと／ぜんぶ、ぬりえの情報を消して、ぬりえをしていない状態に戻せます。ぬりえを読み込んだ・みほんを取り込んだ直後は、カードを作り直している間（ボタンの下に「🃏 カードを つくっているよ」と出ます）、「🔍 かんたんAR」「📱 ARで あそぶ」は押せません。</p>
         <p class="k">スマホ・タブレットのAR画面（ぬりえを読んだ後・ぬりえを もういちど みる・ARで あそぶ の恐竜）のボタンは「🗺 たんけん／📄 もういちど よむ／🖍 ぬりえを もういちど みる／🦕 ARで おおきく みる／🚶 あるく→とまる→アニメオフ／⬜ しろは しろ／📷 しゃしん／🎥 どうが／🔄 リセット／▼ しまう」の10個です（使えない時は灰色）。AR画面に入った時は、パネルを しまった状態（📷 しゃしん・🎥 どうが・▲ パネル だけ）で始まります。「▲ パネル」で ボタンが出ます。「🦕 ARで おおきく みる」は、恐竜が大きい時（ARで あそぶ・ARで おおきく みる）は大きさのボタン「🧒 きみの おおきさ／📏 ほんものの おおきさ」になり、押すたびに その場で切り替わります（手前の端までの距離は そのまま。2本指で変えた大きさは100%に戻ります）。ヘッドセットの「ARで あそぶ」にも、同じ大きさのボタンがあります。「もういちど よむ」「ぬりえを もういちど みる」「ARで おおきく みる」は、ARを終えずにその場で切り替わります（「もういちど よむ」の読み取り中は「↩ もどる」で前の恐竜に戻れます）。「あるく→とまる→アニメオフ」は押すたびに切り替わり、「とまる」では その場から動かずに、においをかいだり こちらを見たりします。「ぬりえの おおきさ」（用紙と同じ大きさ。ぬりえを読んだ時・ぬりえを もういちど みる）の時は、2本指で大きさを変えられません（「きみの おおきさ」の ARで おおきく みる・ARで あそぶ では変えられます）。「✕ おわる」を押すと、ぬりえから入った時はスタート画面に、ARで あそぶ から入った時はモデル画面に戻ります。</p>
       </section>
-      <section>
+      <section class="hKeep">
         <h3>🔍 モデルを みよう</h3>
         <p><b>「🔍 かんたんAR」</b>で3Dモデルを回して見たり、<b>「📱 ARで あそぶ」</b>で目の前に置いて見たりできます。<b>きょうりゅう</b>は、ボタンを押した後の画面の「モデル」で選びます。きょうりゅうは、じぶんで ぬった恐竜（🖍 ○○（ぬりえ））と ぬりえなしの恐竜を えらべます。ぬりえをした恐竜は、その模様で表示されます。</p>
         <p class="k">iPhone・iPad では、AR画面を開いたら スマホ（タブレット）を<b>ななめ まえ</b>（下に15〜55°）に向けると、その先に卵が出て孵ります（「📱 ARで あそぶ」はモデルが現れます）。「🖍 ぬりえを よみこむ」で読み取ったときも、用紙の上ではなく、ななめ まえの床に出ます。Android では、AR画面で ぬりえを読み取ると（「🖍 ぬりえを よみこむ」「📄 もういちど よむ」）、卵は用紙の真上に出て、恐竜は 用紙の上（体の まん中が用紙の中央・足もとは用紙の面）に こちらを向いて生まれ、まわり約30cmを歩きます。</p>
@@ -936,13 +938,13 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
         <p><b>ARの しくみ（Android）</b>：「ほって かえす」「カードを さがす」は、ARCore が使える Android では ARCore で動きます（ARCore が使えない端末と iPhone・iPad は カメラ＋センサー。選ぶ必要は ありません）。ARCore の「カードを さがす」は、一度見つけたカードの場所を ARCore が覚えるので、画面から外れても そのままです。ARCore でカードを読むにはカメラ映像の許可（camera-access）が必要で、もらえない端末では自動で カメラ＋センサーに切り替えて続けます（「ほって かえす」は iPhone と同じ方式の AR 画面になります）。</p>
         <p class="k">Android（Chrome）は床と位置をカメラで認識します。iPhone・iPad（Safari）はカメラ映像＋向きセンサーで動きます（床からの高さは測れないため、準備画面で「ちいさい こ 0.9m／こども 1.2m／おとな 1.5m」を選びます）。スタンバイ中は「やめる」→「ここで はじめる」で、床さがしからやり直して今いる場所と向きに置き直せます。とちゅうで「やめる」→「🔁 もういちど」を選ぶと、同じ設定・同じ場所でスタンバイから やり直せます。終わるときは「やめる」→「おわる」。</p>
       </section>
-      <section>
+      <section class="hKeep">
         <h3>⚙ 会場設定・会場セットアップ</h3>
         <p>タイトルの<b>「⚙ 会場設定」</b>で、遊ぶ場所に合わせた設定をします（先生・スタッフ向け）。おすすめ設定のオン・オフに関係なく使われ、<b>この端末に保存</b>されます（はじめは 端末に合わせた値）。閉じると、変えた内容で読み込み直します。</p>
         <p class="k"><b>恐竜の大きさ</b>：ティラノサウルスの高さで選びます。スライダーのまんなかは「きみの大きさ」1.2m〜「本物の大きさ」4.0m（0.1m刻み）、左はしは きみの大きさの0.6倍・0.8倍、右はしは本物の2・3・4・5倍です（－／＋で となりの値へ）。ほかの恐竜は本物どおりの大きさの比です。最初は ヘッドセット 2.0m、スマホ・PC 4.0m。広さを変えても恐竜の大きさは変わりません。ワールドの広さより大きい恐竜がいる時は注意が出ます（体長がワールドの短い辺の半分より大きい恐竜は、歩きまわらずに その場で向きを変えたり においをかいだりします。歩く先は いつもワールドの中です）。卵からかえった恐竜は、大きさに合わせて 少し後ろへ跳んで着地します。</p>
-        <p class="k"><b>ワールドの広さ</b>：横X・奥行Z（はじめは スマホ・PC＝30×30m／ヘッドセット＝10×10m）。</p>
-        <p>広場で遊ぶときは、会場の中央に立って向きを合わせ、<b>左手中指グリップ＋Ｙ長押し</b>で、その位置を中央・前方(-Z)として基準を確定します。以降のリセットでは発掘ポイントだけが再配置されます。</p>
-        <p class="k">左手Ｙ長押し（グリップなし）：リセット（相棒をしばいぬに戻し、発掘ポイントを再配置してスタンバイへ）。左手Ｘ長押し：フィールドの矩形オーラ＋発掘ポイントのヒントを表示。</p>
+        <p class="k siteOnly"><b>ワールドの広さ</b>：横X・奥行Z（はじめは スマホ・PC＝30×30m／ヘッドセット＝10×10m）。</p>
+        <p class="siteOnly">広場で遊ぶときは、会場の中央に立って向きを合わせ、<b>左手中指グリップ＋Ｙ長押し</b>で、その位置を中央・前方(-Z)として基準を確定します。以降のリセットでは発掘ポイントだけが再配置されます。</p>
+        <p class="k siteOnly">左手Ｙ長押し（グリップなし）：リセット（相棒をしばいぬに戻し、発掘ポイントを再配置してスタンバイへ）。左手Ｘ長押し：フィールドの矩形オーラ＋発掘ポイントのヒントを表示。</p>
       </section>
     </div>
   </div>
@@ -1074,7 +1076,7 @@ html.card-event body > *:not(#tcDebug):not(#tcEvent):not(#tcRank):not(script):no
 <style>
     /* 端末への保存・会場設定 */
     .qModal{ position:fixed; inset:0; z-index:12500; display:none; align-items:center; justify-content:center; background:rgba(17,14,9,.72); backdrop-filter:blur(3px); padding:16px; }
-    .qBox{ width:min(520px,96vw); max-height:92vh; overflow:auto; background:linear-gradient(160deg,#2a251a,#201b12); border:2px solid #8fd0a8; border-radius:18px; padding:18px; color:#faf6eb; box-shadow:0 18px 50px rgba(0,0,0,.5); box-sizing:border-box; }
+    .qBox{ width:min(520px,96vw,100%); max-height:92vh; overflow:auto; background:linear-gradient(160deg,#2a251a,#201b12); border:2px solid #8fd0a8; border-radius:18px; padding:18px; color:#faf6eb; box-shadow:0 18px 50px rgba(0,0,0,.5); box-sizing:border-box; }
     .qBox.wide{ width:min(720px,96vw); }
     .qTitle{ text-align:center; font-size:19px; font-weight:800; color:#bff5d2; margin-bottom:6px; }
     .qNote{ font-size:12px; line-height:1.6; color:#eee2c4; margin:4px 0 8px; }
@@ -1091,6 +1093,7 @@ html.card-event body > *:not(#tcDebug):not(#tcEvent):not(#tcRank):not(script):no
     #mapLegend b{ flex:0 0 auto; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; color:#1a1208; }
     #mapLegend span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .venueList{ display:flex; flex-direction:column; gap:10px; margin:6px 0 4px; }
+    .qSub{ font-size:13px; font-weight:800; color:#bff5d2; margin:14px 0 2px; }
     .qModal.busy button{ opacity:.45; pointer-events:none; }
     .storeRow{ border:1px solid rgba(160,220,190,.28); border-radius:12px; padding:10px; margin:8px 0; background:rgba(255,255,255,.03); }
     .storeHead{ display:flex; justify-content:space-between; gap:8px; align-items:baseline; flex-wrap:wrap; }
@@ -4385,7 +4388,7 @@ function updateFieldBorder(){
     fieldBorder.visible=true;
 }
 // ============================================================================
-// YEAR_CONFIG … 年度ごとに差し替える設定を一箇所に集約（毎年ここだけ直せばよい）
+// YEAR_CONFIG … 年度ごとに差し替える設定を一箇所に集約
 // 前半＝①年度で変わる恐竜セット、後半＝②挙動チューニング用（コメントで区切り）
 // ============================================================================
 const YEAR_CONFIG = {
@@ -4568,7 +4571,7 @@ function applyWorldParams(){
 // ===== カード画像（1:1.5）=====
 // 恐竜・しばいぬのカード＝プログラムで作る（TCARD.game。入室前のプリロードで全部作っておく）
 const CARD_LABEL = { dino:"恐竜発掘カード" };   // 作るカードの左上の名称
-function cardLabel(){
+function cardLabel(kind){   // kind：作るカードの種類（出土品のカードは いつも 出土品の名称）
     return CARD_LABEL.dino;
 }
 // ===== 端末への保存（ダウンロードしたファイル・生成したデータ）=====
@@ -4700,6 +4703,7 @@ function openStoreModal(){ const m=document.getElementById("storeModal"); if(!m)
     if(vm) ["input","change","click"].forEach(ev=>vm.addEventListener(ev, e=>{ if(e.target && e.target.closest && e.target.closest(".opt")) setTimeout(venueSave, 0); }));
 }
 function openVenueModal(){ const m=document.getElementById("venueModal"); if(!m) return; updateRecoVisibility(); m.style.display="flex"; }
+document.querySelectorAll("#dbgRow button").forEach(b=>b.onclick=()=>{ location.href=location.pathname+"?cardDebug="+b.dataset.dbg; });   // デバッグモード（1＝カード確認／2＝カード作成／3＝ランキング）
 function closeVenueModal(){ const m=document.getElementById("venueModal"); if(!m) return; m.style.display="none"; venueSave(); if(typeof loadApplyAll==="function") loadApplyAll(); }   // 閉じたら 読み込みが いる変更を 反映
 function venueSave(){
     const v={ wx:WORLD_X, wz:WORLD_Z };
@@ -4721,16 +4725,16 @@ const _EMPTY_CARD_IMG=new Image();        // 作るカードの仕組みがま�
 // paint：恐竜の「ぬり絵あり」のカードにする（相棒えらび・リザルトの獲得カード）。省略＝ぬり絵なし（図鑑・ホログラム）。しばいぬは関係なし
 function cardImage(target, idx, onload, paint){
     const r=cardRef(target, idx, paint);
-    const G=gameCards(); return (r && G)? G.image(r.kind, r.key, cardLabel(), onload, !!paint) : _EMPTY_CARD_IMG;
+    const G=gameCards(); return (r && G)? G.image(r.kind, r.key, cardLabel(r.kind), onload, !!paint) : _EMPTY_CARD_IMG;
 }
 function cardTexture(target, idx, paint){
     const r=cardRef(target, idx, paint);
-    const G=gameCards(); return (r && G)? G.texture(r.kind, r.key, cardLabel(), !!paint) : new THREE.Texture();
+    const G=gameCards(); return (r && G)? G.texture(r.kind, r.key, cardLabel(r.kind), !!paint) : new THREE.Texture();
 }
 // <img> にカード画像を入れる（作るカードがまだ無ければ、できた時に入れる）
 function setGameCardImg(img, kind, key, paint){
     const G=gameCards(); if(!G || !img) return img;
-    const lab=cardLabel(), u=G.src(kind, key, lab, paint);
+    const lab=cardLabel(kind), u=G.src(kind, key, lab, paint);
     if(u) img.src=u;
     if(!G.fresh(kind, key, lab, paint)) G.ensure(kind, key, lab, paint).then(c=>{ if(c && c.url) img.src=c.url; }).catch(()=>{});
     return img;
@@ -6079,7 +6083,7 @@ function showBuddyCardVR(k){
     const c=COMPANIONS[k]; if(!c || typeof scene==="undefined") return;
     // 見た目＝作ったカード（1:1.5・ぬり絵あり）。閉じる操作は右手レイ（onRightPressEdge）で維持
     const r=companionCardRef(k), G=gameCards();
-    const tex=G? G.texture(r.kind, r.key, cardLabel(), true) : new THREE.Texture();   // ぬり絵ありのカード。テクスチャは使い回す（作り直したカードは自動で差し替わる）
+    const tex=G? G.texture(r.kind, r.key, cardLabel(r.kind), true) : new THREE.Texture();   // ぬり絵ありのカード。テクスチャは使い回す（作り直したカードは自動で差し替わる）
     if(!_buddyCardVR){ _buddyCardVR=new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.75), new THREE.MeshBasicMaterial({map:tex,transparent:true,depthTest:true})); _buddyCardVR.renderOrder=1000; scene.add(_buddyCardVR); }
     else if(_buddyCardVR.material.map!==tex){ _buddyCardVR.material.map=tex; _buddyCardVR.material.needsUpdate=true; }
     _buddyCardVR.visible=true;   // 閉じる/スタートまで表示
@@ -7959,7 +7963,7 @@ function updateEntryButtons(){   // 入室ボタン＋発掘モデル表示ボ�
     const mvB=document.getElementById("mvOpenBtn");
     const mvAr=document.getElementById("mvArOpenBtn");
     menuOrderSync();   // 端末で並びを変える（ヘッドセットの判定のあとにも呼ばれる）
-    if(recoOn){
+    if(recoOn){   // 遺構がない時（出土品のみ）は おすすめ設定を出さないので、モデルを みよう の ボタンを両方出す
         if(IS_HEADSET){ if(wrap) wrap.style.display=""; if(dtop) dtop.style.display="none"; if(mvB) mvB.style.display="none"; if(mvAr) mvAr.style.display=""; }   // ヘッドセット：VR/ARで入室＋発掘モデル表示AR
         else { if(wrap) wrap.style.display="none"; if(dtop) dtop.style.display=""; if(mvB) mvB.style.display="none";   // おすすめオン：「モデルを みる」は出さない
                if(mvAr) mvAr.style.display = ((typeof litePhoneWanted==="function" && litePhoneWanted()) || (typeof iarWanted==="function" && iarWanted())) ? "" : "none"; }   // スマホ/PC：ヘッドセットなしで入室＋発掘モデル表示（AndroidとiPhone・iPadはモデル表示ARも表示）
@@ -17174,6 +17178,7 @@ function tcData(kind, key, plain){   // plain＝ぬり絵なしのカード（�
 }
 
 function el(tag, cls, txt){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+function cardDebugBack(){ const b=el("button",null,"← メイン画面へ"); b.type="button"; b.addEventListener("click",()=>{ location.href=location.pathname; }); return b; }   // デバッグモードの画面 → ゲームのメイン画面
 let _tcSvgId=0;
 // 恐竜のアイコン＝頭の骨（横向き：左が鼻先・右に目の穴・まん中に大きな穴・口を少し開けてきば）。座標は 48×34 の中で描き、バッジの中央に置く
 const TC_SKULL={ head:"M2 15 L6 9 Q12 4 22 4 L34 3 Q44 4 46 12 L46 18 L40 21 L4 21 Q1 19 2 15 Z M37 5.5 A4.5 4.5 0 1 0 37.01 5.5 Z M17 9 L28 8 L26 15.5 L16.5 15.5 Z M7 11.5 A1.6 1.6 0 1 0 7.01 11.5 Z",
@@ -17989,7 +17994,7 @@ async function tcRenderArtNow(kind, key, fxName, plain){
     const V=tcScaledView(TC_VIEW[kind]||TC_VIEW.dog, TC_CARD_SCALE[sk]), S=TC_S, rnd=tcRng(kind+":"+key);
     if(!fxName) fxName=tcEffectFor(kind, key, tcData(kind,key,plain).score.total);   // エフェクトはスコアで決める
     const FX=TC_FX[fxName]||TC_FX.scene;
-    const { root, m }=tcBuildModel(kind, key, plain);
+    const built=tcBuildModel(kind, key, plain), { root, m }=built;
     tcPose(m);
     root.updateMatrixWorld(true);
     const bb=new THREE.Box3().setFromObject(root), pts=tcPoints(root);
@@ -18019,6 +18024,7 @@ async function tcRenderArtNow(kind, key, fxName, plain){
     sc.add(root);
     const r=tcRenderer(); r.setClearColor(0x000000,0); r.clear(); r.render(sc, cam);
     sc.remove(root);
+    if(built.dispose) built.dispose();
     // 絵の情報：体の画面上の範囲・地面・地平線
     const e=tcExtent(cam, pts);
     const I={ S, cam, ctr, size, groundY:bb.min.y, R:Math.max(size.x,size.z)*0.62,
@@ -18263,7 +18269,7 @@ function tcDebugOpen(){
     if(TCD) return;
     if(!document.getElementById("tcDebugStyle")){ const st=document.createElement("style"); st.id="tcDebugStyle"; st.textContent=TC_DBG_CSS; document.head.appendChild(st); }
     const root=el("div"); root.id="tcDebug"; root.setAttribute("role","dialog"); root.setAttribute("aria-label","カード確認（デバッグ）");
-    const bar=el("div","tcd-bar"); bar.appendChild(el("h1",null,"カード確認"));
+    const bar=el("div","tcd-bar"); bar.appendChild(cardDebugBack()); bar.appendChild(el("h1",null,"カード確認"));
     const tabs={ dino:el("button",null,"恐竜"), dog:el("button",null,"犬"), fx:el("button",null,"エフェクト") };
     Object.entries(tabs).forEach(([k,b])=>{ b.type="button"; b.setAttribute("role","tab"); b.addEventListener("click",()=>tcDebugTab(k)); bar.appendChild(b); });
     const redo=el("button",null,"作り直す"); redo.type="button"; redo.title="すべてのカードの画像を作り直します（ぬりえをした後に押す）"; redo.addEventListener("click",()=>tcDebugRenderAll()); bar.appendChild(redo);
@@ -18716,7 +18722,7 @@ function evOpen(){
     try{ EV.mute=LS.getItem(EV_MUTE_KEY)==="1"; }catch(_){ }
     const root=el("div"); root.id="tcEvent"; root.setAttribute("role","application"); root.setAttribute("aria-label","カード作成（イベント）");
     // 上の帯
-    const bar=el("div","tce-bar"); bar.appendChild(el("h1",null,"カード作成"));
+    const bar=el("div","tce-bar"); bar.appendChild(cardDebugBack()); bar.appendChild(el("h1",null,"カード作成"));
     const count=el("span","tce-count"); count.setAttribute("aria-live","polite"); bar.appendChild(count);
     const only=el("button",null,"未保存のみ"); only.type="button"; only.setAttribute("aria-pressed","false");
     only.addEventListener("click",()=>{ const on=only.getAttribute("aria-pressed")!=="true"; only.setAttribute("aria-pressed",String(on)); grid.toggleAttribute("data-only-unsaved", on); });
@@ -19785,6 +19791,8 @@ const RK_CSS=`
 @keyframes rkPop{ 0%{ transform:scale(.25); opacity:0; } 60%{ opacity:1; } 100%{ transform:scale(1); opacity:1; } }
 @keyframes rkGlow{ 0%,25%{ opacity:1; } 100%{ opacity:0; } }
 @media (prefers-reduced-motion:reduce){ #tcRank .rk-item.rk-pop{ animation:none; } }
+#tcRank .rk-back{ position:absolute; left:12px; top:calc(env(safe-area-inset-top, 0px) + 12px); z-index:5; padding:8px 14px; border-radius:999px; border:1px solid #8a6d2c; background:rgba(45,38,24,.85); color:#f3e9cf; font:inherit; font-weight:700; font-size:14px; cursor:pointer; opacity:.55; pointer-events:auto !important; }
+#tcRank .rk-back:hover{ opacity:1; }
 #tcRank .rk-hint{ position:absolute; left:50%; bottom:3vh; transform:translateX(-50%); padding:10px 18px; border-radius:999px; background:rgba(0,0,0,.7); color:#cdbf94; font-size:15px; font-weight:700;
     transition:opacity .8s; pointer-events:none; }
 `;
@@ -19911,6 +19919,7 @@ function rkOpen(){
     document.body.appendChild(root);
     Object.assign(RK,{ root, scroll:sc, grid });
     if(!RK_PREVIEW){   // 別ウィンドウ（サブ画面）：クリックで全画面にする（はじめの数秒だけ案内を出す）
+        const back=cardDebugBack(); back.classList.add("rk-back"); back.addEventListener("click", e=>e.stopPropagation()); root.appendChild(back);
         const hint=el("div","rk-hint","クリックすると全画面になります（もう一度クリックで戻ります）"); root.appendChild(hint);
         setTimeout(()=>{ hint.style.opacity="0"; }, 7000);
         root.addEventListener("click",()=>{ try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }catch(_){ } hint.style.opacity="0"; });
@@ -20553,7 +20562,8 @@ async function gcMake(kind, key, label, paint){
 function gcEnsure(kind, key, label, paint){   // できていなければ作る（同じカードを同時に何度も頼まれても1回だけ）
     const ck=gcCk(kind, key, label, paint);
     if(GC.pend[ck]) return GC.pend[ck];
-    const p=gcQueue(()=>gcMake(kind, key, label, paint)).finally(()=>{ if(GC.pend[ck]===p) delete GC.pend[ck]; });
+    const p=gcQueue(()=>gcMake(kind, key, label, paint)).finally(()=>{ if(GC.pend[ck]===p) delete GC.pend[ck];
+        try{ window.dispatchEvent(new CustomEvent("cardmade", { detail:{ kind, key } })); }catch(_){ } });   // 終わった（作った・そのままでよかった）：開発パネルの 🎴 など
     GC.pend[ck]=p; return p;
 }
 function gcFresh(kind, key, label, paint){ const R=gcRef(kind, key, paint), c=GC.card[R.id+"|"+label]; return !!(c && c.ver===gcVer(R.id)); }
@@ -20593,27 +20603,27 @@ async function gcPreload(labels, onStep){   // onStep(できた数, ぜんぶの
         for(const key of painted) await one("dino",key,L.dino,true);                       // ぬり絵あり（相棒えらび・獲得カード）
     } finally { GC.ready=true; tcDisposeRenderer(); }   // 撮影用の WebGL はいったん返す（作り直す時にまた作る）
 }
+// カードの作り直し（ぬりえが かわった後（みほんから とりこむ・ぬりえを よみこむ・ためかたの切り替え など））
+//   ・何枚ぶんでも 撮影用の WebGL は1つ。全部おわって すこし（GC_REGEN_IDLE）たってから返す
+//     （1枚ごとに作って捨てると、iPhone・iPad では WebGL・メモリが足りなくなり、モデル表示（かんたんAR・ARで あそぶ）の恐竜が出ないことがある）
+//   ・作っている間（返すまで）の状態：知らせ cardregen／いまの状態 window.__cardRegen（ぬりえ側は「かんたんAR」「ARで あそぶ」を押せなくする）
+const GC_REGEN={ n:0, done:0, t:0 }, GC_REGEN_IDLE=1500;
+function gcRegenState(){ return { pending:GC_REGEN.n, done:GC_REGEN.done, total:GC_REGEN.n+GC_REGEN.done, busy:GC_REGEN.n>0 || !!GC_REGEN.t }; }
+function gcRegenNotify(){ try{ window.dispatchEvent(new CustomEvent("cardregen", { detail:gcRegenState() })); }catch(_){ } }
+window.__cardRegen=gcRegenState;
+function gcRegenEnd(){   // 1枚ぶん おわった：ぜんぶ おわったら、すこし待って（つづけて頼まれた時に作り直さないように）WebGL を返す
+    GC_REGEN.n=Math.max(0, GC_REGEN.n-1); GC_REGEN.done++;
+    if(!GC_REGEN.n){ clearTimeout(GC_REGEN.t);
+        GC_REGEN.t=setTimeout(()=>{ if(GC_REGEN.n){ GC_REGEN.t=0; return; }
+            Promise.resolve(tcDisposeRenderer()).catch(()=>{}).finally(()=>{ GC_REGEN.t=0; if(!GC_REGEN.n) GC_REGEN.done=0; gcRegenNotify(); }); }, GC_REGEN_IDLE); }
+    gcRegenNotify();
+}
 // ぬりえが変わった（復元・読み取り・もとにもどす）→ その恐竜の「ぬり絵あり」のカードを作り直す（ぬり絵なしは変わらない）
 function gcForget(kind, key){   // その ぬりえの カードを すてる（覚えている絵・端末の保存）
     const id=kind+":"+key+"@paint";
     for(const ck of Object.keys(GC.card)) if(ck.indexOf(id+"|")===0){ const c=GC.card[ck]; delete GC.card[ck]; if(c && c.url) setTimeout(()=>URL.revokeObjectURL(c.url), 60000); try{ ldbReq("cards","readwrite",st=>{ st.delete("card|"+ck); return null; }); }catch(_){ } }
     const a=GC.art[id]; if(a){ delete GC.art[id]; if(a.url && a.url.startsWith("blob:")) setTimeout(()=>URL.revokeObjectURL(a.url), 60000); }
     try{ ldbReq("cards","readwrite",st=>{ st.delete("art|"+id); return null; }); }catch(_){ }
-}
-// ぬりえが かわった後の カードの作り直し（みほんから とりこむ・ぬりえを よみこむ・ためかたの切り替え など）
-//   ・何体ぶんでも 撮影用の WebGL は1つ。全部おわって すこし（GC_REGEN_IDLE）たってから返す
-//     （1体ごとに作って捨てると、iPhone・iPad では WebGL・メモリが足りなくなり、モデル表示（かんたんAR・ARで あそぶ）の恐竜が出ないことがある）
-//   ・作っている間（返すまで）は、ぬりえ側が「かんたんAR」「ARで あそぶ」を押せなくする（知らせ：cardregen／いまの状態：window.__cardRegen）
-const GC_REGEN={ n:0, done:0, t:0 }, GC_REGEN_IDLE=1500;
-function gcRegenState(){ return { pending:GC_REGEN.n, done:GC_REGEN.done, total:GC_REGEN.n+GC_REGEN.done, busy:GC_REGEN.n>0 || !!GC_REGEN.t }; }
-function gcRegenNotify(){ try{ window.dispatchEvent(new CustomEvent("cardregen", { detail:gcRegenState() })); }catch(_){ } }
-window.__cardRegen=gcRegenState;
-function gcRegenEnd(){   // 1体ぶん おわった：ぜんぶ おわったら、すこし待って（つづけて頼まれた時に作り直さないように）WebGL を返す
-    GC_REGEN.n=Math.max(0, GC_REGEN.n-1); GC_REGEN.done++;
-    if(!GC_REGEN.n){ clearTimeout(GC_REGEN.t);
-        GC_REGEN.t=setTimeout(()=>{ if(GC_REGEN.n){ GC_REGEN.t=0; return; }
-            Promise.resolve(tcDisposeRenderer()).catch(()=>{}).finally(()=>{ GC_REGEN.t=0; if(!GC_REGEN.n) GC_REGEN.done=0; gcRegenNotify(); }); }, GC_REGEN_IDLE); }
-    gcRegenNotify();
 }
 function gcInvalidate(kind, key){
     const id=kind+":"+key+"@paint"; GC.ver[id]=gcVer(id)+1;
