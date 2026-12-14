@@ -16,6 +16,8 @@ index.html は、まずここから読み込み、読めない時だけ外部の
   版      ：REVISION '166dev'（package.json の version は 0.165.0）
   ファイル：build/three.module.js
             examples/jsm/loaders/GLTFLoader.js
+            examples/jsm/controls/OrbitControls.js（おまけ：トロッコ）
+            examples/jsm/misc/RollerCoaster.js（おまけ：トロッコ）
             examples/jsm/exporters/GLTFExporter.js
             examples/jsm/webxr/VRButton.js
             examples/jsm/webxr/ARButton.js
@@ -53,10 +55,10 @@ index.html は、まずここから読み込み、読めない時だけ外部の
 ------------------------
   置き場所：index.html と同じ場所の sw.js（Service Worker）
   一度読んだファイルを端末に保存し、次に開いた時は端末のものを使います（https の時だけ）。
-    ・遺構モデル（越前市のサイト）
-    ・出土品モデル・models.csv・説明の画像・カードの画像・dig_spots.csv
+    ・遺構モデル（app_config.csv の siteUrl）
+    ・出土品モデル・models.csv・説明の画像・カードの画像・app_config.csv・dig_spots.csv
     ・ライブラリ（lib と、外部の予備）とページ本体
-  dig_spots.csv とページ本体は、つながる時はネットの最新を使います（つながらない時だけ端末のもの）。
+  app_config.csv・dig_spots.csv とページ本体は、つながる時はネットの最新を使います（つながらない時だけ端末のもの）。
   それ以外は端末のものを使い続けるので、サーバーのファイルを替えた時は、タイトルの「💾 データの保存」で
   その種類の「🔄 再読み込み」を押してから、「ページを読み込み直す」を押してください。
 
@@ -68,29 +70,62 @@ index.html は、まずここから読み込み、読めない時だけ外部の
   3つの版を同じサイトの別のフォルダに置いても、記録や保存したデータは版ごとに分かれます。
 
 
+■ このアプリの設定（app_config.csv）
+------------------------------------
+  置き場所：index.html と同じ場所の app_config.csv
+  遺跡ごとに変わる値は、すべてこのファイルに書きます（index.html には書きません）。
+  新しい遺跡の アプリにする時は、このファイルと dig_spots.csv（下）を書きかえるだけです。
+  1行＝1項目で、列は key,value,memo です（memo は説明で、読みません）。value が空の項目は 下の「空の時」の値を使います。
+    title        ：タイトル（ブラウザのタブにも出る）。空の時「発掘クエスト」
+    kicker       ：タイトルの上の英字。空の時は出さない
+    subtitle     ：タイトルの下の一行。空の時は出さない
+    siteName     ：遺跡の名前（あそび方の説明に「○○の遺跡の出土品」と出す）。空の時は出さない
+    cardLabel    ：出土品カードの左上の名称。空の時「発掘カード」
+    siteUrl      ：遺構モデル（GLB）の URL（index.html からの場所でもよい）
+                   空の時は「VR・ARで ほんかくはっくつ」と、その説明を出しません
+                   （出土品は「🔍 モデルを みよう」で見られます）
+    artifactBase ：出土品モデル（dig_spots.csv の model）と models.csv の場所（末尾の / は 省いてもよい）。空の時は index.html の場所
+    panelBase    ：説明パネルの画像（dig_spots.csv の image）の場所。空の時は artifactBase と同じ
+    modelsCsv    ：models.csv（説明文・関連URL・遺構の行）。空の時は artifactBase の models.csv
+    digSpotsCsv  ：出土品の いちらん。空の時「dig_spots.csv」
+    sitePrefix   ：models.csv で 遺構の行とみなす 名前の頭。空の時「遺構」
+    siteYOffset  ：遺構の高さの微調整（m）。空の時 0
+    digSpotFallbackScale：遺構を読めない時の 発掘場所の倍率。空の時 3
+    courseHalfWidth：おまけ（トロッコ）の レールの横幅の半分（遺構モデル上の長さ）。空の時は 出土品の広がりから
+    courseHalfDepth：おまけ（トロッコ）の レールの奥行きの半分。空の時は 出土品の広がりから
+    courseHeight ：おまけ（トロッコ）の レールの高さ。空の時 1.7
+    overviewImage：おまけ（トロッコ）の 遺跡全体の説明パネル（panelBase からの場所、または URL）。空の時は出さない
+  いまの値は、タイトルの「⚙ 会場設定」の いちばん下で 確かめられます。
+  読めない時は 画面の下に理由を出し、siteUrl が空の時と同じ動きになります。
+  つながる時は ネットの最新を使うので、書きかえたら ページを読み込み直すだけで 変わります。
+
+
 ■ 出土品（dig_spots.csv）
 --------------------------
-  置き場所：index.html と同じ場所の dig_spots.csv
+  置き場所：index.html と同じ場所の dig_spots.csv（app_config.csv の digSpotsCsv で 変えられます）
   出土品の情報は、すべてこのファイルに書きます（index.html には書きません）。1行＝1つの出土品です。
-    no      ：番号 1〜8（8つ ぜんぶ必要）
-    name    ：名前
-    model   ：出土品モデル（assetBase からの場所、または http から始まる URL）
+    no      ：番号 1〜30（1 からの連番。抜け・重複は読めません。出土品の数＝行の数）
+    name    ：名前。ふりがなは {漢字|よみ} と書きます（例：{平瓦|ひらがわら}）。カードでは漢字の上に ふりがなを出し、
+              ほかの所（図鑑・名札・ふりかえりマップなど）では漢字だけを出します
+    model   ：出土品モデル（app_config.csv の artifactBase からの場所、または http から始まる URL）
     x・y・z ：発掘場所（遺構モデル上の位置。原寸の m）。y は高さで、空にするとゲームの地面の高さ
-    rarity  ：レア度（超激レア・激レア・レア・プチレア・ノーマル）
-    color   ：オーラ・説明パネルの色（#rrggbb）
-    image   ：説明パネルの画像（assetBase からの場所、または URL）
-    card    ：カードの画像（index.html からの場所、または URL）
-  説明文・関連URLは、models.csv の「同じモデルの行」から使います。
+    image   ：説明パネルの画像（app_config.csv の panelBase からの場所、または URL）
+    card    ：カードの画像（index.html からの場所、または URL）。空にすると、出土品モデルを写して カードを作ります
+              （左上は app_config.csv の cardLabel・右上の番号・名前・説明。作ったカードは端末に保存します）
+    desc    ：作るカードの説明文（ふりがなは name と同じ書き方。3行まで。長い時は文字を小さくします）
+  説明パネルの説明文・関連URLは、models.csv の「同じモデルの行」から使います。
+  オーラ・説明パネルの色は、番号から自動で決まります（CSV には書きません）。出土品に レア度はありません。
   読めない時・形が違う時は、画面の下に理由を出し、出土品は出しません。
-  タイトルの「💾 データの保存」→「🛠 開発パネル（出土品の場所）」で、場所と高さを地図や数値で動かし、
-  CSV に書き出せます。
+  タイトルの「⚙ 会場設定」→「🛠 開発パネル（出土品の場所・カード）」で、場所と高さを地図や数値で動かし、
+  カードの名前・説明を直して（🎴 で そのカードを確かめられます。直した直後・CSV を読み込んだ直後は、
+  カードを 1枚ずつ作り直している間 ⏳ になり、できると 🎴 に戻ります）、CSV に書き出せます。出土品の数を変える時は、CSV の行を増やす・減らして「CSVを読み込む」で読み込みます。
 
 
 ■ 3つの版（build.js）
 ----------------------
   ベース（src/index.html。そのまま開くと統合版）から、build.js で次の3つを書き出します。
     dist/all/       統合版（出土品と恐竜）
-    dist/artifact/  出土品のみ（越前国府発掘クエスト）
+    dist/artifact/  出土品のみ（タイトルなどは app_config.csv）
     dist/dino/      恐竜のみ（福井恐竜発掘クエスト）
   このフォルダは「出土品のみ」の版です。直す時は src/ を直して、もう一度書き出してください。
     node build.js            … 3つとも
