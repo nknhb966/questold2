@@ -1,22 +1,22 @@
 // 端末への保存（Service Worker）：index.html から登録される。
 //   site＝遺構モデル／art＝出土品モデル・CSV・画像（このアプリの所の画像・モデルも）／lib＝ライブラリ（lib と外部の予備）
-//   一度読んだファイルは端末に保存し、次からは端末のものを使う（dig_spots.csv とページ本体は、つながる時はネットの最新を使う）
+//   一度読んだファイルは端末に保存し、次からは端末のものを使う（app_config.csv・dig_spots.csv とページ本体は、つながる時はネットの最新を使う）
 //   保存場所の名前は index.html の storeCacheName と同じ（出土品版・恐竜版は 版の名前を付けて、同じサイトに置いた ほかの版と分ける）
 const Q = new URL(self.location.href).searchParams;
 const SITE = Q.get("site") || "";
 const ART = (Q.get("art") || "").split("|").filter(Boolean);
+const FRESH = (Q.get("fresh") || "").split("|").filter(Boolean);   // つながる時は ネットの最新を使うファイル（URL）
 const BASE = new URL("./", self.location.href).href;
 const CDN = ["https://code4fukui.github.io/three.js/", "https://unpkg.com/@google/model-viewer@"];
-const FRESH = ["dig_spots.csv"];
 const NAME = c => "quest-" + "artifact-" + c;
 
 function catOf(url) {
   if (SITE && url === SITE) return "site";
-  if (ART.some(b => url.startsWith(b))) return "art";
+  if (FRESH.includes(url.split("?")[0]) || ART.some(b => url.startsWith(b))) return "art";
   if (url.startsWith(BASE)) {
     const p = url.slice(BASE.length).split("?")[0];
     if (p.startsWith("lib/")) return "lib";
-    if (FRESH.includes(p) || /\.(png|jpe?g|webp|glb)$/i.test(p)) return "art";
+    if (/\.(png|jpe?g|webp|glb)$/i.test(p)) return "art";
     return null;
   }
   if (CDN.some(b => url.startsWith(b))) return "lib";
@@ -26,7 +26,7 @@ const keep = r => r && (r.ok || r.type === "opaque");
 
 async function serve(req, url, cat) {
   const c = await caches.open(NAME(cat));
-  const fresh = url.startsWith(BASE) && FRESH.includes(url.slice(BASE.length).split("?")[0]);
+  const fresh = FRESH.includes(url.split("?")[0]);
   if (!fresh) {
     const hit = await c.match(url, { ignoreVary: true });
     if (hit) return hit;
