@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
-<title>越前国府発掘クエスト</title>
+<title>発掘クエスト</title>
 <script>const APP_KIND="artifact";   /* 版：all＝統合版／artifact＝出土品のみ／dino＝恐竜のみ（build.js が書きかえる） */</script>
 <style>
     *, *::before, *::after { box-sizing:border-box; }
@@ -18,7 +18,7 @@
 
     /* ── タイトル / メニュー オーバーレイ ── */
     #menu{
-        position:fixed; inset:0; z-index:20; overflow-y:auto; -webkit-overflow-scrolling:touch;
+        position:fixed; inset:0; z-index:20; overflow-x:hidden; overflow-y:auto; overscroll-behavior-x:none; -webkit-overflow-scrolling:touch;   /* 左右には動かさない */
         display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
         padding:max(20px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
         background:
@@ -50,7 +50,7 @@
     #loadingPct{ display:inline-block; min-width:3em; text-align:left; font-variant-numeric:tabular-nums; }
     #menu #loadingNote #loadingRetry{ display:block; margin:10px auto 0; padding:10px 16px; border-radius:10px; border:1px solid #c9bcff; background:#2a1f4f; color:#fff;
         font-weight:800; font-size:14px; letter-spacing:0; pointer-events:auto !important; cursor:pointer !important; opacity:1 !important; filter:none !important; }   /* 読み込み中でも押せる */
-    .menu-inner{ width:min(620px,94vw); margin:auto 0; display:flex; flex-direction:column; align-items:center; }
+    .menu-inner{ width:min(620px,94vw,100%); margin:auto 0; display:flex; flex-direction:column; align-items:center; }
     .kicker{ letter-spacing:6px; font-size:12px; color:var(--dim); margin:0 0 10px; }
     .title{
         margin:0; font-size:clamp(30px,6vw,56px); font-weight:900; letter-spacing:2px; text-align:center;
@@ -287,9 +287,9 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
     <button type="button" data-v="off">オフ</button>
   </div>
   <div class="menu-inner">
-    <p class="kicker">ECHIZEN KOKUFU · EXCAVATION</p>
-    <h1 class="title">越前国府発掘クエスト</h1>
-    <p class="subtitle">歩いて探して、出土品を掘り当てよう</p>
+    <p class="kicker" id="appKicker"></p>
+    <h1 class="title" id="appTitle">発掘クエスト</h1>
+    <p class="subtitle" id="appSubtitle"></p>
 
     <p id="loadingNote"><i></i>データを読み込み中… <span id="loadingPct"></span><button type="button" id="loadingRetry" style="display:none">🔄 うまく いかない ときは、もういちど よみこむ</button></p>
     <!-- VR・ARで ほんかくはっくつ（入室ボタン・まとめて更新・設定）。並び順は端末で変わる（下の .menu-inner の order） -->
@@ -506,6 +506,9 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
       </div>
     </div>
     <div class="qRow"><button type="button" id="digDevOpen">🛠 開発パネル（出土品の場所・カード）</button></div>
+    <div class="qSub">📄 このアプリの設定（app_config.csv）</div>
+    <div class="qNote">遺跡ごとに変わる値です。変える時は、index.html と同じ場所の app_config.csv を書きかえて、ページを読み込み直してください。</div>
+    <table id="appCfgTable"></table>
     <div class="qRow"><button type="button" id="venueClose">閉じる</button></div>
   </div>
 </div>
@@ -514,7 +517,7 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
 <div id="digDev" class="qModal">
   <div class="qBox wide">
     <div class="qTitle">🛠 開発パネル：出土品の発掘場所とカード</div>
-    <p class="qNote">地図の番号をドラッグするか、x・y・z を入力して動かします（遺構モデル上の位置・原寸の m。地図の線は 1m ごと）。y（高さ）を空にすると、ゲームの地面の高さになります。表では、カードの<b>名前</b>と<b>説明</b>も直せます（ふりがなは {漢字|よみ} と書きます）。🎴 で、そのカードを確かめられます。直した所は すぐゲームに使われますが、ページを読み込み直すと dig_spots.csv の値に戻ります。出土品の数（1〜30こ）を変えるときは、CSV の行を増やす・減らして「CSVを読み込む」で読み込みます。「CSVを書き出す」で できたファイルを、index.html と同じ場所の dig_spots.csv と置きかえてください。</p>
+    <p class="qNote"><span class="siteOnly">地図の番号をドラッグするか、x・y・z を入力して動かします（遺構モデル上の位置・原寸の m。地図の線は 1m ごと）。y（高さ）を空にすると、ゲームの地面の高さになります。</span>表では、カードの<b>名前</b>と<b>説明</b>も直せます（ふりがなは {漢字|よみ} と書きます）。🎴 で、そのカードを確かめられます（直した直後は カードを作り直している間 ⏳ になります）。直した所は すぐゲームに使われますが、ページを読み込み直すと dig_spots.csv の値に戻ります。出土品の数（1〜30こ）を変えるときは、CSV の行を増やす・減らして「CSVを読み込む」で読み込みます。「CSVを書き出す」で できたファイルを、index.html と同じ場所の dig_spots.csv と置きかえてください。</p>
     <canvas id="digDevMap" width="640" height="640"></canvas>
     <table id="digDevTable"></table>
     <div id="digDevGround"></div>
@@ -537,9 +540,10 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
     <button class="dexclose" id="helpClose">×</button>
     <h2>❓ あそび方</h2>
     <div class="helpscroll">
-      <section>
+      <section class="hKeep">
         <h3>🎯 このゲームは</h3>
-        <p>越前国府の遺跡の<b>出土品</b>を掘り当てる発掘体験です。VR/ARヘッドセットでも、スマホ・PCでも遊べます。ぜんぶの<b>出土品</b>（数は会場ごとに ちがいます。最大30こ）を集めて図鑑を完成させましょう。</p>
+        <p class="noSiteOnly"><span data-cfg="siteOf"></span><b>出土品</b>の 3Dモデルを見る アプリです。「🔍 モデルを みよう」で、モデルを回して見たり、ARで 目の前に置いて見たりできます。</p>
+        <p class="siteOnly"><span data-cfg="siteOf"></span>遺跡の<b>出土品</b>を掘り当てる発掘体験です。VR/ARヘッドセットでも、スマホ・PCでも遊べます。ぜんぶの<b>出土品</b>（数は会場ごとに ちがいます。最大30こ）を集めて図鑑を完成させましょう。</p>
       </section>
       <section>
         <h3>🕹 入室とおすすめ設定</h3>
@@ -611,7 +615,7 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
         <p>発掘するとシルエットが解除され、日付が記録されます（出土品の数だけ）。②カウントダウン開始で、その回の図鑑はリフレッシュされます。</p>
         <p class="k">VR：左手の<b>手のひらを上（自分の方）に向けて約2秒で開き、裏返すと閉じます</b>。スタンバイの「相棒えらび」「カードをひく」も いっしょに開け閉めします（はじめは閉じています。閉じている間は、左手に「手のひらを上に向けると〇〇が開きます」と出ます。残り時間などの表示は閉じていても出ます）。カードを選ぶと、カードと3Dモデルが目の前に浮かびます（その間も時間は進みます）。出土品が9こ以上の時は、図鑑の上の<b>◀ ▶</b>を右手で指して右トリガーで ページをめくります。／PC・スマホ：「図鑑」ボタン。カードを選ぶと大きく表示されます。</p>
       </section>
-      <section>
+      <section class="hKeep">
         <h3>🔍 モデルを みよう</h3>
         <p><b>「🔍 かんたんAR」</b>で3Dモデルを回して見たり、<b>「📱 ARで あそぶ」</b>で目の前に置いて見たりできます。<b>しゅつどひん・いぬ</b>は、ボタンを押した後の画面の「モデル」で選びます。</p>
         <p class="k">iPhone・iPad では、AR画面を開いたら スマホ（タブレット）を<b>ななめ まえ</b>（下に15〜55°）に向けると、その先にモデルが現れます。</p>
@@ -631,14 +635,15 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
         <h3>🎮 操作・移動</h3>
         <p class="k">VR/AR：左スティックで歩く／右スティックでスナップ回転。右手中指グリップ＋右スティック上下＝視点の高さ（上に倒すと上がる。地面すれすれから、7mまで）。<b>右スティックの押し込み＝床キャリブレーション</b>：右手のコントローラーを床に当てたまま押し込むと、その高さを床にして、ゲームの地面を本当の床に合わせます（「ARで あそぶ」のヘッドセットでも、モデルが立つ床に使います。ページを開いている間は覚えていて、入り直しても使います）。<br>PC：WASD＋マウス（クリックで視点固定。見上げられるのは 20°まで。スマホも同じ）<br>スマホ：画面左半分でスティック／右半分をなぞって見回す</p>
       </section>
-      <section>
+      <section class="hKeep">
         <h3>⚙ 会場設定・会場セットアップ</h3>
         <p>タイトルの<b>「⚙ 会場設定」</b>で、遊ぶ場所に合わせた設定をします（先生・スタッフ向け）。おすすめ設定のオン・オフに関係なく使われ、<b>この端末に保存</b>されます（はじめは 端末に合わせた値）。閉じると、変えた内容で読み込み直します。</p>
-        <p class="k"><b>サイトモデル（遺跡）の大きさ</b>：1〜5倍（はじめは スマホ・PC＝3倍／ヘッドセット＝1倍）。<b>透過率</b>（0〜90%）。透過率の下の「プレイヤーのまわりを透過しない半径」（0〜3m）で、足もとの円の中だけ透過しないようにできます（外側の約20cmで だんだん透けます。0＝使わない）。その下の切り替えで <b>👣 足もと</b>／<b>👀 視線の先</b> をえらぶと、円の中心を 見ている所にもできます（「プレイヤーの視線の先のまわりを透過しない半径」。歩いたり 視線を動かしたりすると 円がついていきます）。</p>
+        <p class="k siteOnly"><b>サイトモデル（遺跡）の大きさ</b>：1〜5倍（はじめは スマホ・PC＝3倍／ヘッドセット＝1倍）。<b>透過率</b>（0〜90%）。透過率の下の「プレイヤーのまわりを透過しない半径」（0〜3m）で、足もとの円の中だけ透過しないようにできます（外側の約20cmで だんだん透けます。0＝使わない）。その下の切り替えで <b>👣 足もと</b>／<b>👀 視線の先</b> をえらぶと、円の中心を 見ている所にもできます（「プレイヤーの視線の先のまわりを透過しない半径」。歩いたり 視線を動かしたりすると 円がついていきます）。</p>
         <p class="k"><b>🛠 開発パネル</b>：出土品の発掘場所（遺跡を真上から見た地図）と、カードの名前・説明を直して、dig_spots.csv として書き出せます。出土品の数（1〜30こ）は、CSV の行を増やす・減らして「CSVを読み込む」で変えます。</p>
-        <p class="k"><b>ワールドの広さ</b>（遺跡を読めなかったとき）：横X・奥行Z（はじめは スマホ・PC＝30×30m／ヘッドセット＝10×10m）。</p>
-        <p>広場で遊ぶときは、会場の中央に立って向きを合わせ、<b>左手中指グリップ＋Ｙ長押し</b>で、その位置を中央・前方(-Z)として基準を確定します。以降のリセットでは発掘ポイントだけが再配置されます。</p>
-        <p class="k">左手Ｙ長押し（グリップなし）：リセット（相棒をしばいぬに戻し、発掘ポイントを再配置してスタンバイへ）。左手Ｘ長押し：フィールドの矩形オーラ＋発掘ポイントのヒントを表示。</p>
+        <p class="k"><b>このアプリの設定</b>：タイトル・遺跡の名前・カードの名称・遺構モデル・出土品モデルや説明の画像の場所などは、index.html と同じ場所の <b>app_config.csv</b> に書きます（いまの値は 会場設定の いちばん下に出ます）。新しい遺跡にする時は、app_config.csv と dig_spots.csv を書きかえます。遺構モデルを書かない時は、VR・ARで ほんかくはっくつを出しません。</p>
+        <p class="k siteOnly"><b>ワールドの広さ</b>（遺跡を読めなかったとき）：横X・奥行Z（はじめは スマホ・PC＝30×30m／ヘッドセット＝10×10m）。</p>
+        <p class="siteOnly">広場で遊ぶときは、会場の中央に立って向きを合わせ、<b>左手中指グリップ＋Ｙ長押し</b>で、その位置を中央・前方(-Z)として基準を確定します。以降のリセットでは発掘ポイントだけが再配置されます。</p>
+        <p class="k siteOnly">左手Ｙ長押し（グリップなし）：リセット（相棒をしばいぬに戻し、発掘ポイントを再配置してスタンバイへ）。左手Ｘ長押し：フィールドの矩形オーラ＋発掘ポイントのヒントを表示。</p>
       </section>
     </div>
   </div>
@@ -671,9 +676,9 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
       </section>
       <section>
         <h3>🃏 カードの見方（犬種・しばいぬ）</h3>
-        <p><b>左上</b>：<b>越前国府発掘カード</b>。<b>右上の数字</b>：カードのスコア。<b>右上の六角形</b>：肉球。画像の下に<b>名前</b>。</p>
+        <p><b>左上</b>：<b data-cfg="cardLabel"></b>。<b>右上の数字</b>：カードのスコア。<b>右上の六角形</b>：肉球。画像の下に<b>名前</b>。</p>
         <p>その下に<b>ちから・はっけん・かしこさ</b>（★1〜5）、<b>スペシャル</b>、<b>特徴</b>。</p>
-        <p class="k">出土品のカードは、出土品のモデルを写した絵に、<b>左上</b>「越前国府発掘カード」・<b>右上</b>「No.01」などの番号・<b>名前</b>（ふりがな付き）・<b>説明</b>が入ります（ステータス・スコアはありません。会場で用意した画像のカードのこともあります）。</p>
+        <p class="k">出土品のカードは、出土品のモデルを写した絵に、<b>左上</b>「<span data-cfg="cardLabel"></span>」・<b>右上</b>「No.01」などの番号・<b>名前</b>（ふりがな付き）・<b>説明</b>が入ります（ステータス・スコアはありません。会場で用意した画像のカードのこともあります）。</p>
       </section>
       <section>
         <h3>💪 ステータスとスペシャル</h3>
@@ -741,7 +746,7 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
 <style>
     /* 端末への保存・会場設定・開発パネル */
     .qModal{ position:fixed; inset:0; z-index:12500; display:none; align-items:center; justify-content:center; background:rgba(10,6,20,.72); backdrop-filter:blur(3px); padding:16px; }
-    .qBox{ width:min(520px,96vw); max-height:92vh; overflow:auto; background:linear-gradient(160deg,#1c1430,#140e24); border:2px solid #8fd0a8; border-radius:18px; padding:18px; color:#efe6ff; box-shadow:0 18px 50px rgba(0,0,0,.5); box-sizing:border-box; }
+    .qBox{ width:min(520px,96vw,100%); max-height:92vh; overflow:auto; background:linear-gradient(160deg,#1c1430,#140e24); border:2px solid #8fd0a8; border-radius:18px; padding:18px; color:#efe6ff; box-shadow:0 18px 50px rgba(0,0,0,.5); box-sizing:border-box; }
     .qBox.wide{ width:min(720px,96vw); }
     .qTitle{ text-align:center; font-size:19px; font-weight:800; color:#bff5d2; margin-bottom:6px; }
     .qNote{ font-size:12px; line-height:1.6; color:#cfc4ee; margin:4px 0 8px; }
@@ -756,6 +761,19 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
     #mapLegend b{ flex:0 0 auto; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; color:#1a1208; }
     #mapLegend span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .venueList{ display:flex; flex-direction:column; gap:10px; margin:6px 0 4px; }
+    .qSub{ font-size:13px; font-weight:800; color:#bff5d2; margin:14px 0 2px; }
+    #appCfgTable{ width:100%; border-collapse:collapse; font-size:11px; table-layout:fixed; }
+    #appCfgTable th, #appCfgTable td{ padding:3px 4px; border-bottom:1px solid rgba(255,255,255,.08); text-align:left; vertical-align:top; word-break:break-all; }
+    #appCfgTable th{ width:38%; color:#cfc4ee; font-weight:700; }
+    #appCfgTable td.def{ color:#8f86ad; }
+    #appCfgTable td.err{ color:#ffb4b4; }
+    /* 遺構が無い時（app_config.csv の siteUrl が空・読めない時） */
+    body.noSite #siteSizeOpt, body.noSite #siteAlphaOpt, body.noSite #digDevMap, body.noSite #digDevGround,
+    body.noSite #digDev .siteOnly, body.noSite #digDevTable tr:not(.sub) > :nth-child(n+3):nth-child(-n+5){ display:none !important; }
+    body.noSite #digSection, body.noSite #recoMini, body.noSite #openScoring, body.noSite #openRecords, body.noSite #worldSizeOpt,
+    body.noSite #help section:not(.hKeep), body.noSite #help .siteOnly{ display:none !important; }
+    .noSiteOnly{ display:none; }
+    body.noSite .noSiteOnly{ display:block; }
     .qModal.busy button{ opacity:.45; pointer-events:none; }
     .storeRow{ border:1px solid rgba(160,220,190,.28); border-radius:12px; padding:10px; margin:8px 0; background:rgba(255,255,255,.03); }
     .storeHead{ display:flex; justify-content:space-between; gap:8px; align-items:baseline; flex-wrap:wrap; }
@@ -775,6 +793,11 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
     #digDevTable input.tx{ width:100%; box-sizing:border-box; text-align:left; }
     #digDevTable tr[data-i]:not(.sub) td{ border-bottom:0; padding-bottom:1px; }
     #digDevTable button.cv{ padding:4px 8px; border-radius:8px; border:1px solid #ffd86a; background:#3a2e10; color:#fff; font-size:16px; cursor:pointer; }
+    #digDevTable button.cv:disabled{ opacity:.55; cursor:default; }
+    @media (max-width:560px){   /* スマホ：表が 横に はみ出さないように、x・y・z を細くして 名前の欄を広く */
+      #digDevTable{ font-size:12px; } #digDevTable th, #digDevTable td{ padding:3px 2px; }
+      #digDevTable input:not(.tx){ width:48px; box-sizing:border-box; padding:4px 3px; font-size:12px; }
+      #digDevTable button.cv{ padding:3px 5px; font-size:15px; } }
     #digDevCardView{ position:fixed; inset:0; z-index:100000; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.78); cursor:pointer; }
     #digDevCardView img{ max-width:92vw; max-height:92vh; border-radius:12px; }
     #digDevGround{ font-size:11px; color:#aaa0cc; margin-top:4px; }
@@ -1347,19 +1370,55 @@ function updateFieldBorder(){
     fieldBorder.visible=true;
 }
 // ============================================================================
-// YEAR_CONFIG … 年度・遺跡ごとに差し替える設定を一箇所に集約（毎年ここだけ直せばよい）
-// 前半＝①年度/遺跡で必ず変わる値、後半＝②挙動チューニング用（コメントで区切り）
+// このアプリの設定（app_config.csv。index.html と同じ場所）… 遺跡ごとに変わる値は このファイルに書く（index.html には書かない）
+//   新しい遺跡にする時は、app_config.csv と 出土品の いちらん（dig_spots.csv）を書きかえる
+//   1行＝1項目（key,value,memo。memo は説明で 読まない）。value が空の項目は APP_CFG_DEF の値
+//   読めない時は 画面の下に知らせ、遺構の URL が空の時と同じ（VR・ARで ほんかくはっくつ を出さない）
+// ============================================================================
+const APP_CONFIG_FILE="app_config.csv";
+const APP_CFG_DEF={
+    title:"発掘クエスト",          // タイトル（ブラウザのタブにも出る）
+    kicker:"",                     // タイトルの上の英字（空なら出さない）
+    subtitle:"",                   // タイトルの下の一行（空なら出さない）
+    siteName:"",                   // 遺跡の名前（あそび方の説明に出す。空なら出さない）
+    cardLabel:"発掘カード",        // 出土品カードの左上の名称
+    siteUrl:"",                    // 遺構モデル（GLB）。空なら VR・ARで ほんかくはっくつ を出さない
+    artifactBase:"",               // 出土品モデル（dig_spots.csv の model）の場所。空なら このアプリの場所
+    panelBase:"",                  // 説明パネルの画像（dig_spots.csv の image）の場所。空なら artifactBase
+    modelsCsv:"",                  // models.csv（説明文・関連URL・遺構の行）。空なら artifactBase の models.csv
+    digSpotsCsv:"dig_spots.csv",   // 出土品の いちらん
+    sitePrefix:"遺構",             // models.csv で 遺構の行とみなす 名前の頭
+    siteYOffset:"0",               // 遺構の高さの微調整（m）
+    digSpotFallbackScale:"3",      // 遺構を読めない時の 発掘場所の倍率
+};
+const APP_CFG=Object.assign({}, APP_CFG_DEF);
+let APP_CFG_ERR="";   // 読めなかった理由（空＝読めた）
+{   // つながる時は ネットの最新、つながらない時は 端末に保存したもの（「出土品モデル・CSV・画像」と同じ保存場所）
+    const url=new URL(APP_CONFIG_FILE, location.href).href;
+    let txt=null, c=null;
+    try{ if(typeof caches!=="undefined" && window.isSecureContext) c=await caches.open(storeCacheName("art")); }catch(_){ c=null; }
+    try{
+        const ac=new AbortController(), tm=setTimeout(()=>ac.abort(), 8000);
+        const r=await fetch(url, { cache:"no-cache", signal:ac.signal }); clearTimeout(tm);
+        if(r.ok){ txt=await r.text(); if(c) c.put(url, new Response(txt, { headers:{ "Content-Type":"text/csv; charset=utf-8" } })).catch(()=>{}); }
+        else APP_CFG_ERR="読めません（"+r.status+"）";
+    }catch(_){ APP_CFG_ERR="つながりません"; }
+    if(txt===null && c){ const hit=await storeMatch(c, url); if(hit){ txt=await hit.text(); APP_CFG_ERR=""; } }
+    if(txt!==null){
+        const t=csvParse(txt), h=(t[0]||[]).map(v=>v.trim().toLowerCase());
+        const keys=new Map(Object.keys(APP_CFG_DEF).map(k=>[k.toLowerCase(), k]));
+        if(h[0]!=="key" || h[1]!=="value") APP_CFG_ERR="1行目を key,value,memo にしてください";
+        else t.slice(1).forEach(r=>{ const k=keys.get(String(r[0]||"").trim().toLowerCase()), v=String(r[1]==null?"":r[1]).trim(); if(k && v!=="") APP_CFG[k]=v; });
+    }
+    if(APP_CFG_ERR){ Object.assign(APP_CFG, APP_CFG_DEF); console.warn("[設定] "+APP_CONFIG_FILE+" を読めませんでした", APP_CFG_ERR); }
+}
+function appUrl(v){ try{ return v ? new URL(v, location.href).href : ""; }catch(_){ return ""; } }   // index.html からの場所か URL → URL
+function appDir(v){ const u=appUrl(v||"./"); return u.endsWith("/") ? u : u+"/"; }
+// ============================================================================
+// YEAR_CONFIG … 年度ごとに差し替える設定を一箇所に集約（遺跡ごとに変わる値は 上の app_config.csv）
+// 前半＝①相棒のステータス、後半＝②挙動チューニング用（コメントで区切り）
 // ============================================================================
 const YEAR_CONFIG = {
-    // ---- ① 年度・遺跡ごとに変わる（毎年差し替え）----
-    siteGlbUrl:  "https://www.city.echizen.lg.jp/office/030/021/open-data-echizen_d/fil/00101_kokufuhakkutsu3.glb", // 遺構(サイト)モデルGLBのURL
-    assetBase:   "https://echizencity.github.io/opendata/kokufuhakkutsu3/", // CSV・画像の基準URL（末尾は / ）
-    csvUrl:      "",                   // models.csv のURL。空なら assetBase + "models.csv" を使用
-    sitePrefix:  "遺構",               // models.csv の name がこの語で始まる行を「遺構」とみなす（遺構2025/2026…）
-    digSpotsCsv: "dig_spots.csv",      // 出土品のCSV（index.htmlと同階層。名前・モデル・発掘場所・画像・カード・説明。開発パネルで編集・書き出し）
-    digSpotFallbackScale: 3,           // サイト未読込時に 発掘場所（dig_spots.csv の x・z）をワールド座標へ変換する倍率
-    siteYOffset: 0,                    // サイトの高さ微調整(m。地面は自動で足元に合わせる)
-
     // ---- 相棒（コンパニオン）のステータス（build/セリフはコード側。ここは表示・能力値のみ）----
     // label=一覧表示名 / fullName=正式名 / rarity=レア度
     // power=ちから / discovery=はっけん（探索範囲） / smarts=かしこさ（なで確率倍率の基準） / special=スペシャル(name,discP,discN,digN)
@@ -1495,25 +1554,41 @@ function applyWorldParams(){
     DIG_REACH_BASE = BASE_DIG_REACH;                       // ③：倍率/広さで縮小しない（小さくても厳しくならない）＝最適値で固定
     DIG_REACH  = DIG_REACH_BASE;   // ③黄色距離：VR/AR・スマホ・PC 共通（1.0倍）
 }
-const SITE_Y_OFFSET = YEAR_CONFIG.siteYOffset;   // サイトの高さ微調整(m)
-
-const SITE_GLB   = YEAR_CONFIG.siteGlbUrl;   // 遺構(サイト)モデルGLBのURL
-const IMG_BASE   = YEAR_CONFIG.assetBase;   // CSV・画像の基準URL
+const SITE_Y_OFFSET = parseFloat(APP_CFG.siteYOffset)||0;   // サイトの高さ微調整(m)
+const SITE_GLB   = appUrl(APP_CFG.siteUrl);   // 遺構(サイト)モデルGLBのURL（空＝遺構なし）
+const HAS_SITE   = !!SITE_GLB;                // 遺構がある＝VR・ARで ほんかくはっくつ を出す
+const IMG_BASE   = appDir(APP_CFG.artifactBase);   // 出土品モデル・models.csv の場所（末尾は /）
+const PANEL_BASE = APP_CFG.panelBase ? appDir(APP_CFG.panelBase) : IMG_BASE;   // 説明パネルの画像の場所
+const DIG_FALLBACK_SCALE = parseFloat(APP_CFG.digSpotFallbackScale)||3;   // 遺構を読めない時：発掘場所（x・z）をワールド座標へ変換する倍率
+document.body.classList.toggle("noSite", !HAS_SITE);   // 遺構が無い：VR・ARで ほんかくはっくつを出さない（CSS）
+{   // app_config.csv の文字を 画面へ（data-cfg の所）
+    const siteOf=APP_CFG.siteName ? APP_CFG.siteName+"の" : "";
+    document.querySelectorAll("[data-cfg]").forEach(e=>{ const k=e.dataset.cfg; e.textContent=(k==="siteOf") ? siteOf : (APP_CFG[k]||""); });
+    document.title=APP_CFG.title;
+    [["appTitle","title"],["appKicker","kicker"],["appSubtitle","subtitle"]].forEach(([id,k])=>{ const e=document.getElementById(id); if(e){ e.textContent=APP_CFG[k]; if(!APP_CFG[k]) e.style.display="none"; } });
+}
+function appCfgTable(){   // 会場設定の いちばん下：いまの値（空の時は 使っている値）
+    const t=document.getElementById("appCfgTable"); if(!t || t.childElementCount) return;
+    const eff={ siteUrl:"VR・ARで ほんかくはっくつなし", artifactBase:IMG_BASE, panelBase:PANEL_BASE, modelsCsv:MV_CFG.csvUrl };
+    const row=(a, b, cls)=>{ const tr=document.createElement("tr"), th=document.createElement("th"), td=document.createElement("td"); th.textContent=a; td.textContent=b; if(cls) td.className=cls; tr.append(th, td); t.appendChild(tr); };
+    if(APP_CFG_ERR) row(APP_CONFIG_FILE, "読めませんでした（"+APP_CFG_ERR+"）。下は 書いていない時の値です", "err");
+    for(const k of Object.keys(APP_CFG_DEF)){ const v=APP_CFG[k]; if(v!=="") row(k, v); else row(k, "（空）"+(eff[k] ? "→ "+eff[k] : ""), "def"); }
+}
 const ART_MAX    = 30;  // 出土品の数の上限（dig_spots.csv の行数＝発掘場所の数）
 const ART_PT     = 250; // 出土品を1つ掘った時の点（どれも同じ）
 const ART_TIER   = 3.5; // 出土品の掘りやすさ（どれも同じ。恐竜の まん中＝difficulty の 0〜7 の まん中）
 // models.csv：出土品の説明・関連URLと、遺構の行（出土品のモデル・場所は dig_spots.csv）
 const MV_CFG = {
-    csvUrl:     YEAR_CONFIG.csvUrl || (YEAR_CONFIG.assetBase + "models.csv"),   // モデル一覧CSV（path,name,description,url）
-    sitePrefix: YEAR_CONFIG.sitePrefix,    // CSVの name がこの語で始まる行を「遺構」とみなす
+    csvUrl:     APP_CFG.modelsCsv ? appUrl(APP_CFG.modelsCsv) : IMG_BASE+"models.csv",   // モデル一覧CSV（path,name,description,url）
+    sitePrefix: APP_CFG.sitePrefix,        // CSVの name がこの語で始まる行を「遺構」とみなす
     showSite:   true,                      // 遺構を一覧末尾に表示（既定オン）
     showUrl:    false                      // 関連URLを表示するか（既定オフ・準備のみ）
 };
 // ===== カード画像（1:1.5）=====
 // 犬種・しばいぬのカード＝プログラムで作る（TCARD.game。入室前のプリロードで全部作っておく）
 // 出土品のカード＝dig_spots.csv の card の画像。空の時は プログラムで作る（出土品モデルを写す）
-const CARD_LABEL = { artifact:"越前国府発掘カード" };   // 作るカードの左上の名称
-function cardLabel(){
+const CARD_LABEL = { artifact:APP_CFG.cardLabel };   // 作るカードの左上の名称
+function cardLabel(kind){   // kind：作るカードの種類（出土品のカードは いつも 出土品の名称）
     return CARD_LABEL.artifact;
 }
 // ===== 端末への保存（ダウンロードしたファイル・生成したデータ）=====
@@ -1521,8 +1596,8 @@ function cardLabel(){
 //   ページの外から読むもの（画像・ライブラリ）は sw.js（Service Worker）が同じ保存場所を使う
 const STORE_OK=(typeof caches!=="undefined") && !!window.isSecureContext;
 const APP_BASE=new URL("./", location.href).href;
-const DIG_SPOTS_FILE=YEAR_CONFIG.digSpotsCsv;
-const STORE_FRESH=[DIG_SPOTS_FILE];
+const DIG_SPOTS_FILE=APP_CFG.digSpotsCsv;
+const STORE_FRESH=[APP_CONFIG_FILE, DIG_SPOTS_FILE].map(storeAbs);   // つながる時は ネットの最新を使うファイル
 const STORE_LIB_CDN=["https://code4fukui.github.io/three.js/", "https://unpkg.com/@google/model-viewer@"];
 const STORE_LIB_FILES=[
     "index.html",
@@ -1536,8 +1611,8 @@ const STORE_LIB_FILES=[
     "lib/model-viewer/model-viewer.min.js",
 ];
 const STORE_CATS=[
-    { id:"site", label:"🏯 遺構モデル", from:"越前市のサイト（city.echizen.lg.jp）から ダウンロード" },
-    { id:"art",  label:"🏺 出土品モデル・CSV・画像", from:"このアプリの "+YEAR_CONFIG.digSpotsCsv+" と、そこに書いてある 出土品モデル・説明の画像・カードの画像、models.csv" },
+    ...(HAS_SITE ? [{ id:"site", label:"🏯 遺構モデル", from:new URL(SITE_GLB).host.replace(/^www\./,"")+" から ダウンロード" }] : []),
+    { id:"art",  label:"🏺 出土品モデル・CSV・画像", from:"このアプリの "+APP_CONFIG_FILE+"・"+DIG_SPOTS_FILE+" と、そこに書いてある 出土品モデル・説明の画像・カードの画像、models.csv" },
     { id:"gen",  label:"🐶 生成データ", from:"この端末で作った いぬの形・カードの画像" },
     { id:"lib",  label:"🧩 ライブラリ", from:"このアプリの lib（three.js・model-viewer）と ページ本体" },
 ];
@@ -1546,11 +1621,10 @@ function storeAbs(u){ try{ return new URL(u, location.href).href.split("#")[0]; 
 function storeCacheName(cat){ return "quest-"+SAVE_PREFIX+cat; }   // sw.js の NAME と同じ
 function storeCatOf(url){
     const h=storeAbs(url); if(!h) return null;
-    if(h===storeAbs(SITE_GLB)) return "site";
-    if(h.startsWith(IMG_BASE) || h===storeAbs(MV_CFG.csvUrl) || STORE_EXTRA_ART.has(h)) return "art";
+    if(HAS_SITE && h===SITE_GLB) return "site";
+    if(STORE_FRESH.includes(h.split("?")[0]) || h.startsWith(IMG_BASE) || h.startsWith(PANEL_BASE) || h===storeAbs(MV_CFG.csvUrl) || STORE_EXTRA_ART.has(h)) return "art";
     if(h.startsWith(APP_BASE)){
         const p=h.slice(APP_BASE.length).split("?")[0];
-        if(p===DIG_SPOTS_FILE) return "art";
         if(p.startsWith("lib/")) return "lib";
         return null;
     }
@@ -1560,8 +1634,8 @@ function storeCatOf(url){
 function storeSwActive(){ try{ return !!(navigator.serviceWorker && navigator.serviceWorker.controller); }catch(_){ return false; } }
 async function storeOpen(cat){ if(!STORE_OK) return null; try{ return await caches.open(storeCacheName(cat)); }catch(_){ return null; } }
 async function storeMatch(c, url){ try{ return (await c.match(url, { ignoreVary:true })) || null; }catch(_){ return null; } }
-function storeIsFresh(url){ const h=storeAbs(url); return h.startsWith(APP_BASE) && STORE_FRESH.includes(h.slice(APP_BASE.length).split("?")[0]); }
-// ファイルを読む：端末に保存してあれば それを使い、無ければ ダウンロードして保存する（dig_spots.csv は つながる時は ネットの最新）
+function storeIsFresh(url){ return STORE_FRESH.includes(storeAbs(url).split("?")[0]); }
+// ファイルを読む：端末に保存してあれば それを使い、無ければ ダウンロードして保存する（app_config.csv・dig_spots.csv は つながる時は ネットの最新）
 async function assetFetch(url, opt){
     const abs=storeAbs(url), cat=storeCatOf(abs), fresh=storeIsFresh(abs);
     if(!cat || storeSwActive()) return fetch(abs, fresh? { cache:"no-cache" } : opt);
@@ -1576,17 +1650,17 @@ async function assetFetch(url, opt){
 }
 function storeSwRegister(){
     if(!("serviceWorker" in navigator) || !window.isSecureContext) return;
-    const q=new URLSearchParams({ site:storeAbs(SITE_GLB), art:[IMG_BASE, storeAbs(MV_CFG.csvUrl)].join("|") });
+    const q=new URLSearchParams({ site:SITE_GLB, art:[...new Set([IMG_BASE, PANEL_BASE, storeAbs(MV_CFG.csvUrl)])].join("|"), fresh:STORE_FRESH.join("|") });
     const first=!navigator.serviceWorker.controller;   // はじめて開いた時：ライブラリは Service Worker より先に読んでいる
     navigator.serviceWorker.register("sw.js?"+q.toString()).catch(e=>console.warn("[保存] Service Worker を使えません", e));
     if(first) navigator.serviceWorker.ready.then(()=>storeDownload("lib", false)).then(()=>{ const m=document.getElementById("storeModal"); if(m && m.style.display==="flex") storeRender(); }).catch(()=>{});   // 読んだライブラリを そのまま端末に保存
 }
 storeSwRegister();
 async function storeUrls(cat){
-    if(cat==="site") return [storeAbs(SITE_GLB)];
+    if(cat==="site") return HAS_SITE ? [SITE_GLB] : [];
     if(cat==="lib") return STORE_LIB_FILES.map(storeAbs);
     if(cat==="art"){
-        const s=new Set([storeAbs(MV_CFG.csvUrl), storeAbs(DIG_SPOTS_FILE)]);
+        const s=new Set([storeAbs(MV_CFG.csvUrl), ...STORE_FRESH]);
         try{ await DIG_SPOTS_P; await mvLoadCsvRows(); }catch(_){ }
         mvSiteRows().forEach(r=>{ const u=mvResolveUrl(r.path); if(u) s.add(storeAbs(u)); });
         DIG.rows.forEach((r,i)=>{ [mvResolveUrl(r.model), ART_IMGS[i], ART_CARDS[i]].forEach(u=>{ if(u) s.add(storeAbs(u)); }); });
@@ -1686,7 +1760,7 @@ function openStoreModal(){ const m=document.getElementById("storeModal"); if(!m)
     const vm=document.getElementById("venueModal");
     if(vm) ["input","change","click"].forEach(ev=>vm.addEventListener(ev, e=>{ if(e.target && e.target.closest && e.target.closest(".opt")) setTimeout(venueSave, 0); }));
 }
-function openVenueModal(){ const m=document.getElementById("venueModal"); if(!m) return; updateRecoVisibility(); m.style.display="flex"; }
+function openVenueModal(){ const m=document.getElementById("venueModal"); if(!m) return; updateRecoVisibility(); appCfgTable(); m.style.display="flex"; }
 function closeVenueModal(){ const m=document.getElementById("venueModal"); if(!m) return; m.style.display="none"; venueSave(); if(typeof loadApplyAll==="function") loadApplyAll(); }   // 閉じたら 読み込みが いる変更を 反映
 function venueSave(){
     const v={ wx:WORLD_X, wz:WORLD_Z };
@@ -1748,7 +1822,7 @@ function applyDigRows(rows){
     for(const a of [ART_ORIG, ART_DY, ART_IMGS, ART_CARDS]) a.length=rows.length;
     rows.forEach((r,i)=>{
         ART_ORIG[i]=[r.x, r.y, r.z]; ART_DY[i]=ART_DY[i]||0;
-        ART_IMGS[i]=r.image ? mvResolveUrl(r.image) : "";
+        ART_IMGS[i]=r.image ? panelUrl(r.image) : "";
         ART_CARDS[i]=digCardUrl(r.card);
         [mvResolveUrl(r.model), ART_IMGS[i], ART_CARDS[i]].forEach(u=>{ if(u) STORE_EXTRA_ART.add(storeAbs(u)); });
     });
@@ -1768,6 +1842,7 @@ async function loadDigSpots(){
     }
 }
 const DIG_SPOTS_P = loadDigSpots();
+if(APP_CFG_ERR) mvShowCsvError("このアプリの設定（"+APP_CONFIG_FILE+"）を よみこめませんでした："+APP_CFG_ERR);
 function rubyPlain(s){ return String(s||"").replace(/\{([^|{}]+)\|[^{}]+\}/g, "$1"); }   // {漢字|よみ} → 漢字
 function digSpotName(i){ const r=DIG.rows[i]; return (r && rubyPlain(r.name)) || ("No."+(i+1)); }
 function digSpotsCsv(){
@@ -1805,8 +1880,7 @@ function digDevSnapshot(){
     DIGDEV.snapKey=key; DIGDEV.snap=null; DIGDEV.view=null; DIGDEV.M.identity(); DIGDEV.Mi.identity();
     if(siteRoot){
         const par=world.parent, vis=world.visible, sv=siteRoot.visible, S=640;
-        const sc=new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff,0x8a8070,2.4));
-        let r=null;
+        const sc=new THREE.Scene();
         try{
             sc.add(world); world.visible=true; siteRoot.visible=true; sc.updateMatrixWorld(true);
             const box=new THREE.Box3().setFromObject(siteRoot);
@@ -1816,21 +1890,29 @@ function digDevSnapshot(){
             const half=Math.max(box.max.x-box.min.x, box.max.z-box.min.z)*0.55+0.5, cx=(box.min.x+box.max.x)/2, cz=(box.min.z+box.max.z)/2;
             const cam=new THREE.OrthographicCamera(-half, half, half, -half, 0.1, sz.y+2000);
             cam.up.set(0,0,-1); cam.position.set(cx, box.max.y+1000, cz); cam.lookAt(cx, box.max.y, cz);
-            r=new THREE.WebGLRenderer({ antialias:true, alpha:true, preserveDrawingBuffer:true });
-            r.setSize(S,S,false); r.outputColorSpace=renderer.outputColorSpace; r.setClearColor(0x1d2a1e,1);
-            r.render(sc, cam);
-            const cv=document.createElement("canvas"); cv.width=S; cv.height=S; cv.getContext("2d").drawImage(r.domElement,0,0);
-            DIGDEV.snap=cv; DIGDEV.view={ cx, cz, half, site:[box.min.x, box.min.z, box.max.x, box.max.z] };
+            sc.background=new THREE.Color(0x1d2a1e);
+            DIGDEV.snap=snapMain(sc, cam, S); DIGDEV.view={ cx, cz, half, site:[box.min.x, box.min.z, box.max.x, box.max.z] };
         }catch(e){ console.warn("[開発パネル] 遺構の絵を作れませんでした", e); }
-        finally{
-            par.add(world); world.visible=vis; siteRoot.visible=sv; world.updateMatrixWorld(true);
-            if(r){ try{ r.dispose(); r.forceContextLoss(); }catch(_){ } }
-        }
+        finally{ par.add(world); world.visible=vis; siteRoot.visible=sv; world.updateMatrixWorld(true); }
     }
     if(!DIGDEV.view){   // 遺構が無い時：遺構モデル上の位置を そのまま地図にする
         let m=4; ART_ORIG.forEach(p=>{ m=Math.max(m, Math.abs(p[0])+1, Math.abs(p[2])+1); });
         DIGDEV.view={ cx:0, cz:0, half:m };
     }
+}
+// ゲームの WebGL で 絵を撮る（新しい WebGL を作らない＝遺構の大きな画像を もう1つの WebGL に読み直さない。iPhone・iPad のメモリ対策）
+//   大きめ（1024）に撮って縮める（ふちを なめらかに）。sRGB の入れ物に撮るので、色は画面と同じ
+function snapMain(sc, cam, S){
+    const R=1024, rt=new THREE.WebGLRenderTarget(R, R, { colorSpace:THREE.SRGBColorSpace }), buf=new Uint8Array(R*R*4), prev=renderer.getRenderTarget();
+    try{ renderer.setRenderTarget(rt); renderer.clear(); renderer.render(sc, cam); renderer.readRenderTargetPixels(rt, 0, 0, R, R, buf); }
+    finally{ renderer.setRenderTarget(prev); rt.dispose(); }
+    const big=document.createElement("canvas"); big.width=big.height=R;
+    const img=new ImageData(R, R), row=R*4;
+    for(let y=0;y<R;y++) img.data.set(buf.subarray((R-1-y)*row, (R-y)*row), y*row);   // 上下を もどす
+    big.getContext("2d").putImageData(img, 0, 0);
+    const cv=document.createElement("canvas"); cv.width=cv.height=S;
+    const g=cv.getContext("2d"); g.imageSmoothingQuality="high"; g.drawImage(big, 0, 0, S, S); big.width=big.height=0;
+    return cv;
 }
 function digDevToMap(x, z, W){ const v=new THREE.Vector3(x,0,z).applyMatrix4(DIGDEV.M), V=DIGDEV.view; return [ (v.x-(V.cx-V.half))/(2*V.half)*W, (v.z-(V.cz-V.half))/(2*V.half)*W ]; }
 function digDevFromMap(px, py, W){ const V=DIGDEV.view, v=new THREE.Vector3(V.cx-V.half+px/W*2*V.half, 0, V.cz-V.half+py/W*2*V.half).applyMatrix4(DIGDEV.Mi); return [ Math.round(v.x*100)/100, Math.round(v.z*100)/100 ]; }
@@ -1866,7 +1948,7 @@ function digDevTable(){
                 if(k===1 && s===""){ ART_ORIG[i][1]=null; }
                 else { if(!isFinite(v)) return; ART_ORIG[i][k]=Math.round(v*1000)/1000; }
                 applyDigSpots(); digDevDraw(); })));
-            tr.querySelector(".cv").addEventListener("click", ()=>digDevCard(i));
+            tr.querySelector(".cv").addEventListener("click", ()=>{ if(digDevCardReady(i)) digDevCard(i); });
             t.appendChild(tr); t.appendChild(tr2);
         });
     }
@@ -1874,6 +1956,7 @@ function digDevTable(){
         tr.querySelectorAll("input").forEach(inp=>{ if(document.activeElement===inp) return;
             if(inp.dataset.f){ inp.value=row[inp.dataset.f]||""; return; }
             const v=ART_ORIG[i][+inp.dataset.k]; inp.value=(v==null) ? "" : v; }); });
+    digDevCardBtns();
     const gy=document.getElementById("digDevGround"); if(gy) gy.textContent=siteRoot ? ("いまの大きさでの ゲームの地面の高さ：y = "+(Math.round(digGroundY()*1000)/1000)) : "";
 }
 function digDevPins(){   // 開発パネルを開いている間、3D の画面にも 発掘場所の目印を出す
@@ -1893,6 +1976,12 @@ function digDevApplyRows(rows){   // 開発パネルで CSV を読み込んだ�
     refreshDexHTML(); digDevRefresh();
     return loadArtModels();
 }
+function digDevCardReady(i){ const G=gameCards(); return !!ART_CARDS[i] || !!(G && G.fresh("art", String(i), CARD_LABEL.artifact)); }   // カードが できている（画像のカード／作ったカード）
+function digDevCardBtns(){   // 🎴：できたカードを見る／⏳：作っている（押せない。名前・説明・モデルを変えると すぐ 1枚ずつ作り直す）
+    document.querySelectorAll("#digDevTable tr[data-i]:not(.sub)").forEach(tr=>{ const b=tr.querySelector("button.cv"); if(!b) return;
+        const ok=digDevCardReady(+tr.dataset.i); b.disabled=!ok; b.textContent=ok ? "🎴" : "⏳"; b.title=ok ? "カードを見る" : "カードを作っています"; });
+}
+window.addEventListener("cardmade", ()=>{ if(DIGDEV.open) digDevCardBtns(); });
 function digDevCard(i){   // 開発パネル：その出土品の カードを 大きく見る（押すと閉じる）
     const w=document.createElement("div"); w.id="digDevCardView";
     const im=document.createElement("img"); w.appendChild(im); setCardImg(im, "artifact", i);
@@ -1963,7 +2052,7 @@ function cardImage(target, idx, onload){
         }
         return im;   // キャッシュ済み(complete)は呼び出し側が .complete を見て描画
     }
-    const G=gameCards(); return (r && G)? G.image(r.kind, r.key, cardLabel(), onload) : _EMPTY_CARD_IMG;
+    const G=gameCards(); return (r && G)? G.image(r.kind, r.key, cardLabel(r.kind), onload) : _EMPTY_CARD_IMG;
 }
 function cardTexture(target, idx){
     const r=cardRef(target, idx);
@@ -1974,12 +2063,12 @@ function cardTexture(target, idx){
             _cardTexCache[key]=t; }
         return _cardTexCache[key];
     }
-    const G=gameCards(); return (r && G)? G.texture(r.kind, r.key, cardLabel()) : new THREE.Texture();
+    const G=gameCards(); return (r && G)? G.texture(r.kind, r.key, cardLabel(r.kind)) : new THREE.Texture();
 }
 // <img> にカード画像を入れる（作るカードがまだ無ければ、できた時に入れる）
 function setGameCardImg(img, kind, key){
     const G=gameCards(); if(!G || !img) return img;
-    const lab=cardLabel(), u=G.src(kind, key, lab);
+    const lab=cardLabel(kind), u=G.src(kind, key, lab);
     if(u) img.src=u;
     if(!G.fresh(kind, key, lab)) G.ensure(kind, key, lab).then(c=>{ if(c && c.url) img.src=c.url; }).catch(()=>{});
     return img;
@@ -2443,13 +2532,13 @@ function onSiteLoaded(gltf){
     siteReady=true; updateSiteVis(); applySiteAlpha(); requestTitleDraw(1000);   // 遺跡が出たのでタイトルの裏を描き直す（透過率も当てる）
     preloadEverything(()=>{ document.body.classList.remove("loading"); setTimeout(mapSnapPrepare, 600); });   // 事前生成し終えてから開始可能に（ふりかえりマップの 遺跡の絵も 作っておく）
 }
-function onSiteFailed(e){ console.warn("site load failed", e); _siteFailed=true; siteVisible=false;
+function onSiteFailed(e){ if(e) console.warn("site load failed", e); _siteFailed=true; siteVisible=false;   // 遺構が無い時（e＝null）も ここ
     if(VENUE_SAVED.wx==null){ const d=Math.max(3,Math.min(50,(siteMode||3)*10)); if(typeof setWorldX==="function"){ setWorldX(d); setWorldZ(d); } else { WORLD_X=d; WORLD_Z=d; } }   // 会場設定で 広さを決めていなければ 表示倍率×10mの矩形に
     if(typeof updateSiteVis==="function") updateSiteVis(); if(typeof regenerateCustomSpots==="function") regenerateCustomSpots();
     updateRecoVisibility();   // 広場：ワールドの広さを出す
     siteReady=true; requestTitleDraw(1000); preloadEverything(()=>{ document.body.classList.remove("loading"); }); }
 // 発掘場所（dig_spots.csv）を読んでから遺跡を置く
-    Promise.all([assetFetch(SITE_GLB).then(r=>{ if(!r.ok) throw new Error("site "+r.status); return r.arrayBuffer(); }), DIG_SPOTS_P])
+    Promise.all([HAS_SITE ? assetFetch(SITE_GLB).then(r=>{ if(!r.ok) throw new Error("site "+r.status); return r.arrayBuffer(); }) : Promise.reject(null), DIG_SPOTS_P])
         .then(([buf])=>new Promise((res,rej)=>gltfLoader.parse(buf, SITE_GLB.replace(/[^/]*$/,""), res, rej)))
         .then(onSiteLoaded, e=>DIG_SPOTS_P.then(()=>onSiteFailed(e)));
 // サイトを siteMode の倍率でフィットし直し、発掘位置・フィールド半径・地面高さ・寸法を再計算
@@ -2494,8 +2583,7 @@ let _mvCsvRows=null, _mvCsvLoading=null;
 async function mvLoadCsvRows(){
     if(_mvCsvRows) return _mvCsvRows;
     if(_mvCsvLoading) return _mvCsvLoading;
-    const url=(typeof MV_CFG!=="undefined" && MV_CFG.csvUrl) ? MV_CFG.csvUrl : ((typeof IMG_BASE!=="undefined"?IMG_BASE:"")+"models.csv");
-    _mvCsvLoading=assetFetch(url).then(r=>r.ok?r.text():Promise.reject(new Error("csv "+r.status))).then(txt=>{
+    _mvCsvLoading=assetFetch(MV_CFG.csvUrl).then(r=>r.ok?r.text():Promise.reject(new Error("csv "+r.status))).then(txt=>{
         const lines=txt.replace(/^\uFEFF/,"").trim().split(/\r?\n/);
         const headers=lines[0].split(",").map(h=>h.trim());
         const rows=[];
@@ -2505,7 +2593,7 @@ async function mvLoadCsvRows(){
     }).catch(()=>{ _mvCsvRows=[]; return _mvCsvRows; });
     return _mvCsvLoading;
 }
-function mvIsSiteRow(r){ const pre=(typeof MV_CFG!=="undefined" && MV_CFG.sitePrefix)?MV_CFG.sitePrefix:"遺構"; return (((r&&r.name)||"").trim().indexOf(pre)===0); }
+function mvIsSiteRow(r){ const pre=MV_CFG.sitePrefix||"遺構"; return (((r&&r.name)||"").trim().indexOf(pre)===0); }
 function mvArtifactRows(){   // 出土品（dig_spots.csv の順）。説明・関連URLは models.csv の同じモデルの行から
     if(_mvArtMemo && _mvArtMemo.csv===_mvCsvRows) return _mvArtMemo.rows;
     const csv=(_mvCsvRows||[]).filter(r=>!mvIsSiteRow(r));
@@ -2514,7 +2602,8 @@ function mvArtifactRows(){   // 出土品（dig_spots.csv の順）。説明・�
     _mvArtMemo={ csv:_mvCsvRows, rows }; return rows;
 }
 function mvSiteRows(){ return (_mvCsvRows||[]).filter(mvIsSiteRow); }
-function mvResolveUrl(path){ const p=(path||"").trim(); if(!p) return ""; if(/^https?:/i.test(p)) return p; return (typeof IMG_BASE!=="undefined"?IMG_BASE:"")+p.replace(/^\.?\//,""); }
+function mvResolveUrl(path){ const p=(path||"").trim(); if(!p) return ""; if(/^https?:/i.test(p)) return p; return IMG_BASE+p.replace(/^\.?\//,""); }
+function panelUrl(path){ const p=(path||"").trim(); if(!p) return ""; if(/^https?:/i.test(p)) return p; return PANEL_BASE+p.replace(/^\.?\//,""); }   // 説明パネルの画像
 
 // GLBパース/再構築（モジュール級）
 function mvParseGLB(buf){
@@ -2595,14 +2684,15 @@ async function loadArtifactRoot(fullUrl, MAX){
 }
 
 // 出土品を読めなかった時の知らせ（画面の下）
-function mvShowCsvError(msg){
+function mvShowCsvError(msg, key){   // key：同じ種類の知らせは 書きかえる（いくつか読めなかった時は 並べて出す）
     let el=document.getElementById("mvCsvErr");
     if(!el){ el=document.createElement("div"); el.id="mvCsvErr";
         el.style.cssText="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:13000;"
             +"background:rgba(60,20,24,.95);color:#ffdede;border:1px solid #b0455a;border-radius:10px;"
             +"padding:10px 16px;font-size:13px;max-width:90vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.5);";
-        document.body.appendChild(el); }
-    el.textContent=msg; el.style.display="block";
+        document.body.appendChild(el); el._msgs=new Map(); el.style.whiteSpace="pre-line"; }
+    el._msgs.set(key||msg, msg);
+    el.textContent=[...el._msgs.values()].join("\n"); el.style.display="block";
 }
 // 出土品モデル：dig_spots.csv の model を読み、1024に縮小して使用（読んでいないもの・変わったものだけ読む。数が減った時は余りを消す）
 async function loadArtModels(){
@@ -2630,7 +2720,7 @@ async function loadArtModels(){
     arts=mvArtifactRows();
     if(!arts.length){ ARTIFACTS_DONE=true; _maybeFinishPreload(); return; }   // dig_spots.csv を読めない時も ゲートは解放（メッセージは loadDigSpots）
     const failed=await loadArtModels();
-    if(failed>0) mvShowCsvError("出土品モデルの一部を読み込めませんでした（"+failed+"/"+arts.length+"）。通信環境をご確認ください。");
+    if(failed>0 && !APP_CFG_ERR) mvShowCsvError("出土品モデルの一部を読み込めませんでした（"+failed+"/"+arts.length+"）。通信環境をご確認ください。", "models");
     ARTIFACTS_DONE=true; _maybeFinishPreload();   // 出土品ロード完了→（ウォームアップ完了も揃えば）入室可能
 })();
 // 図鑑カード用の画像テクスチャ（発掘演出パネル）
@@ -3393,7 +3483,7 @@ function showBuddyCardVR(k){
     const c=COMPANIONS[k]; if(!c || typeof scene==="undefined") return;
     // 見た目＝作ったカード（1:1.5）。閉じる操作は右手レイ（onRightPressEdge）で維持
     const r=companionCardRef(k), G=gameCards();
-    const tex=G? G.texture(r.kind, r.key, cardLabel()) : new THREE.Texture();   // カード。テクスチャは使い回す（作り直したカードは自動で差し替わる）
+    const tex=G? G.texture(r.kind, r.key, cardLabel(r.kind)) : new THREE.Texture();   // カード。テクスチャは使い回す（作り直したカードは自動で差し替わる）
     if(!_buddyCardVR){ _buddyCardVR=new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.75), new THREE.MeshBasicMaterial({map:tex,transparent:true,depthTest:true})); _buddyCardVR.renderOrder=1000; scene.add(_buddyCardVR); }
     else if(_buddyCardVR.material.map!==tex){ _buddyCardVR.material.map=tex; _buddyCardVR.material.needsUpdate=true; }
     _buddyCardVR.visible=true;   // 閉じる/スタートまで表示
@@ -3883,7 +3973,7 @@ function pickSpotIdx(){
     const fwd=new THREE.Vector3(0,0,-1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()));
     fwd.y=0; if(fwd.lengthSq()<1e-6) fwd.set(0,0,-1); fwd.normalize();
     const scored=avail.map(i=>{
-        const p=ARTPOS[i] || new THREE.Vector3(ART_ORIG[i][0]*YEAR_CONFIG.digSpotFallbackScale, 0, ART_ORIG[i][2]*YEAR_CONFIG.digSpotFallbackScale);
+        const p=ARTPOS[i] || new THREE.Vector3(ART_ORIG[i][0]*DIG_FALLBACK_SCALE, 0, ART_ORIG[i][2]*DIG_FALLBACK_SCALE);
         const to=new THREE.Vector3(p.x-camPos.x, 0, p.z-camPos.z);
         const dist=Math.max(0.001, to.length());
         const dot=to.clone().normalize().dot(fwd);            // 1=正面, -1=真後ろ
@@ -3903,7 +3993,7 @@ function spawnTarget(tier, forcedIdx=null){
     if(forcedIdx!=null){ const n=Math.max(1,targetN()); idx = ((forcedIdx%n)+n)%n; }
     else { idx = pickSpotIdx(); if(idx==null) return null; }
     const d = difficulty(ART_TIER);   // 難易度：出土品は どれも同じ：IDが小さいほど難しい（信頼度↓・発掘回数↑）。得点用の t.tier は idx のまま温存
-    const pos = (ARTPOS[idx] || new THREE.Vector3(ART_ORIG[idx][0]*YEAR_CONFIG.digSpotFallbackScale, GROUND_Y, ART_ORIG[idx][2]*YEAR_CONFIG.digSpotFallbackScale)).clone();
+    const pos = (ARTPOS[idx] || new THREE.Vector3(ART_ORIG[idx][0]*DIG_FALLBACK_SCALE, GROUND_Y, ART_ORIG[idx][2]*DIG_FALLBACK_SCALE)).clone();
     pos.y = GROUND_Y;
     if(customWorldOn()){   // 矩形ワールド：ランダム配置（無ければ生成）
         if(!GAME.customSpots) regenerateCustomSpots();
@@ -4552,7 +4642,7 @@ function updateEntryButtons(){   // 入室ボタン＋発掘モデル表示ボ�
     const mvB=document.getElementById("mvOpenBtn");
     const mvAr=document.getElementById("mvArOpenBtn");
     menuOrderSync();   // 端末で並びを変える（ヘッドセットの判定のあとにも呼ばれる）
-    if(recoOn){
+    if(recoOn && HAS_SITE){   // 遺構がない時（出土品のみ）は おすすめ設定を出さないので、モデルを みよう の ボタンを両方出す
         if(IS_HEADSET){ if(wrap) wrap.style.display=""; if(dtop) dtop.style.display="none"; if(mvB) mvB.style.display="none"; if(mvAr) mvAr.style.display=""; }   // ヘッドセット：VR/ARで入室＋発掘モデル表示AR
         else { if(wrap) wrap.style.display="none"; if(dtop) dtop.style.display=""; if(mvB) mvB.style.display="none";   // おすすめオン：「モデルを みる」は出さない
                if(mvAr) mvAr.style.display = ((typeof litePhoneWanted==="function" && litePhoneWanted()) || (typeof iarWanted==="function" && iarWanted())) ? "" : "none"; }   // スマホ/PC：ヘッドセットなしで入室＋発掘モデル表示（AndroidとiPhone・iPadはモデル表示ARも表示）
@@ -8613,12 +8703,7 @@ addEventListener("resize",()=>{
     function siteCount(){ return _csvSites.length; }
     function artCount(){ return artModelCount() + (window.MV_SHOW_SITE ? siteCount() : 0); }   // 出土品（+遺構全件）
     function artInfo(idx){ const N=artModelCount(); return (idx<N) ? (_csvArts[idx]||null) : (_csvSites[idx-N]||null); }   // idx→CSV行（出土品→_csvArts／遺構→_csvSites）
-    // idx→GLBのフルURL（相対 ./xxx.glb は IMG_BASE 基準、http(s) はそのまま）
-    function modelUrl(idx){
-        const info=artInfo(idx);
-        if(info && info.path){ const p=info.path.trim(); if(/^https?:/i.test(p)) return p; return IMG_BASE+p.replace(/^\.?\//,""); }
-        return "";
-    }
+    function modelUrl(idx){ const info=artInfo(idx); return (info && info.path) ? mvResolveUrl(info.path) : ""; }   // idx→GLBのフルURL
     window.MV_SHOW_URL  = (window.MV_SHOW_URL  !== undefined) ? window.MV_SHOW_URL  : !!MV_CFG.showUrl;   // 関連URLは既定で非表示（準備のみ）
     window.MV_SHOW_SITE = (window.MV_SHOW_SITE !== undefined) ? window.MV_SHOW_SITE : !!MV_CFG.showSite;   // 遺構は既定で非表示（準備のみ）
     function applyAnnotation(isVoxel, idx){
@@ -9153,13 +9238,15 @@ function tcBuildModel(kind, key){
     const pv=VOX_CUR, ps=voxSmooth; let body; try{ VOX_CUR=VOX/6; voxSmooth=true; body=b(); } finally { VOX_CUR=pv; voxSmooth=ps; }   // 相棒（ensureBody）と同じ作り方
     const root=new THREE.Group(); root.add(body); return { root, m:body };
 }
-async function tcArtModel(key){   // 出土品：読み込んである モデルを 写す（まだなら 読み込み終わりを待つ）
-    const i=key|0;
-    for(let n=0; n<1200 && !artModels[i] && !ARTIFACTS_DONE; n++) await new Promise(r=>setTimeout(r,100));
-    const src=artModels[i]; if(!src) throw new Error("no artifact "+key);
-    const ud=src.userData; src.userData={}; let m; try{ m=src.clone(); } finally { src.userData=ud; }   // 名札（userData）は写さない
-    m.visible=true; m.position.set(0,0,0); m.rotation.set(0,0,0); m.scale.set(1,1,1);
-    const root=new THREE.Group(); root.add(m); return { root, m };
+function tcArtModelUrl(key){ const r=DIG.rows[key|0]; return r ? mvResolveUrl(r.model) : ""; }
+async function tcArtModel(key){   // 出土品：カード用に 軽くしていないモデルを読む（PC・ヘッドセット＝原本／スマホ・タブレット＝「きれい」と同じ大きさまで）。撮ったら すぐ捨てる
+    const url=tcArtModelUrl(key); if(!url) throw new Error("no artifact "+key);
+    const m=await loadArtifactRoot(url, liteHiMax()), root=new THREE.Group(); root.add(m);
+    const dispose=()=>m.traverse(o=>{ if(o.geometry) o.geometry.dispose();
+        (Array.isArray(o.material) ? o.material : [o.material]).forEach(mt=>{ if(!mt) return; const t=mt.map;
+            if(t){ const im=t.image; t.dispose(); if(im && im.close) im.close(); else if(im && im.getContext) im.width=im.height=0; }   // 画像のメモリも すぐ返す
+            mt.dispose(); }); });
+    return { root, m, dispose };
 }
 // 足踏み途中のポーズ（ゲームの歩き方と同じ脚の振り方で、いちばん開いたところ）
 function tcPose(m){
@@ -9679,7 +9766,7 @@ async function tcRenderArtNow(kind, key, fxName, plain){
     const V=tcScaledView(TC_VIEW[kind]||TC_VIEW.dog, TC_CARD_SCALE[sk]), S=TC_S, rnd=tcRng(kind+":"+key);
     if(!fxName) fxName=(kind==="art") ? "soil" : tcEffectFor(kind, key, tcData(kind,key,plain).score.total);   // エフェクトはスコアで決める（出土品は いつも 発掘現場）
     const FX=TC_FX[fxName]||TC_FX.scene;
-    const { root, m }=(kind==="art") ? await tcArtModel(key) : tcBuildModel(kind, key, plain);
+    const built=(kind==="art") ? await tcArtModel(key) : tcBuildModel(kind, key, plain), { root, m }=built;
     tcPose(m);
     root.updateMatrixWorld(true);
     const bb=new THREE.Box3().setFromObject(root), pts=tcPoints(root);
@@ -9709,6 +9796,7 @@ async function tcRenderArtNow(kind, key, fxName, plain){
     sc.add(root);
     const r=tcRenderer(); r.setClearColor(0x000000,0); r.clear(); r.render(sc, cam);
     sc.remove(root);
+    if(built.dispose) built.dispose();
     // 絵の情報：体の画面上の範囲・地面・地平線
     const e=tcExtent(cam, pts);
     const I={ S, cam, ctr, size, groundY:bb.min.y, R:Math.max(size.x,size.z)*0.62,
@@ -9915,6 +10003,7 @@ const GC_APP=(()=>{ try{ const src=[...document.querySelectorAll('script[type="m
     return src? hash64(src)+"|"+GC_SCALE+"|"+GC_JPEG : ""; }catch(_){ return ""; } })();
 function gcSigs(kind, key, label, R){
     const d=tcData(kind, key, R.plain, label), base=JSON.stringify({ a:GC_APP, d });
+    if(kind==="art") return { d, art:hash64(JSON.stringify({ a:GC_APP, m:tcArtModelUrl(key), c:liteHiMax() })), card:hash64(base+"|"+label) };   // 出土品の絵は モデルだけで決まる（名前・説明を直しても 撮り直さない）
     return { d, art:hash64(base), card:hash64(base+"|"+label) };
 }
 async function gcDbGet(k, sig){ if(!GC_APP) return null; const r=await ldbReq("cards","readonly",st=>st.get(k)); return (r && r.sig===sig && r.blob)? r.blob : null; }
@@ -9979,7 +10068,8 @@ async function gcMake(kind, key, label){
 function gcEnsure(kind, key, label){   // できていなければ作る（同じカードを同時に何度も頼まれても1回だけ）
     const ck=gcCk(kind, key, label);
     if(GC.pend[ck]) return GC.pend[ck];
-    const p=gcQueue(()=>gcMake(kind, key, label)).finally(()=>{ if(GC.pend[ck]===p) delete GC.pend[ck]; });
+    const p=gcQueue(()=>gcMake(kind, key, label)).finally(()=>{ if(GC.pend[ck]===p) delete GC.pend[ck];
+        try{ window.dispatchEvent(new CustomEvent("cardmade", { detail:{ kind, key } })); }catch(_){ } });   // 終わった（作った・そのままでよかった）：開発パネルの 🎴 など
     GC.pend[ck]=p; return p;
 }
 function gcFresh(kind, key, label){ const R=gcRef(kind, key), c=GC.card[R.id+"|"+label]; return !!(c && c.ver===gcVer(R.id)); }
@@ -10013,9 +10103,27 @@ async function gcPreload(labels, onStep){   // onStep(できた数, ぜんぶの
         for(const [k,key,lab] of list) await one(k,key,lab);
     } finally { GC.ready=true; tcDisposeRenderer(); }   // 撮影用の WebGL はいったん返す（作り直す時にまた作る）
 }
-function gcArtReset(){   // dig_spots.csv が かわった：出土品カードは 次に使う時に 中身を確かめる（同じなら そのまま・ちがえば 作り直す）
+// カードの作り直し（出土品の 名前・説明・モデルが かわった後）
+//   ・何枚ぶんでも 撮影用の WebGL は1つ。全部おわって すこし（GC_REGEN_IDLE）たってから返す
+//     （1枚ごとに作って捨てると、iPhone・iPad では WebGL・メモリが足りなくなり、モデル表示（かんたんAR・ARで あそぶ）のモデルが出ないことがある）
+//   ・作っている間（返すまで）の状態：知らせ cardregen／いまの状態 window.__cardRegen
+const GC_REGEN={ n:0, done:0, t:0 }, GC_REGEN_IDLE=1500;
+function gcRegenState(){ return { pending:GC_REGEN.n, done:GC_REGEN.done, total:GC_REGEN.n+GC_REGEN.done, busy:GC_REGEN.n>0 || !!GC_REGEN.t }; }
+function gcRegenNotify(){ try{ window.dispatchEvent(new CustomEvent("cardregen", { detail:gcRegenState() })); }catch(_){ } }
+window.__cardRegen=gcRegenState;
+function gcRegenEnd(){   // 1枚ぶん おわった：ぜんぶ おわったら、すこし待って（つづけて頼まれた時に作り直さないように）WebGL を返す
+    GC_REGEN.n=Math.max(0, GC_REGEN.n-1); GC_REGEN.done++;
+    if(!GC_REGEN.n){ clearTimeout(GC_REGEN.t);
+        GC_REGEN.t=setTimeout(()=>{ if(GC_REGEN.n){ GC_REGEN.t=0; return; }
+            Promise.resolve(tcDisposeRenderer()).catch(()=>{}).finally(()=>{ GC_REGEN.t=0; if(!GC_REGEN.n) GC_REGEN.done=0; gcRegenNotify(); }); }, GC_REGEN_IDLE); }
+    gcRegenNotify();
+}
+function gcArtReset(){   // dig_spots.csv（名前・説明・モデル）が かわった：出土品カードを すぐ 1枚ずつ作り直す（中身が同じなら そのまま。名前・説明だけなら 絵は撮り直さない）
     for(let i=0;i<ART_MAX;i++){ const id="art:"+i; GC.ver[id]=gcVer(id)+1; }
-    if(GC.ready) GC.tex.filter(x=>x.kind==="art").forEach(x=>gcEnsure(x.kind, x.key, x.label).catch(()=>{}));
+    const lab=GC.labels && GC.labels.artifact; if(!GC.ready || !lab) return;   // 入る前の準備の前・途中：準備が 新しい中身で作る
+    DIG.rows.forEach((r,i)=>{ if(ART_CARDS[i]) return;   // 画像のカード（card の列）は 作らない
+        GC_REGEN.n++; gcEnsure("art", String(i), lab).catch(e=>console.warn("[カード] 作り直せませんでした", i, e)).finally(()=>{ gcTexSync(); gcRegenEnd(); }); });
+    gcRegenNotify();
 }
 window.TCARD={ game:{ image:gcImage, texture:gcTexture, src:gcSrc, fresh:gcFresh, ensure:gcEnsure, preload:gcPreload, artReset:gcArtReset } };
 })();
