@@ -1,0 +1,14 @@
+key,value,memo
+title,越前国府発掘クエスト,タイトル（ブラウザのタブにも出る）
+kicker,ECHIZEN KOKUFU · EXCAVATION,タイトルの上の英字（空なら出さない）
+subtitle,歩いて探して、出土品を掘り当てよう,タイトルの下の一行（空なら出さない）
+siteName,越前国府,遺跡の名前（あそび方の説明に出す。空なら出さない）
+cardLabel,越前国府発掘カード,出土品カードの左上の名称
+siteUrl,https://www.city.echizen.lg.jp/office/030/021/open-data-echizen_d/fil/00101_kokufuhakkutsu3.glb,遺構モデル（GLB）。空なら「VR・ARで ほんかくはっくつ」を出さない
+artifactBase,https://echizencity.github.io/opendata/kokufuhakkutsu3/,出土品モデル（dig_spots.csv の model）の場所。空なら このアプリの場所
+panelBase,,説明パネルの画像（dig_spots.csv の image）の場所。空なら artifactBase と同じ
+modelsCsv,,models.csv（説明文・関連URL・遺構の行）。空なら artifactBase の models.csv
+digSpotsCsv,dig_spots.csv,出土品の いちらん（index.html からの場所か URL）
+sitePrefix,遺構,models.csv で 遺構の行とみなす 名前の頭
+siteYOffset,0,遺構の高さの微調整（m）
+digSpotFallbackScale,3,遺構を読めない時の 発掘場所の倍率
