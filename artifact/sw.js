@@ -15,7 +15,7 @@ function catOf(url) {
   if (FRESH.includes(url.split("?")[0]) || ART.some(b => url.startsWith(b))) return "art";
   if (url.startsWith(BASE)) {
     const p = url.slice(BASE.length).split("?")[0];
-    if (p.startsWith("lib/")) return "lib";
+    if (p.startsWith("lib/") || p === "trolley_clatter.mp3") return "lib";
     if (/\.(png|jpe?g|webp|glb)$/i.test(p)) return "art";
     return null;
   }

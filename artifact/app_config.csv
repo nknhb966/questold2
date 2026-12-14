@@ -12,3 +12,7 @@ digSpotsCsv,dig_spots.csv,出土品の いちらん（index.html からの場所
 sitePrefix,遺構,models.csv で 遺構の行とみなす 名前の頭
 siteYOffset,0,遺構の高さの微調整（m）
 digSpotFallbackScale,3,遺構を読めない時の 発掘場所の倍率
+courseHalfWidth,,トロッコ：レールの横幅の半分（遺構モデル上の長さ）。空なら 出土品の広がりから
+courseHalfDepth,,トロッコ：レールの奥行きの半分。空なら 出土品の広がりから
+courseHeight,1.7,トロッコ：レールの高さ
+overviewImage,40000_kokufuhakkutsu3.png,トロッコ：遺跡全体の説明パネル（panelBase からの場所か URL）。空なら出さない
