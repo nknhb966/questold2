@@ -518,14 +518,6 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
         </div>
         <div id="wsPendNote" class="pendNote"></div>
       </div>
-      <!-- トロッコの コース（遺構モデル上の m）：この端末に保存して、app_config.csv の値より 優先する。「設定を もとに もどす」で app_config.csv の値に もどる -->
-      <div class="opt wide" id="trlCourseOpt">
-        <div class="lbl">トロッコの コース（遺構モデル上の メートル）</div>
-        <div class="tcRow" data-k="hw"><span class="tcL">横幅の半分</span><input type="range" min="1" max="15" step="0.1"><input type="number" min="1" max="15" step="0.1"><button type="button" class="szq tcAuto">自動</button></div>
-        <div class="tcRow" data-k="hd"><span class="tcL">奥行きの半分</span><input type="range" min="0.5" max="15" step="0.1"><input type="number" min="0.5" max="15" step="0.1"><button type="button" class="szq tcAuto">自動</button></div>
-        <div class="tcRow" data-k="h"><span class="tcL">レールの高さ</span><input type="range" min="0.5" max="4" step="0.1"><input type="number" min="0.5" max="4" step="0.1"></div>
-        <div class="optNote">自動＝出土品の 広がりから 決める。この端末に 保存して、app_config.csv の値より 優先します</div>
-      </div>
     </div>
     <div class="qRow"><button type="button" id="digDevOpen">🛠 開発パネル（出土品の場所・カード）</button></div>
     <div class="qSub">📄 このアプリの設定（app_config.csv）</div>
@@ -570,12 +562,12 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
       </div>
       <p class="trlNote" id="trlNoArt" style="display:none">出土品が ないので、🚃 ツアーだけ あそべます。</p>
       <div class="cardgrid">
-        <div class="opt"><div class="lbl">コース</div><div class="seg" id="trlSegCurve"><button type="button" data-v="trolley">TROLLEY</button><button type="button" data-v="coaster">COASTER</button></div></div>
-        <div class="opt"><div class="lbl">カメラ</div><div class="seg" id="trlSegCam"><button type="button" data-v="ride">RIDE</button><button type="button" data-v="outside">OUTSIDE</button></div></div>
+        <div class="opt wide"><div class="lbl">コース</div><div class="seg" id="trlSegCurve"><button type="button" data-v="trolley">TROLLEY（なだらか）</button><button type="button" data-v="coaster">COASTER（はげしい）</button></div></div>
         <div class="opt wide"><div class="lbl">モード</div><div class="seg" id="trlSegMode"><button type="button" data-v="learning">📚 学び</button><button type="button" data-v="game">🎮 ゲーム</button><button type="button" data-v="tour">🚃 ツアー</button></div></div>
         <div class="opt wide"><div class="lbl">スピード</div><div class="trlSpeedRow"><input type="range" id="trlSpeedSl" min="0.1" max="2" step="0.1" value="0.5"><b id="trlSpeedVal">0.5</b></div></div>
       </div>
       <div class="row"><button type="button" class="ghost" id="trlHelpBtn">📖 操作方法</button><button type="button" class="ghost" id="trlRecBtn">🏆 記録を見る</button></div>
+      <div class="row"><button type="button" class="ghost" id="trlSetupBtn">🛠 コースを きめる</button></div>
     </div>
   </div>
   <div id="trlTop">
@@ -591,6 +583,25 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
     <button type="button" id="trlGo">GO → つぎへ</button>
   </div>
   <div id="trlSpeed">0 km/h</div>
+  <!-- コースを きめる：外から 見ながら 遺構・コースを 変える（この端末に 保存。あそぶ ことは できない） -->
+  <div id="trlSetup">
+    <div class="tsHead"><b>🛠 コースを きめる</b><button type="button" class="trlChip" id="trlSetupDone">✓ できた</button></div>
+    <div class="seg" id="tsCurve"><button type="button" data-v="trolley">TROLLEY</button><button type="button" data-v="coaster">COASTER</button></div>
+    <div class="tsSec">遺構</div>
+    <div class="tsRow" data-k="k"><span class="tsL">大きさ</span><input type="range" min="0.5" max="2" step="0.05"><b></b></div>
+    <div class="tsRow" data-k="rot"><span class="tsL">むき（＋＝上から 見て 左回り）</span><input type="range" min="-180" max="180" step="5"><b></b></div>
+    <div class="tsInfo" id="tsSite"></div>
+    <div class="tsSec">コース</div>
+    <div class="tsRow" data-k="wp"><span class="tsL">横はば（遺構の 横はばの 何%）</span><input type="range" min="10" max="100" step="1"><b></b></div>
+    <div class="tsRow" data-k="dp"><span class="tsL">おくゆき（遺構の おくゆきの 何%）</span><input type="range" min="10" max="100" step="1"><b></b></div>
+    <div class="tsRow" data-k="h"><span class="tsL">レールの 高さ（地面から）</span><input type="range" min="0.3" max="4" step="0.1"><b></b></div>
+    <div class="tsRow" data-k="amp"><span class="tsL">上下の はば（COASTER）</span><input type="range" min="0" max="3.7" step="0.1"><b></b></div>
+    <div class="tsSec">かたち（係数）</div>
+    <div id="tsCoef"></div>
+    <div class="tsInfo">1しゅうで もとに もどり、とちゅうで とまったり 同じ所を 2しゅう したり しない 組み合わせだけ えらべます</div>
+    <div class="tsInfo" id="tsCourse"></div>
+    <button type="button" class="ghost" id="tsReset">↺ コースを もとに もどす</button>
+  </div>
   <div id="trlCtl">
     <button type="button" id="trlStart">▶ スタート</button><button type="button" id="trlEnd">⏹ おわる</button><button type="button" id="trlSlow">－ ゆっくり</button><button type="button" id="trlFast">＋ はやく</button>
   </div>
@@ -701,7 +712,7 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
       <section>
         <h3>📖 発掘図鑑</h3>
         <p>発掘するとシルエットが解除され、日付が記録されます（出土品の数だけ）。②カウントダウン開始で、その回の図鑑はリフレッシュされます。</p>
-        <p class="k">VR：図鑑は<b>左手の左</b>に出ます。<b>左手で つまんだまま 手のひらを上に向けると開き</b>（コントローラーは<b>左トリガーを にぎったまま</b>上に向ける）、開いたら はなしても開いたままです。<b>手のひらを下に向けると閉じます</b>。スタンバイの「相棒えらび」「カードをひく」も いっしょに開け閉めします（はじめは閉じています。閉じている間は、図鑑の所に「つまんだまま 手を 上に向けると〇〇が開きます」と出ます。残り時間などの表示は閉じていても出ます）。カードを選ぶと、左手を中心に<b>左に図鑑・まん中（少し奥）にカード・右に3Dモデル</b>が並びます（図鑑と3Dモデルは同じ奥行き。頭を左右に向けても動きません。3Dモデルは左手の かたむきで回ります。その間も時間は進みます）。出土品が9こ以上の時は、図鑑の上の<b>◀ ▶</b>を右手で指して右トリガーで ページをめくります。／PC・スマホ：「図鑑」ボタン。カードを選ぶと大きく表示されます。</p>
+        <p class="k">VR：図鑑は<b>左手の左</b>に出ます。<b>左手で つまんだまま 手のひらを上に向けると開き</b>（コントローラーは<b>左トリガーを にぎったまま</b>上に向ける）、開いたら はなしても開いたままです。<b>手のひらを下に向けると閉じます</b>。スタンバイの「相棒えらび」「カードをひく」も いっしょに開け閉めします（はじめは閉じています。閉じている間は、図鑑の所に「つまんだまま 手を 上に向けると〇〇が開きます」と出ます。残り時間などの表示は閉じていても出ます）。カードを選ぶと、左手を中心に<b>左に図鑑・まん中（少し奥）にカード・右に3Dモデル</b>が並びます（3Dモデルは、出した時・切り替えた時に 正面を向き、いちばん手前の はしが 図鑑と同じ奥行きに そろいます。頭を左右に向けても動きません。3Dモデルは 中心を じくに、左手の 向きで回ります（ハンドトラッキングは 手の向きを 大きめに 反映します。手を 上下に 動かすだけでは 回りません）。その間も時間は進みます）。出土品が9こ以上の時は、図鑑の上の<b>◀ ▶</b>を右手で指して右トリガーで ページをめくります。／PC・スマホ：「図鑑」ボタン。カードを選ぶと大きく表示されます。</p>
       </section>
       <section class="hKeep">
         <h3>🔍 モデルを みよう</h3>
@@ -712,8 +723,8 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
       <section>
         <h3>🎁 おまけ：トロッコで めぐる</h3>
         <p>メイン画面の「🎁 おまけ」の<b>「🚃 トロッコで めぐる」</b>で、遺跡の まわりの レールを トロッコで めぐります（<b>「← メイン画面へ」</b>で もどります。アドレスは 変わらないので、トロッコの画面で 読み込み直すと メイン画面に もどります。会場の QR コードなどで アドレスの 後ろに <b>?trolley=1</b> を つけて 開くと、準備の あと トロッコの 画面が 開きます）。<b>📚 学び</b>＝青い球を 20回 おすと 発掘（出土品カード）。ぜんぶ 発掘するまでの タイムを きそいます。<b>🎮 ゲーム</b>＝60秒で 黄色い球を うって 得点を きそいます。<b>🚃 ツアー</b>＝時間なしで のんびり ながめます。</p>
-        <p class="k">コースは TROLLEY（なだらか）／COASTER（はげしい）、カメラは RIDE（のった目線。ドラッグで まわりを 見る）／OUTSIDE（外から まわして 見る）。ヘッドセットは「🥽 VRで のる」（トリガーで 球を おす・A ボタンで スタート・B ボタンで おわる・右スティックで 加速・減速。右コントローラーを ゆかに あてて 右スティックを おしこむと ゆかの 高さを あわせます。あわせた 高さは メイン画面と 同じ）、スマホ・PC は「▶ がめんで のる」（球を タップ・クリック。画面の下の ボタンで スタート・おわる・はやく・ゆっくり）。記録（TOP5）は トロッコの画面の「🏆 記録を見る」で 見られます（メイン画面の 記録とは 別）。</p>
-        <p class="k">トロッコの 準備（レール・説明パネル・走る音）は、メイン画面の 準備が おわった あとに 裏で すませます（メイン画面で 読んだ 遺跡・出土品・カードを そのまま 使うので、ページは 開き直しません）。レールの 大きさは「⚙ 会場設定」の「🚃 トロッコの コース」→ app_config.csv の courseHalfWidth・courseHalfDepth・courseHeight → 出土品の 広がり の 順に 決まります。遺跡全体の 説明パネルは overviewImage（空なら 出しません）。遺構の URL（siteUrl）が 空の時は 出しません。</p>
+        <p class="k">コースは TROLLEY（なだらか）／COASTER（はげしい）。画面は のった目線で、ドラッグで まわりを 見られます。ヘッドセットは「🥽 VRで のる」（トリガーで 球を おす・A ボタンで スタート・B ボタンで おわる・右スティックで 加速・減速。右コントローラーを ゆかに あてて 右スティックを おしこむと ゆかの 高さを あわせます。あわせた 高さは メイン画面と 同じ）、スマホ・PC は「▶ がめんで のる」（球を タップ・クリック。画面の下の ボタンで スタート・おわる・はやく・ゆっくり）。記録（TOP5）は トロッコの画面の「🏆 記録を見る」で 見られます（メイン画面の 記録とは 別）。</p>
+        <p class="k">トロッコの 準備（レール・説明パネル・走る音）は、メイン画面の 準備が おわった あとに 裏で すませます（メイン画面で 読んだ 遺跡・出土品・カードを そのまま 使うので、ページは 開き直しません）。トロッコの画面の<b>「🛠 コースを きめる」</b>では、外から 見ながら（ドラッグで まわす・ピンチ（ホイール）で 近づく）遺構の 大きさ・むき（上から 見て 左回り）と、コースの 横はば・おくゆき（遺構の 横はば・おくゆきの 何%）・レールの 高さ・COASTER の 上下の はば・形（係数）を 変えられます。遺構の 大きさを 変えると、出土品と コースも いっしょに 大きく（小さく）なります。係数は 1しゅうで もとに もどる 組み合わせだけ えらべます。この端末に 保存します（「↺ コースを もとに もどす」または 会場の方への「↺ 設定を もとに もどす」で もどります）。遺跡全体の 説明パネルは overviewImage（空なら 出しません）。遺構の URL（siteUrl）が 空の時は 出しません。</p>
       </section>
       <section>
         <h3>⚙️ 設定（おすすめ設定オフのとき）</h3>
@@ -734,7 +745,6 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
         <p>メイン画面の いちばん下<b>「🛠 会場の方へ」</b>の<b>「⚙ 会場設定」</b>で、遊ぶ場所に合わせた設定をします（先生・スタッフ向け）。おすすめ設定のオン・オフに関係なく使われ、<b>この端末に保存</b>されます（はじめは 端末に合わせた値）。閉じると、変えた内容で読み込み直します。</p>
         <p class="k"><b>↺ 設定を もとに もどす</b>：ほんかくはっくつ・ARで あそぶ・トロッコの設定と、会場設定・床の高さ合わせを、はじめの値に戻します（たしかめてから 読み込み直します）。記録・図鑑・カード・ぬりえ・保存したデータは そのままです。</p>
         <p class="k siteOnly"><b>サイトモデル（遺跡）の大きさ</b>：1〜5倍（はじめは スマホ・PC＝3倍／ヘッドセット＝1倍）。<b>透過率</b>（0〜90%）。透過率の下の「プレイヤーのまわりを透過しない半径」（0〜3m）で、足もとの円の中だけ透過しないようにできます（外側の約20cmで だんだん透けます。0＝使わない）。その下の切り替えで <b>👣 足もと</b>／<b>👀 視線の先</b> をえらぶと、円の中心を 見ている所にもできます（「プレイヤーの視線の先のまわりを透過しない半径」。歩いたり 視線を動かしたりすると 円がついていきます）。</p>
-        <p class="k siteOnly"><b>🚃 トロッコの コース</b>：レールの 横幅の半分・奥行きの半分・高さ（遺構モデル上の m）を、スライダーか 数字で 変えられます。横幅・奥行きの<b>「自動」</b>は 出土品の 広がりから 決めます。この端末に保存して、app_config.csv の値より 優先します（「↺ 設定を もとに もどす」で app_config.csv の値に もどります）。</p>
         <p class="k"><b>🛠 開発パネル</b>：出土品の発掘場所（遺跡を真上から見た地図）と、カードの名前・説明を直して、dig_spots.csv として書き出せます。出土品の数（1〜30こ）は、CSV の行を増やす・減らして「CSVを読み込む」で変えます。</p>
         <p class="k"><b>このアプリの設定</b>：タイトル・遺跡の名前・カードの名称・遺構モデル・出土品モデルや説明の画像の場所などは、index.html と同じ場所の <b>app_config.csv</b> に書きます（いまの値は 会場設定の いちばん下に出ます）。新しい遺跡にする時は、app_config.csv と dig_spots.csv を書きかえます。遺構モデルを書かない時は、VR・ARで ほんかくはっくつを出しません。</p>
         <p class="k siteOnly"><b>ワールドの広さ</b>（遺跡を読めなかったとき）：横X・奥行Z（はじめは スマホ・PC＝30×30m／ヘッドセット＝10×10m）。</p>
@@ -864,12 +874,7 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
     #appCfgTable td.def{ color:#8f86ad; }
     #appCfgTable td.err{ color:#ffb4b4; }
     /* 遺構が無い時（app_config.csv の siteUrl が空・読めない時） */
-    #trlCourseOpt .tcRow{ display:grid; grid-template-columns:auto minmax(0,1fr) 58px 48px; gap:8px; align-items:center; margin-top:8px; }   /* 高さの 行は 自動 なし（4列目は 空き）*/
-    #trlCourseOpt .tcL{ font-size:12px; color:#d8cffa; }
-    #trlCourseOpt input{ width:100%; min-width:0; box-sizing:border-box; }
-    #trlCourseOpt input:disabled{ opacity:.45; }
-    #trlCourseOpt .tcAuto{ padding:6px 0; width:100%; font-size:12px; }
-    body.noSite #siteSizeOpt, body.noSite #siteAlphaOpt, body.noSite #trlCourseOpt, body.noSite #digDevMap, body.noSite #digDevGround,
+    body.noSite #siteSizeOpt, body.noSite #siteAlphaOpt, body.noSite #digDevMap, body.noSite #digDevGround,
     body.noSite #digDev .siteOnly, body.noSite #digDevTable tr:not(.sub) > :nth-child(n+3):nth-child(-n+5){ display:none !important; }
     body.noSite #digSection, body.noSite #recoMini, body.noSite #worldSizeOpt,
     body.noSite #help section:not(.hKeep), body.noSite #help .siteOnly{ display:none !important; }
@@ -1178,6 +1183,28 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
     body.trlPanelOpen #trlPanel{ display:flex; }
     body.trlPanelOpen #trlStatBox, body.trlPanelOpen #trlGear, body.trlPanelOpen #trlSpeed, body.trlPanelOpen #trlCtl, body.trlPanelOpen #trlExc, body.trlPanelOpen #trlBig{ display:none; }
     #trlPanel .menu-inner{ padding-top:34px; }
+    /* コースを きめる（外から 見る）：PC＝右に パネル／スマホ（たて）＝下に パネル。3D は 指・マウスで まわす */
+    #trlSetup{ display:none; }
+    body.trlSetup #trlSetup{ display:block; position:fixed; z-index:26; top:0; right:0; bottom:0; width:min(380px,100vw); box-sizing:border-box; overflow-y:auto; overscroll-behavior:contain;
+        padding:max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) 14px;
+        background:rgba(12,9,32,.9); border-left:1px solid rgba(180,140,255,.35); color:#e6defa; }
+    @media (max-width:700px) and (orientation:portrait){ body.trlSetup #trlSetup{ top:auto; left:0; width:auto; height:50vh; height:50dvh; border-left:none; border-top:1px solid rgba(180,140,255,.35); border-radius:16px 16px 0 0; } }
+    body.trlSetup #trlTop, body.trlSetup #trlSpeed, body.trlSetup #trlCtl, body.trlSetup #trlBig, body.trlSetup #trlExc{ display:none; }
+    #trlSetup .tsHead{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+    #trlSetup .tsHead b{ font-size:16px; color:#ffd86a; }
+    #trlSetup .seg{ margin-bottom:6px; }
+    #trlSetup .tsSec{ margin:14px 0 2px; font-size:12px; font-weight:800; letter-spacing:2px; color:#aaddff; }
+    #trlSetup .tsRow{ display:grid; grid-template-columns:minmax(0,1fr) 64px; grid-template-areas:"l l" "r v"; column-gap:10px; align-items:center; margin-top:8px; }
+    #trlSetup .tsL{ grid-area:l; font-size:12.5px; color:#d8cffa; }
+    #trlSetup .tsRow input{ grid-area:r; width:100%; min-width:0; box-sizing:border-box; }
+    #trlSetup .tsRow b{ grid-area:v; text-align:right; color:#e6c26a; font-size:13px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+    #trlSetup .tsInfo{ margin-top:6px; font-size:11.5px; line-height:1.6; color:rgba(190,178,225,.8); }
+    #tsCoef .tsEq{ display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:8px; font-size:13px; color:#e6defa; }
+    #tsCoef .tsEq > i{ font-style:normal; min-width:2.6em; font-size:12px; color:#d8cffa; }
+    #tsCoef .tsC{ display:inline-flex; align-items:center; border:1px solid rgba(180,140,255,.45); border-radius:8px; overflow:hidden; }
+    #tsCoef .tsC button{ padding:6px 9px; border:none; background:rgba(60,40,110,.6); color:#fff; font-family:inherit; font-size:12px; cursor:pointer; }
+    #tsCoef .tsC b{ min-width:1.8em; text-align:center; color:#ffd86a; font-variant-numeric:tabular-nums; }
+    #tsReset{ display:block; width:100%; margin-top:14px; }
     #trlLoad{ margin:0 0 14px; font-size:13px; letter-spacing:1px; color:#c9bcff; text-align:center; }
     #trlLoad i{ display:inline-block; width:13px; height:13px; margin-right:8px; vertical-align:-2px;
         border:2px solid rgba(200,180,255,.35); border-top-color:#c9bcff; border-radius:50%; animation:spin 0.9s linear infinite; }
@@ -1596,9 +1623,6 @@ const APP_CFG_DEF={
     sitePrefix:"遺構",             // models.csv で 遺構の行とみなす 名前の頭
     siteYOffset:"0",               // 遺構の高さの微調整（m）
     digSpotFallbackScale:"3",      // 遺構を読めない時の 発掘場所の倍率
-    courseHalfWidth:"",            // トロッコ：レールの横幅の半分（遺構モデル上の長さ）。空なら 出土品の広がりから
-    courseHalfDepth:"",            // トロッコ：レールの奥行きの半分。空なら 出土品の広がりから
-    courseHeight:"1.7",            // トロッコ：レールの高さ
     overviewImage:"",              // トロッコ：遺跡全体の説明パネル（panelBase からの場所）。空なら出さない
 };
 const APP_CFG=Object.assign({}, APP_CFG_DEF);
@@ -1771,26 +1795,7 @@ const IMG_BASE   = appDir(APP_CFG.artifactBase);   // 出土品モデル・model
 const PANEL_BASE = APP_CFG.panelBase ? appDir(APP_CFG.panelBase) : IMG_BASE;   // 説明パネルの画像の場所
 const DIG_FALLBACK_SCALE = parseFloat(APP_CFG.digSpotFallbackScale)||3;   // 遺構を読めない時：発掘場所（x・z）をワールド座標へ変換する倍率
 document.body.classList.toggle("noSite", !HAS_SITE);   // 遺構が無い：VR・ARで ほんかくはっくつを出さない（CSS）
-// トロッコの コース（遺構モデル上の m）：会場設定で 変えた値（数／"auto"＝出土品の 広がりから）→ app_config.csv の値 → 出土品の 広がりから（高さは 1.7）
-const TRL_COURSE_KEYS={ hw:"courseHalfWidth", hd:"courseHalfDepth", h:"courseHeight" };
-const TRL_COURSE=Object.assign({}, VENUE_SAVED.course||{});
-function trlCourseAuto(k){ const f=(k==="hw") ? "x" : "z", m=DIG.rows.reduce((a,r)=>Math.max(a, Math.abs(parseFloat(r[f])||0)), 0);
-    return +((k==="hw") ? (m*0.9 || 3.6) : (m*0.6 || 1.44)).toFixed(2); }
-function trlCourseIsAuto(k){ const v=TRL_COURSE[k]; return k!=="h" && (v==="auto" || (!(v>0) && !(parseFloat(APP_CFG[TRL_COURSE_KEYS[k]])>0))); }
-function trlCourseVal(k){ if(trlCourseIsAuto(k)) return trlCourseAuto(k); const v=TRL_COURSE[k], c=parseFloat(APP_CFG[TRL_COURSE_KEYS[k]]); return v>0 ? v : (c>0 ? c : 1.7); }
-function trlCourse(){ return { hw:trlCourseVal("hw"), hd:trlCourseVal("hd"), h:trlCourseVal("h") }; }
-function paintTrlCourse(){
-    document.querySelectorAll("#trlCourseOpt .tcRow").forEach(row=>{ const k=row.dataset.k, v=trlCourseVal(k), auto=trlCourseIsAuto(k), [rg,nm]=row.querySelectorAll("input");
-        rg.max=nm.max=String(Math.max(k==="h" ? 4 : 15, Math.ceil(v*2)));
-        rg.value=nm.value=String(v); rg.disabled=nm.disabled=auto;
-        const b=row.querySelector(".tcAuto"); if(b) b.classList.toggle("on", auto); });
-}
-document.querySelectorAll("#trlCourseOpt .tcRow").forEach(row=>{ const k=row.dataset.k;
-    row.querySelectorAll("input").forEach(e=>e.addEventListener("input", ()=>{ const v=parseFloat(e.value); if(!(v>0)) return;
-        TRL_COURSE[k]=Math.round(Math.min(+e.max, Math.max(+e.min, v))*10)/10; paintTrlCourse(); }));
-    const b=row.querySelector(".tcAuto"); if(b) b.addEventListener("click", ()=>{ TRL_COURSE[k]=trlCourseIsAuto(k) ? trlCourseVal(k) : "auto"; paintTrlCourse(); });
-});
-const TRL_CFG_KEY="trolley_cfg_v1";   // トロッコの 画面の 設定（コース・モード・スピード）
+const TRL_CFG_KEY="trolley_cfg_v1";   // トロッコの 画面の 設定（コース・モード・スピード・コースを きめる）
 const TROLLEY_AUTO = HAS_SITE && /[?&]trolley=1(&|$)/.test(location.search);   // おまけ：?trolley=1 で 開いた → 準備の あと トロッコの 画面へ
 if(!HAS_SITE && /[?&]trolley=/.test(location.search)) trlUrlClear();   // 遺構が無い：メイン画面の まま
 let trlOn=false, trlApi=null;   // トロッコの 画面を 出している／トロッコの 操作（準備が できたら）
@@ -1804,11 +1809,10 @@ document.getElementById("trlBack").onclick=()=>trlClose();
 }
 function appCfgTable(){   // 会場設定の いちばん下：いまの値（空の時は 使っている値）
     const t=document.getElementById("appCfgTable"); if(!t) return; t.textContent="";
-    const eff={ siteUrl:"VR・ARで ほんかくはっくつ・トロッコなし", artifactBase:IMG_BASE, panelBase:PANEL_BASE, modelsCsv:MV_CFG.csvUrl, courseHalfWidth:"出土品の広がりから", courseHalfDepth:"出土品の広がりから", overviewImage:"出さない" };
+    const eff={ siteUrl:"VR・ARで ほんかくはっくつ・トロッコなし", artifactBase:IMG_BASE, panelBase:PANEL_BASE, modelsCsv:MV_CFG.csvUrl, overviewImage:"出さない" };
     const row=(a, b, cls)=>{ const tr=document.createElement("tr"), th=document.createElement("th"), td=document.createElement("td"); th.textContent=a; td.textContent=b; if(cls) td.className=cls; tr.append(th, td); t.appendChild(tr); };
     if(APP_CFG_ERR) row(APP_CONFIG_FILE, "読めませんでした（"+APP_CFG_ERR+"）。下は 書いていない時の値です", "err");
-    const venue={}; for(const c in TRL_COURSE_KEYS) if(TRL_COURSE[c]!=null) venue[TRL_COURSE_KEYS[c]]="（会場設定で "+(TRL_COURSE[c]==="auto" ? "自動" : TRL_COURSE[c])+" に 変えています）";
-    for(const k of Object.keys(APP_CFG_DEF)){ const v=APP_CFG[k], vn=venue[k]||""; if(v!=="") row(k, v+vn); else row(k, "（空）"+(eff[k] ? "→ "+eff[k] : "")+vn, "def"); }
+    for(const k of Object.keys(APP_CFG_DEF)){ const v=APP_CFG[k]; if(v!=="") row(k, v); else row(k, "（空）"+(eff[k] ? "→ "+eff[k] : ""), "def"); }
 }
 const ART_MAX    = 30;  // 出土品の数の上限（dig_spots.csv の行数＝発掘場所の数）
 const ART_PT     = 250; // 出土品を1つ掘った時の点（どれも同じ）
@@ -2006,18 +2010,17 @@ function openStoreModal(){ const m=document.getElementById("storeModal"); if(!m)
 // 設定を もとに もどす（会場の方へ）：設定だけを 消して ページを 読み込み直す（ほかの 設定は 読み込み直すと 既定に もどる）。
 //   記録・図鑑・カード・ぬりえ・保存したデータは 消さない
 async function resetAllSettings(){
-    const items=["VR・ARで ほんかくはっくつ（おすすめ設定・モード など）", "ARで あそぶ（きれいさ など）", "トロッコで めぐる（コース・カメラ・モード・スピード）",
-        "会場設定（"+["遺跡の 大きさ・透過率", "トロッコの コース", "VR の ゆかの 高さ合わせ"].join("・")+"）"];
+    const items=["VR・ARで ほんかくはっくつ（おすすめ設定・モード など）", "ARで あそぶ（きれいさ など）", "トロッコで めぐる（コース・モード・スピード・コースを きめる）",
+        "会場設定（"+["遺跡の 大きさ・透過率", "VR の ゆかの 高さ合わせ"].join("・")+"）"];
     if(!await askConfirm("設定を もとに もどしますか？\n\n"+items.map(t=>"・"+t).join("\n")+"\n\n記録・図鑑・カード・ぬりえ・保存した データは そのままです。ページを 読み込み直します。")) return;
     try{ [VENUE_KEY, TRL_CFG_KEY].forEach(k=>LS.removeItem(k)); sessionStorage.removeItem("iarPaperDrop"); }catch(_){ }
     location.reload();
 }
-function openVenueModal(){ const m=document.getElementById("venueModal"); if(!m) return; updateRecoVisibility(); paintTrlCourse(); appCfgTable(); m.style.display="flex"; }
+function openVenueModal(){ const m=document.getElementById("venueModal"); if(!m) return; updateRecoVisibility(); appCfgTable(); m.style.display="flex"; }
 function closeVenueModal(){ const m=document.getElementById("venueModal"); if(!m) return; m.style.display="none"; venueSave(); if(typeof loadApplyAll==="function") loadApplyAll(); }   // 閉じたら 読み込みが いる変更を 反映
 function venueSave(){
     const v={ wx:WORLD_X, wz:WORLD_Z };
     Object.assign(v, { site:siteMode, alpha:siteAlphaPct, solidR:siteSolidR, solidAt:siteSolidAt });
-    if(Object.keys(TRL_COURSE).length) v.course=Object.assign({}, TRL_COURSE);
     VENUE_SAVED=v; try{ LS.setItem(VENUE_KEY, JSON.stringify(v)); }catch(_){}
 }
 
@@ -4119,12 +4122,22 @@ function updateDexHover(){
 }
 let holo=null;
 function closeHologram(){ if(holo&&holo.group&&holo.group.parent) holo.group.parent.remove(holo.group); holo=null; if(typeof setSceneDim==="function") setSceneDim(false); }
-// 左手をコントローラーのように扱う：手首回転をRoll/Pitch/Yawへ分解して倍率変更
+// 左手（ハンドトラッキング）：コントローラーと 同じく 手の 向き（手の 関節から 求める）で 回す。
+//   向きは 目から ホログラムへの 向き（視線を 水平に した 向き）を 基準に はかり、出した時（モデルを 切り替えた時）の 手の 向きから 回した 分を 大きめに 回す
+//   （出した時は コントローラーと 同じく 正面。手を 上下に 動かしても 手の 向きが 変わらなければ 回らない）
 const _YAXIS = new THREE.Vector3(0,1,0);
-const HOLO_AMP_ROLL = 1.5;                        // Roll(z)の倍率
-const HOLO_AMP_PY   = 2.5;                        // Pitch(x)/Yaw(y)の倍率
-const HOLO_NEUTRAL_ROLL = Math.PI/2;              // ニュートラルでの手首roll(約90度)。この分だけroll成分を引く ※要調整
-const HOLO_MODEL_FACE = new THREE.Quaternion();   // ニュートラルでモデルを正面に向ける固定補正 ※要調整
+const HOLO_AMP_ROLL = 1.5;                        // かたむき（視線まわり）の倍率
+const HOLO_AMP_PY   = 2.5;                        // 上下（x）・左右（y）の倍率
+const _hjW=new THREE.Vector3(), _hjI=new THREE.Vector3(), _hjP=new THREE.Vector3(), _hjZ=new THREE.Vector3(), _hjX=new THREE.Vector3(), _hjY=new THREE.Vector3(), _hjM=new THREE.Matrix4();
+function leftHandQuat(out){   // 左手の 向き（手首 → 人差し指と 小指の 付け根の まん中＝前、小指 → 人差し指＝横）。関節が 見えない時は null
+    const js=leftHandJoints(), ji=js && js["index-finger-phalanx-proximal"], jp=js && js["pinky-finger-phalanx-proximal"];
+    if(!ji || !jp) return null;
+    const w=js["wrist"].getWorldPosition(_hjW), i=ji.getWorldPosition(_hjI), p=jp.getWorldPosition(_hjP);
+    const z=_hjZ.copy(i).add(p).multiplyScalar(0.5).sub(w).negate(), x=_hjX.copy(i).sub(p);   // three.js の 前は -z
+    if(z.lengthSq()<1e-8 || x.lengthSq()<1e-8) return null;
+    z.normalize(); x.addScaledVector(z, -x.dot(z)).normalize();
+    return out.setFromRotationMatrix(_hjM.makeBasis(x, _hjY.crossVectors(z, x), z));
+}
 function buildHologram(idx){
     closeHologram();
     const g=new THREE.Group();
@@ -4146,7 +4159,7 @@ function buildHologram(idx){
             o.material=wasArr?arr:arr[0]; o.renderOrder=1100;
         }});
         const sz=bb.getSize(new THREE.Vector3()), rad=0.5*Math.hypot(sz.x, sz.z);   // 回しても カードに かからない 横の はば
-        const mg=new THREE.Group(); mg.position.set(Math.min(0.8, Math.max(DEX_ROW.holoX, rad+DEX_ROW.cardW*0.5*0.75)), 0, 0); mg.add(model); g.add(mg); g.userData.mg=mg; g.userData.card=card;   // 並びの 右（図鑑と 同じ 奥行き）
+        const mg=new THREE.Group(); mg.position.set(Math.min(0.8, Math.max(DEX_ROW.holoX, rad+DEX_ROW.cardW*0.5*0.75)), 0, -sz.z/2); mg.add(model); g.add(mg); g.userData.mg=mg; g.userData.card=card;   // 並びの 右。正面の 向きで いちばん 手前の 端を 図鑑と 同じ 奥行きに（回る 中心は ホログラムの 中心）
     } else g.userData.card=card;
     scene.add(g);
     sfxLocate(); vibrate(70,0.6);   // 暗転の直前に選択音＋バイブ（holoをセットすると暗転で抑制されるため、先に鳴らす）
@@ -4154,7 +4167,7 @@ function buildHologram(idx){
     if(typeof setSceneDim==="function") setSceneDim(true);   // 図鑑カード表示中は他を暗転（図鑑/カード/ホログラムは非ライト材質で明るいまま）
 }
 // 毎フレーム：並び（dexRowUpdate）の 中央に 追従。カードは常にプレイヤーを向く。モデルは左手の角度で回る
-const _hCam=new THREE.Vector3(),_hQW=new THREE.Quaternion(),_hQYaw=new THREE.Quaternion(),_hDAmp=new THREE.Quaternion(),_hE=new THREE.Euler();
+const _hCam=new THREE.Vector3(),_hT=new THREE.Vector3(),_hQW=new THREE.Quaternion(),_hQH=new THREE.Quaternion(),_hQG=new THREE.Quaternion(),_hQR=new THREE.Quaternion(),_hQD=new THREE.Quaternion(),_hQI=new THREE.Quaternion(),_hDAmp=new THREE.Quaternion(),_hE=new THREE.Euler();
 function updateHologram(){
     if(!holo) return;
     if(!questXR() || !leftCtrl){ closeHologram(); return; }
@@ -4165,15 +4178,18 @@ function updateHologram(){
     if(card) card.lookAt(cam);                                          // カードは常にプレイヤーを向く
     if(mg){
         if(leftCtrl.userData.isHand){
-            // 左手をコントローラーのように扱う：現在の手首Quaternion（手に追従するleftCtrlから）をニュートラル基準で分解し増幅
-            const qWrist=leftCtrl.getWorldQuaternion(_hQW);
-            const qYaw=_hQYaw.setFromAxisAngle(_YAXIS, DEX_ROW.yaw);    // 並びの 向き 基準
-            const wristLocal=qYaw.invert().multiply(qWrist);
-            const e=_hE.setFromQuaternion(wristLocal,'YXZ');              // Yaw(y)/Pitch(x)/Roll(z)へ分解（軸入れ替わりなし）
-            e.z-=HOLO_NEUTRAL_ROLL;                                       // ニュートラルの手首roll分を引く（ニュートラルで水平）
-            e.x*=HOLO_AMP_PY; e.y*=HOLO_AMP_PY; e.z*=HOLO_AMP_ROLL;       // Pitch/Yawは2.5倍・Rollは1.5倍
-            mg.quaternion.copy(_hDAmp.setFromEuler(e)).multiply(HOLO_MODEL_FACE);   // 増幅回転＋正面補正（g基準）
+            const qh=leftHandQuat(_hQH);
+            if(qh){
+                const d=_hT.copy(mg.position).applyQuaternion(g.quaternion).add(g.position).sub(cam);   // 視線の 向かう先＝ホログラムの 中心
+                const qg=_hQG.setFromAxisAngle(_YAXIS, Math.atan2(-d.x, -d.z));   // 視線を 水平に した 向き
+                const r=_hQR.copy(qg).invert().multiply(qh);                  // 視線の 向きから 見た 手の 向き
+                if(!holo.r0){ holo.r0=r.clone(); holo.rs=r.clone(); } else holo.rs.slerp(r, 0.35);   // 出した時の 向きを 基準に（手の ふるえを 少し ならす）
+                const e=_hE.setFromQuaternion(_hQD.copy(holo.rs).multiply(_hQI.copy(holo.r0).invert()), "YXZ");   // 出した時から 回した 分（視線の 軸で）
+                e.x*=HOLO_AMP_PY; e.y*=HOLO_AMP_PY; e.z*=HOLO_AMP_ROLL;
+                mg.quaternion.copy(g.quaternion).invert().multiply(qg).multiply(_hDAmp.setFromEuler(e)).multiply(_hQI.copy(qg).invert()).multiply(g.quaternion);   // 視線の 軸で 回して 並びの 向きへ
+            }
         } else {
+            holo.r0=null;   // コントローラーから 手に もちかえたら、その時の 手の 向きを 基準に
             mg.quaternion.copy(g.quaternion).invert().multiply(leftCtrl.getWorldQuaternion(_hQW));   // コントローラー：そのままの向き
         }
     }
@@ -10410,7 +10426,7 @@ window.TCARD={ game:{ image:gcImage, texture:gcTexture, src:gcSrc, fresh:gcFresh
  *  ・📚 学び：青い球を 20回 おすと 発掘（出土品カード）。ぜんぶ 発掘するまでの タイム
  *  ・🎮 ゲーム：60秒で 黄色い球を うつ（はじめて＋5・2回目から＋1・ぜんぶ うつと＋50）
  *  ・🚃 ツアー：時間なし。出土品を ながめながら のんびり
- *  ・コース：TROLLEY（なだらか）／COASTER（はげしい）。大きさは 会場設定 → app_config.csv の course… → 出土品の 広がり の 順に 決める
+ *  ・コース：TROLLEY（なだらか）／COASTER（はげしい）。🛠 コースを きめる（外から 見る 画面）で 遺構の 大きさ・むき、コースの 大きさ（遺構の 何%）・高さ・形（係数）を 変える（この端末に 保存）
  *  ・ヘッドセット＝VR（トリガー・A・B・右スティック。床キャリブレーションは メイン画面と 同じ）／スマホ・PC＝画面の ボタン・球を タップ（PC は キーも）
  *  ・記録（TOP5）は 学び・ゲーム × TROLLEY・COASTER ごと。メイン画面の 記録とは 別
  * ===================================================== */
@@ -10428,7 +10444,7 @@ async function trlOpen(){
 function trlClose(){ if(trlOn && trlApi) trlApi.leave(); else { document.body.classList.remove("trolley","trlPanelOpen"); trlUrlClear(); } }
 async function trolleyBuild(){
     const $=id=>document.getElementById(id);
-    const S=5, GAME_SEC=60, LEARN_N=20, LASER_MAX=25, EYE=1.2, LOOK_D=2*S;   // EYE：画面の 目の高さ（トロッコの 床から。VR で 座った時と 同じくらい）／LOOK_D：画面の RIDE で 見る 少し先
+    const S=5, GAME_SEC=60, LEARN_N=20, LASER_MAX=25, EYE=1.2, LOOK_D=2*S;   // EYE：画面の 目の高さ（トロッコの 床から。VR で 座った時と 同じくらい）／LOOK_D：画面で 見る 少し先
     const ttl=(APP_CFG.siteName||"")+"VRコースター";
     $("trlTitle").textContent=ttl;
     const escH=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -10438,14 +10454,36 @@ async function trolleyBuild(){
     const waitFor=async f=>{ while(!f()) await new Promise(r=>setTimeout(r,150)); };
     await DIG_SPOTS_P; await waitFor(()=>siteReady && ARTIFACTS_DONE);   // メイン画面の 遺跡・出土品を 使う
 
-    // ---- 設定（コース・モード・スピード。カメラは いつも RIDE から）----
+    // ---- コースの かたち（係数）：TROLLEY＝横 sin(a・t)・奥 sin(b・t)／COASTER＝横 sin(a・t)・cos(b・t)・奥 sin(c・t)・sin(d・t)・上下 sin(e・t)＋cos(f・t)
+    //   係数が 整数なら 1しゅうで もどる。とちゅうで とまる（逆走する）・同じ所を 何しゅうも する 組み合わせは えらばない
+    const COEF_MAX={ trolley:[8,8], coaster:[8,8,8,8,20,20] }, _shapeOk=new Map();
+    function planAt(kind, c, t){ t*=Math.PI*2; return kind==="trolley" ? [Math.sin(c[0]*t), Math.sin(c[1]*t)] : [Math.sin(c[0]*t)*Math.cos(c[1]*t), Math.sin(c[2]*t)*Math.sin(c[3]*t)]; }
+    function shapeOk(kind, c){
+        const key=kind+c.slice(0,kind==="trolley" ? 2 : 4).join(","); if(_shapeOk.has(key)) return _shapeOk.get(key);
+        const n=2048, p=[]; for(let i=0;i<n;i++) p.push(planAt(kind, c, i/n));
+        let mn=Infinity, sum=0; for(let i=0;i<n;i++){ const a=p[i], b=p[(i+1)%n], d=Math.hypot(b[0]-a[0], b[1]-a[1]); mn=Math.min(mn, d); sum+=d; }
+        let ok=mn>sum/n*0.1;   // とまる 所（はやさが 平均の 1わり より おそい 所）が ない
+        for(let k=2; ok && k<=16; k++){ if(n%k) continue; const sh=n/k; if(p.every((q,i)=>Math.hypot(q[0]-p[(i+sh)%n][0], q[1]-p[(i+sh)%n][1])<1e-6)) ok=false; }   // 同じ所を k しゅう
+        _shapeOk.set(key, ok); return ok;
+    }
+    // ---- 設定（コース・モード・スピード・コースを きめる。カメラは のった目線）----
+    //   コースを きめる：遺構の 大きさ（倍）・むき（度）／コースの 横はば・おくゆき（遺構の 何%）・レールの 高さ・COASTER の 上下の はば（遺構モデル上の m。遺構の 大きさで いっしょに 変わる）・係数
     const CFG_KEY=TRL_CFG_KEY, CURVE_SPEED={ trolley:0.5, coaster:1.5 }, MODES=["learning","game","tour"];
-    const CFG={ curve:"trolley", mode:"game", speed:CURVE_SPEED.trolley, cam:"ride" };
+    const COURSE_DEF={ k:1, rot:0, wp:70, dp:45, h:1.7, amp:0.8, trolley:[3,2], coaster:[3,4,1,4,10,17] };
+    const COURSE_RANGE={ k:[0.5,2], rot:[-180,180], wp:[10,100], dp:[10,100], h:[0.3,4], amp:[0,3.7] };
+    function courseFrom(v){
+        const c=JSON.parse(JSON.stringify(COURSE_DEF)); if(!v || typeof v!=="object") return c;
+        for(const k in COURSE_RANGE){ const x=parseFloat(v[k]); if(isFinite(x)) c[k]=Math.min(COURSE_RANGE[k][1], Math.max(COURSE_RANGE[k][0], x)); }
+        for(const k in COEF_MAX){ const a=v[k]; if(Array.isArray(a) && a.length===COEF_MAX[k].length && a.every((x,i)=>Number.isInteger(x) && x>=1 && x<=COEF_MAX[k][i]) && shapeOk(k, a)) c[k]=a.slice(); }
+        c.amp=Math.min(c.amp, Math.max(0, c.h-0.3)); return c;
+    }
+    const CFG={ curve:"trolley", mode:"game", speed:CURVE_SPEED.trolley, course:courseFrom(null) };
     try{ const v=JSON.parse(LS.getItem(CFG_KEY)||"{}");
         if(v.curve in CURVE_SPEED) CFG.curve=v.curve;
         if(MODES.includes(v.mode)) CFG.mode=v.mode;
-        CFG.speed=(v.speed>=0.1 && v.speed<=2) ? +v.speed : CURVE_SPEED[CFG.curve]; }catch(_){ }
-    const cfgSave=()=>{ try{ LS.setItem(CFG_KEY, JSON.stringify({ curve:CFG.curve, mode:CFG.mode, speed:CFG.speed })); }catch(_){ } };
+        CFG.speed=(v.speed>=0.1 && v.speed<=2) ? +v.speed : CURVE_SPEED[CFG.curve];
+        CFG.course=courseFrom(v.course); }catch(_){ }
+    const cfgSave=()=>{ try{ LS.setItem(CFG_KEY, JSON.stringify({ curve:CFG.curve, mode:CFG.mode, speed:CFG.speed, course:CFG.course })); }catch(_){ } };
 
     // ---- 記録（TOP5）：学び＝タイム（はやい順）／ゲーム＝得点（たかい順）----
     const MEDALS=["🥇","🥈","🥉","4.","5."];
@@ -10461,12 +10499,13 @@ async function trolleyBuild(){
         return { rank:a.findIndex(s=>s.id===id), id };
     }
 
-    // ---- コース：出土品の 広がりから（app_config.csv の値が あれば それ）。dig_spots.csv が 変わったら 作り直す（buildWorld）----
-    let ROWS=[], N=0, RX=1, RZ=1, H0=1.7, RH=0, AH=0, SPH_Y=0, curveLen=1;
+    // ---- コース：遺構の 横はば・おくゆきの 何%（layoutWorld）。dig_spots.csv が 変わったら 作り直す（buildWorld）----
+    //   HK：レールの 高さ（遺構モデル上の m × 遺構の 大きさ）／AMP：COASTER の 上下の はば／MS：出土品の 大きさ（遺構と いっしょに 変わる）
+    let ROWS=[], N=0, RX=1, RZ=1, HK=1.7, RH=0, AH=0, SPH_Y=0, AMP=0, MS=S, curveLen=1;
     const curve={ v:new THREE.Vector3(), a:new THREE.Vector3(), b:new THREE.Vector3(),
-        getPointAt(t){ t*=Math.PI*2;
-            if(CFG.curve==="trolley") return this.v.set(Math.sin(t*3)*RX, RH, Math.sin(t*2)*RZ);
-            return this.v.set(Math.sin(t*3)*Math.cos(t*4)*RX, (Math.sin(t*10)+Math.cos(t*17))*0.4*S+RH, Math.sin(t)*Math.sin(t*4)*RZ); },
+        getPointAt(t){ const c=CFG.course[CFG.curve], p=planAt(CFG.curve, c, t);
+            if(CFG.curve==="trolley") return this.v.set(p[0]*RX, RH, p[1]*RZ);
+            t*=Math.PI*2; return this.v.set(p[0]*RX, (Math.sin(c[4]*t)+Math.cos(c[5]*t))*0.5*AMP+RH, p[1]*RZ); },
         getTangentAt(t){ const d=0.0001; this.a.copy(this.getPointAt(Math.min(1,t+d))); this.b.copy(this.getPointAt(Math.max(0,t-d))); return this.a.sub(this.b).normalize(); } };
 
     // ---- 3D ----
@@ -10489,7 +10528,7 @@ async function trolleyBuild(){
     const xrRig=new THREE.Group(); train.add(xrRig);   // VR：コントローラーを トロッコに のせる
     const vrGrp=new THREE.Group(); train.add(vrGrp);   // VR の時だけ 見せる（画面では HTML で 出す）
     const cam=new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.1, 1000);
-    addEventListener("resize", ()=>{ cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); });
+    addEventListener("resize", ()=>{ cam.aspect=innerWidth/innerHeight; if(setupOn && orbit) setupView(false); cam.updateProjectionMatrix(); });
 
     // スピードメーター（トロッコの前）
     const mCv=document.createElement("canvas"); mCv.width=256; mCv.height=128;
@@ -10554,51 +10593,70 @@ async function trolleyBuild(){
     }
     const planeOf=(tex, w)=>{ const asp=(tex.image && tex.image.width && tex.image.height) ? tex.image.width/tex.image.height : 1;   // 画像の 縦横比の まま
         return new THREE.Mesh(new THREE.PlaneGeometry(w, w/asp), new THREE.MeshBasicMaterial({ map:tex, transparent:true, toneMapped:false, side:THREE.DoubleSide })); };
-    const worldKey=()=>JSON.stringify([DIG.rows.map(r=>[r.model, r.x, r.z, r.image, r.name]), trlCourse(), artModels.map(o=>o ? o.uuid : "")]);
+    const worldKey=()=>JSON.stringify([DIG.rows.map(r=>[r.model, r.x, r.z, r.image, r.name]), artModels.map(o=>o ? o.uuid : "")]);
     const ovPanels=[];   // 遺跡全体の 説明パネル（左右に 1まいずつ）
-    const placeOverview=()=>ovPanels.forEach((p,k)=>p.position.set((k ? -1 : 1)*RX*(3/3.6), (H0+1.8)*S, 0));
+    const placeOverview=()=>ovPanels.forEach((p,k)=>p.position.set((k ? -1 : 1)*RX*(3/3.6), (HK+1.8)*S, 0));
+    // 遺構（メイン画面と 形・画像を 共有）：siteGrp の 中で 遺構の 中心を 原点に。大きさ・むきは siteGrp で 変える
+    const siteGrp=new THREE.Group(); tScene.add(siteGrp);
+    const SITE={ c0:[0,0], pts:null, hx:4, hz:2.5 };   // c0：遺構の 中心（dig_spots.csv の x・z）／pts：遺構の 形の 点（x,z,x,z…）／hx・hz：大きさを 変えた 遺構の 横はば・おくゆきの 半分
     function clearWorld(){
         const drop=(o, own)=>{ if(!o) return; tScene.remove(o);
             if(own){ if(o.geometry) o.geometry.dispose(); if(o.material){ if(o.material.map) o.material.map.dispose(); o.material.dispose(); } } };
         models.forEach(o=>drop(o,false)); panels.forEach(o=>drop(o,true)); lines.forEach(o=>drop(o,true));
         spheres.forEach(o=>{ drop(o,false); o.material.dispose(); }); anchors.forEach(o=>drop(o,false)); auras.forEach(o=>drop(o,false));
     }
-    function buildWorld(){   // dig_spots.csv（開発パネルで 直した時も）から 作る → 説明パネルを 読み終えたら 終わる Promise
+    let plo=[];   // 説明パネルの 置き場所（px・pz：遺構モデル上の m／side：奥か 手前か）
+    function buildWorld(){   // dig_spots.csv（開発パネルで 直した時も）から 作る → 説明パネルを 読み終えたら 終わる
         clearWorld(); const gen=++worldGen; worldSig=worldKey();
         ROWS=DIG.rows.slice(); N=ROWS.length;
         if(!N) CFG.mode="tour";   // 出土品が ない：ツアーだけ
-        const c=trlCourse(); RX=c.hw*S; RZ=c.hd*S; H0=c.h; RH=H0*S; AH=(H0-0.2)*S; SPH_Y=(H0-0.45)*S;   // コース（会場設定 → app_config.csv → 出土品の 広がりから）
-        buildRail();
-        home=ROWS.map(r=>new THREE.Vector3((parseFloat(r.x)||0)*S, AH, (parseFloat(r.z)||0)*S));
+        home=ROWS.map(()=>new THREE.Vector3());
         models=new Array(N).fill(null); panels=new Array(N).fill(null); lines=[]; spheres=[]; anchors=[];
         hits=new Array(N).fill(0); ls=ROWS.map(()=>({ state:"idle", count:0 }));   // 学び：球ごと（idle / accumulating / ready / done）
-        auras=home.map(p=>{ const a=new THREE.Mesh(auraGeo, auraMat); a.position.copy(p); tScene.add(a); return a; });
+        auras=home.map(()=>{ const a=new THREE.Mesh(auraGeo, auraMat); tScene.add(a); return a; });
         home.forEach((p,i)=>{
-            const a=new THREE.Mesh(ancGeo, ancMat); a.position.set(p.x,SPH_Y,p.z); tScene.add(a); anchors.push(a);
+            const a=new THREE.Mesh(ancGeo, ancMat); tScene.add(a); anchors.push(a);
             const s=new THREE.Mesh(sphGeo, new THREE.MeshBasicMaterial({ color:0xffdd33, transparent:true, opacity:0.78, depthWrite:false }));
-            s.position.set(p.x,SPH_Y,p.z); s.userData.idx=i; s.userData.flash=0; tScene.add(s); spheres.push(s);
+            s.userData.idx=i; s.userData.flash=0; tScene.add(s); spheres.push(s);
+            const ln=new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color:0x88ccff })); tScene.add(ln); lines.push(ln);
         });
         ROWS.forEach((r,i)=>{ const src=artModels[i]; if(!src) return;   // メイン画面で 読んだ 出土品（形と画像は 共有）
             const ud=src.userData; src.userData={}; const o=src.clone(); src.userData=ud;
             o.position.set(0,0,0); o.rotation.set(0,0,0); o.scale.setScalar(S); o.updateMatrixWorld(true);
             const bb=new THREE.Box3().setFromObject(o), sz=bb.getSize(new THREE.Vector3());
             o.userData.bw=Math.hypot(sz.x, sz.z)/2; o.userData.bh=sz.y/2; o.userData.c=bb.getCenter(new THREE.Vector3());   // 画面の 発掘で 置く 大きさ（回しても はみ出さない 横はば・高さの 半分）・中心
-            o.position.copy(home[i]); o.visible=false; tScene.add(o); models[i]=o; });
+            o.visible=false; tScene.add(o); models[i]=o; });
+        layoutWorld();
+        return Promise.all(ROWS.map((r,i)=>{ const u=panelUrl(r.image); if(!u) return null;
+            return loadTex(u, 1024).then(tex=>{ if(gen!==worldGen){ tex.dispose(); return; }
+                const p=planeOf(tex, 1.5*S); panels[i]=p; placePanel(i);
+                p.visible=(setupOn || CFG.mode!=="learning" || ls[i].state==="done"); tScene.add(p); })
+                .catch(e=>console.warn("[トロッコ] 説明パネルを 読めません", i, e)); }));
+    }
+    function placePanel(i){ const p=panels[i], o=plo[i]; if(!p || !o) return; p.position.set(o.px*S, (HK+1.2)*S, o.pz*S); p.rotation.y=o.side<0 ? 0 : Math.PI; }
+    function layoutWorld(){   // 遺構の 大きさ・むきと コースの 大きさを 決めて、遺構・出土品・球・説明パネル・レールを 置く
+        const C=CFG.course, k=C.k, th=THREE.MathUtils.degToRad(C.rot), cs=Math.cos(th), sn=Math.sin(th);
+        const xf=(x,z)=>{ const a=(x-SITE.c0[0])*k, b=(z-SITE.c0[1])*k; return [a*cs+b*sn, -a*sn+b*cs]; };   // siteGrp と 同じ（上から 見て 左回り）
+        const T=ROWS.map(r=>xf(parseFloat(r.x)||0, parseFloat(r.z)||0));
+        let x0=Infinity, x1=-Infinity, z0=Infinity, z1=-Infinity;
+        const add=(a,b)=>{ x0=Math.min(x0,a); x1=Math.max(x1,a); z0=Math.min(z0,b); z1=Math.max(z1,b); };
+        if(SITE.pts){ const q=SITE.pts; for(let i=0;i<q.length;i+=2){ const p=xf(q[i], q[i+1]); add(p[0], p[1]); } }
+        else { T.forEach(p=>add(p[0], p[1])); if(!isFinite(x0)) x0=x1=z0=z1=0; x0-=k; x1+=k; z0-=k; z1+=k; }   // 遺構が ない時：出土品の 広がり＋1m
+        const cx=(x0+x1)/2, cz=(z0+z1)/2; SITE.hx=Math.max(0.1, (x1-x0)/2); SITE.hz=Math.max(0.1, (z1-z0)/2);
+        siteGrp.scale.setScalar(S*k); siteGrp.rotation.set(0, th, 0); siteGrp.position.set(-cx*S, 0, -cz*S);   // 大きさを 変えた 遺構の まん中＝コースの まん中
+        RX=C.wp/100*SITE.hx*S; RZ=C.dp/100*SITE.hz*S; HK=C.h*k; RH=HK*S; AH=(HK-0.2)*S; SPH_Y=(HK-0.45)*S; AMP=C.amp*k*S; MS=S*k;
+        T.forEach((p,i)=>{ const x=(p[0]-cx)*S, z=(p[1]-cz)*S; p[0]-=cx; p[1]-=cz;
+            home[i].set(x, AH, z); auras[i].position.set(x, AH, z); anchors[i].position.set(x, SPH_Y, z); spheres[i].position.set(x, SPH_Y, z);
+            const m=models[i]; if(m){ m.position.copy(home[i]); m.scale.setScalar(MS); } });
         // 説明パネルの 置き場所：レールの 外（出土品が 奥なら 奥、手前なら 手前）に、となりと 1.6 以上 はなして 内側へ 向ける
-        const lay=ROWS.map((r,i)=>{ const x=parseFloat(r.x)||0, z=parseFloat(r.z)||0; return { i, x, z, px:x, side:z>0 ? 1 : -1 }; });
+        const lay=T.map((p,i)=>({ i, x:p[0], z:p[1], px:p[0], side:p[1]>0 ? 1 : -1 }));
         for(const sd of [-1,1]){ const g=lay.filter(o=>o.side===sd).sort((a,b)=>a.x-b.x);
             for(let it=0; it<50; it++){ let moved=false;
-                for(let k=1;k<g.length;k++){ const d=g[k].px-g[k-1].px; if(d<1.6){ const m=(1.6-d)/2+0.001; g[k-1].px-=m; g[k].px+=m; moved=true; } }
+                for(let j=1;j<g.length;j++){ const d=g[j].px-g[j-1].px; if(d<1.6){ const m=(1.6-d)/2+0.001; g[j-1].px-=m; g[j].px+=m; moved=true; } }
                 if(!moved) break; } }
-        lay.forEach(o=>{ o.pz=o.side*Math.max((RZ/S)*1.74, Math.abs(o.z)+0.1);
-            const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(o.x*S,SPH_Y,o.z*S), new THREE.Vector3(o.px*S,(H0+0.5)*S,o.pz*S)]), new THREE.LineBasicMaterial({ color:0x88ccff }));
-            tScene.add(ln); lines[o.i]=ln; });
-        placeOverview();
-        return Promise.all(lay.map(o=>{ const i=o.i, u=panelUrl(ROWS[i].image); if(!u) return null;
-            return loadTex(u, 1024).then(tex=>{ if(gen!==worldGen){ tex.dispose(); return; }
-                const p=planeOf(tex, 1.5*S); p.position.set(o.px*S,(H0+1.2)*S,o.pz*S); p.rotation.y=o.side<0 ? 0 : Math.PI;
-                p.visible=(CFG.mode!=="learning" || ls[i].state==="done"); tScene.add(p); panels[i]=p; })
-                .catch(e=>console.warn("[トロッコ] 説明パネルを 読めません", i, e)); }));
+        plo=[]; lay.forEach(o=>{ o.pz=o.side*Math.max((RZ/S)*1.74, Math.abs(o.z)+0.1); plo[o.i]=o;
+            const g=lines[o.i].geometry; g.setFromPoints([new THREE.Vector3(o.x*S,SPH_Y,o.z*S), new THREE.Vector3(o.px*S,(HK+0.5)*S,o.pz*S)]); g.computeBoundingSphere(); placePanel(o.i); });
+        placeOverview(); buildRail();
     }
 
     // ---- 状態 ----
@@ -10613,13 +10671,13 @@ async function trolleyBuild(){
     const learnMs=()=>pausedAt ? tPaused : (tStart ? tPaused+performance.now()-tStart : 0);
     const learnPause=()=>{ if(!pausedAt && tStart){ tPaused+=performance.now()-tStart; tStart=0; pausedAt=performance.now(); } };
     const learnResume=()=>{ if(pausedAt){ pausedAt=0; tStart=performance.now(); } };
-    let progress=0, velocity=0.0001, velTarget=0.0001, tourRun=false, demo=true, panelOpen=true, keyUp=false, keyDown=false;
+    let progress=0, velocity=0.0001, velTarget=0.0001, tourRun=false, demo=true, panelOpen=true, setupOn=false, keyUp=false, keyDown=false;
     const hold={ slow:false, fast:false };
     const pos=new THREE.Vector3(), tan=new THREE.Vector3(), lk=new THREE.Vector3(), prevPos=new THREE.Vector3();
     function teleport(){
         progress=0; velocity=velTarget=0.0001;
         const p=curve.getPointAt(0).clone(); p.y+=0.2; train.position.copy(p); prevPos.copy(p);
-        train.lookAt(lk.copy(p).sub(curve.getTangentAt(0))); camInit=true;   // 画面の RIDE：向きを 合わせなおす（ふりまわさない）
+        train.lookAt(lk.copy(p).sub(curve.getTangentAt(0))); camInit=true;   // 画面：向きを 合わせなおす（ふりまわさない）
     }
     const vib=(dur,k)=>{ if(renderer.xr.isPresenting) vibrateHand("right", dur, k); };
 
@@ -10769,8 +10827,8 @@ async function trolleyBuild(){
 
     // ---- 出土品・球の 見え方（モードごと）----
     function applyMode(){
-        const m=CFG.mode;
-        models.forEach((o,i)=>{ if(!o) return; o.position.copy(home[i]); o.scale.setScalar(S); o.rotation.set(0,0,0); o.visible=(m==="tour"); });
+        const m=setupOn ? "tour" : CFG.mode;   // コースを きめる：ぜんぶ 見せる
+        models.forEach((o,i)=>{ if(!o) return; o.position.copy(home[i]); o.scale.setScalar(MS); o.rotation.set(0,0,0); o.visible=(m==="tour"); });
         panels.forEach((p,i)=>{ if(p) p.visible=(m!=="learning" || ls[i].state==="done"); });
         lines.forEach((l,i)=>{ l.visible=(m!=="learning" || ls[i].state==="done"); });
         spheres.forEach(s=>{ s.visible=true; s.scale.setScalar(1); s.userData.flash=0; s.material.color.set(m==="learning" ? 0x2266ff : 0xffdd33); s.material.opacity=m==="learning" ? 0.82 : 0.78; });
@@ -10818,7 +10876,7 @@ async function trolleyBuild(){
     function spawnCoin(i, first){   // 出土品が 噴水のように 飛びちる
         const src=models[i]; if(!src) return;
         if(first) src.visible=true;
-        const c=src.clone(); c.scale.setScalar(S*0.7); c.position.copy(home[i]);
+        const c=src.clone(); c.scale.setScalar(MS*0.7); c.position.copy(home[i]);
         const cl=m=>{ const k=m.clone(); k.transparent=true; return k; };
         c.traverse(o=>{ if(o.isMesh && o.material) o.material=Array.isArray(o.material) ? o.material.map(cl) : cl(o.material); });
         tScene.add(c);
@@ -10923,7 +10981,7 @@ async function trolleyBuild(){
             if(mirror){ mirror.rotation.y+=dts*(Math.PI*2/10); const lc=ctrlBy("left"); if(lc){ mirror.position.setFromMatrixPosition(lc.matrixWorld); mirror.position.y+=0.1; } }
         } else if(excStep===3){
             excT+=dts; const t=Math.min(excT/0.8,1), e=ease(t);
-            if(m){ m.position.lerpVectors(excFrom, home[excIdx], e); m.rotation.y+=dts*0.5; m.scale.setScalar(Math.max(S*0.5, S*(0.5+0.5*e))); }
+            if(m){ m.position.lerpVectors(excFrom, home[excIdx], e); m.rotation.y+=dts*0.5; m.scale.setScalar(S+(MS-S)*e); }
             if(t>=1) finishExc();
         }
     }
@@ -10931,7 +10989,7 @@ async function trolleyBuild(){
         const i=excIdx; ls[i].state="done"; doneCount++; got.push(i);
         if(panels[i]) panels[i].visible=true;
         lines[i].visible=true;
-        const m=models[i]; if(m){ m.position.copy(home[i]); m.scale.setScalar(S); m.rotation.set(0,0,0); m.visible=true;
+        const m=models[i]; if(m){ m.position.copy(home[i]); m.scale.setScalar(MS); m.rotation.set(0,0,0); m.visible=true;
             const h=m.clone(), k=Math.min(1, 7/Math.max(1,N-1)); h.position.set(N>1 ? -0.8+(doneCount-1)*(1.6/(N-1)) : 0, 0.22, -0.78); h.scale.setScalar(S*0.13*k); handGrp.add(h); }
         spheres[i].visible=false;
         velocity=0; velTarget=0.00008*CFG.speed; learnResume();
@@ -10988,7 +11046,7 @@ async function trolleyBuild(){
             if(d<Math.max(28, rad+12) && d<bd){ bd=d; best=s; } }
         if(best) (CFG.mode==="learning" ? learnHit : gameHit)(best);
     }
-    // RIDE：ドラッグで まわりを 見る（はなして 3秒たつと ゆっくり 前に もどる）／OUTSIDE：ドラッグで まわす
+    // ドラッグで まわりを 見る（はなして 3秒たつと ゆっくり 前に もどる）。コースを きめる 時は OrbitControls で まわす
     const look={ yaw:0, pitch:0, at:0, p:null };
     const cv=renderer.domElement;
     cv.addEventListener("pointerdown", e=>{
@@ -10998,7 +11056,7 @@ async function trolleyBuild(){
     });
     cv.addEventListener("pointermove", e=>{
         const p=look.p; if(!p || p.id!==e.pointerId) return;
-        if(CFG.cam==="ride" && !p.multi){ look.yaw-=(e.clientX-p.x)*0.005; look.pitch=Math.max(-1.2, Math.min(1.2, look.pitch-(e.clientY-p.y)*0.005)); look.at=performance.now(); }
+        if(!p.multi){ look.yaw-=(e.clientX-p.x)*0.005; look.pitch=Math.max(-1.2, Math.min(1.2, look.pitch-(e.clientY-p.y)*0.005)); look.at=performance.now(); }
         p.x=e.clientX; p.y=e.clientY;
     });
     const lookUp=e=>{ const p=look.p; if(!p || p.id!==e.pointerId) return; look.p=null; look.at=performance.now();
@@ -11011,8 +11069,17 @@ async function trolleyBuild(){
         if(renderer.xr.isPresenting) return;
         if(orbit){ orbit.dispose(); orbit=null; }
         tScene.add(cam); cam.rotation.set(0,0,0);
-        if(CFG.cam==="ride"){ look.yaw=look.pitch=0; camInit=true; }
-        else { cam.position.set(0,4*S,20*S); orbit=new OrbitControls(cam, cv); orbit.update(); }
+        if(setupOn){ orbit=new OrbitControls(cam, cv); setupView(true); }
+        else { cam.clearViewOffset(); look.yaw=look.pitch=0; camInit=true; }
+    }
+    function setupView(fit){   // コースを きめる：パネルに かくれない 所の まん中に 遺構を 見せる（fit：ぜんぶ 入る きょりに もどす）
+        const W=innerWidth, H=innerHeight, r=$("trlSetup").getBoundingClientRect(), sheet=r.width>=W*0.9;
+        const P=sheet ? 0 : Math.max(0, W-r.left), Q=sheet ? Math.max(0, H-r.top) : 0;
+        cam.aspect=W/H; cam.setViewOffset(W, H, P/2, Q/2, W, H);
+        if(!fit) return;
+        const R=Math.max(SITE.hx*S, SITE.hz*S, RX, RZ), tanH=Math.tan(THREE.MathUtils.degToRad(cam.fov/2));
+        const d=1.35*R/(tanH*Math.max(0.2, Math.min(cam.aspect*(W-P)/W, (H-Q)/H)));
+        orbit.target.set(0, RH*0.5, 0); cam.position.set(0, RH*0.5+0.6*d, 0.8*d); orbit.update();
     }
     function rideCam(dts, now){   // 目は トロッコの 上（VR で 座った時の 高さ）、向きは 少し先の レールへ なめらかに（カーブで 急に ふられない）
         train.updateMatrixWorld(); eye.set(0,EYE,0).applyMatrix4(train.matrixWorld);
@@ -11028,15 +11095,15 @@ async function trolleyBuild(){
     // ---- せってい（パネル）----
     function paintSeg(id, v){ $(id).querySelectorAll("button").forEach(b=>b.classList.toggle("on", b.dataset.v===v)); }
     function paintCfg(){
-        paintSeg("trlSegCurve", CFG.curve); paintSeg("trlSegCam", CFG.cam); paintSeg("trlSegMode", CFG.mode);
+        paintSeg("trlSegCurve", CFG.curve); paintSeg("trlSegMode", CFG.mode);
         $("trlSpeedSl").value=CFG.speed; $("trlSpeedVal").textContent=CFG.speed.toFixed(1);
         $("trlSegMode").querySelectorAll("button").forEach(b=>{ if(b.dataset.v!=="tour") b.disabled=!N; });
         const isT=CFG.mode==="tour";
         $("trlStart").textContent=isT ? "▶ はしる" : "▶ スタート"; $("trlEnd").textContent=isT ? "⏸ とめる" : "⏹ おわる";
     }
-    $("trlSegCurve").onclick=e=>{ const b=e.target.closest("button[data-v]"); if(!b || b.dataset.v===CFG.curve) return;
-        CFG.curve=b.dataset.v; CFG.speed=CURVE_SPEED[CFG.curve]; buildRail(); resetAll(); cfgSave(); paintCfg(); };
-    $("trlSegCam").onclick=e=>{ const b=e.target.closest("button[data-v]"); if(!b) return; CFG.cam=b.dataset.v; applyCam(); paintCfg(); };
+    function setCurve(e){ const b=e.target.closest("button[data-v]"); if(!b || b.dataset.v===CFG.curve) return;
+        CFG.curve=b.dataset.v; CFG.speed=CURVE_SPEED[CFG.curve]; buildRail(); resetAll(); cfgSave(); paintCfg(); if(setupOn) paintSetup(); }
+    $("trlSegCurve").onclick=setCurve;
     $("trlSegMode").onclick=e=>{ const b=e.target.closest("button[data-v]"); if(!b || b.disabled || b.dataset.v===CFG.mode) return;
         CFG.mode=b.dataset.v; resetAll(); cfgSave(); paintCfg(); };
     $("trlSpeedSl").oninput=()=>{ CFG.speed=parseFloat($("trlSpeedSl").value)||CURVE_SPEED[CFG.curve]; $("trlSpeedVal").textContent=CFG.speed.toFixed(1); cfgSave(); };
@@ -11044,6 +11111,46 @@ async function trolleyBuild(){
     function closePanel(){ panelOpen=false; demo=false; document.body.classList.remove("trlPanelOpen"); resetAll(); }
     $("trlGear").onclick=openPanel;
     $("trlScreen").onclick=closePanel;
+
+    // ---- コースを きめる（外から 見ながら 遺構の 大きさ・むきと コースの 大きさ・高さ・形を 変える。この端末に 保存）----
+    const TS_FMT={ k:v=>"×"+v.toFixed(2), rot:v=>(v>0 ? "+" : "")+v+"°", wp:v=>v+"%", dp:v=>v+"%",
+        h:v=>"約"+(v*CFG.course.k*S).toFixed(1)+"m", amp:v=>"±約"+(v*CFG.course.k*S).toFixed(1)+"m" };   // 高さ・はばは のる人から 見た m
+    const COEF_ROWS={ trolley:[["よこ",["sin(",0,"t)"]], ["おく",["sin(",1,"t)"]]],
+        coaster:[["よこ",["sin(",0,"t)・cos(",1,"t)"]], ["おく",["sin(",2,"t)・sin(",3,"t)"]], ["上下",["sin(",4,"t)＋cos(",5,"t)"]]] };
+    const tsRows=[...$("trlSetup").querySelectorAll(".tsRow")];
+    function paintSetup(){
+        const C=CFG.course; paintSeg("tsCurve", CFG.curve);
+        tsRows.forEach(r=>{ const k=r.dataset.k, sl=r.querySelector("input");
+            if(k==="amp"){ sl.max=Math.max(0, C.h-0.3).toFixed(1); r.style.display=CFG.curve==="coaster" ? "" : "none"; }
+            sl.value=C[k]; r.querySelector("b").textContent=TS_FMT[k](C[k]); });
+        const c=C[CFG.curve];
+        $("tsCoef").innerHTML=COEF_ROWS[CFG.curve].map(([lbl, parts])=>'<div class="tsEq"><span>'+lbl+'</span>'+parts.map(p=>typeof p==="number"
+            ? '<span class="tsC"><button type="button" data-i="'+p+'" data-d="-1">◀</button><b>'+c[p]+'</b><button type="button" data-i="'+p+'" data-d="1">▶</button></span>' : p).join("")+'</div>').join("");
+        paintSetupInfo();
+    }
+    function paintSetupInfo(){
+        $("tsSite").textContent="のる人から 見た 遺構：横 約"+Math.round(SITE.hx*2*S)+"m × おく 約"+Math.round(SITE.hz*2*S)+"m";
+        $("tsCourse").textContent="コース：横 約"+Math.round(RX*2)+"m × おく 約"+Math.round(RZ*2)+"m ・ 1しゅう 約"+Math.round(curveLen)+"m";
+    }
+    let layReq=0;
+    const relayout=()=>{ if(layReq) return; layReq=requestAnimationFrame(()=>{ layReq=0; layoutWorld(); applyMode(); paintSetupInfo(); }); };
+    tsRows.forEach(r=>{ const k=r.dataset.k, sl=r.querySelector("input");
+        sl.oninput=()=>{ const C=CFG.course; C[k]=parseFloat(sl.value); if(k==="h") C.amp=Math.min(C.amp, Math.max(0, C.h-0.3));
+            cfgSave(); paintSetup(); relayout(); }; });
+    $("tsCurve").onclick=setCurve;
+    $("tsCoef").onclick=e=>{ const b=e.target.closest("button[data-i]"); if(!b) return;
+        const c=CFG.course[CFG.curve], i=+b.dataset.i, d=+b.dataset.d, mx=COEF_MAX[CFG.curve][i];
+        for(let n=1, v=c[i]; n<mx; n++){ v=(v-1+d+mx)%mx+1; const t=c.slice(); t[i]=v;   // 1しゅうで もどれない 数は とばす
+            if(shapeOk(CFG.curve, t)){ c[i]=v; cfgSave(); buildRail(); paintSetup(); return; } } };
+    $("tsReset").onclick=()=>{ if(!confirm("コースを もとに もどしますか？")) return;
+        CFG.course=courseFrom(null); cfgSave(); layoutWorld(); applyMode(); paintSetup(); setupView(true); };
+    function openSetup(){ if(renderer.xr.isPresenting) return;
+        resetAll(); closeRes(); setupOn=true; panelOpen=true; demo=true; hold.slow=hold.fast=keyUp=keyDown=false;
+        document.body.classList.remove("trlPanelOpen"); document.body.classList.add("trlSetup");
+        paintSetup(); applyMode(); applyCam(); }
+    function closeSetup(){ if(!setupOn) return; setupOn=false; document.body.classList.remove("trlSetup"); applyCam(); openPanel(); }
+    $("trlSetupBtn").onclick=openSetup;
+    $("trlSetupDone").onclick=closeSetup;
 
     // 操作方法
     const HELP={
@@ -11066,7 +11173,7 @@ async function trolleyBuild(){
         paintSeg("trlHelpTabs", m);
         const li=a=>"<ul>"+a.map(t=>"<li>"+t+"</li>").join("")+"</ul>";
         $("trlHelpBody").innerHTML=HELP[m]+"<h4>🥽 VR（ヘッドセット）</h4>"+li(OPS[m].vr)+"<h4>📱 がめん（スマホ・PC）</h4>"+li(OPS[m].scr)
-            +'<p class="trlNote">カメラ：RIDE は ドラッグで まわりを 見る／OUTSIDE は ドラッグで まわす・ピンチ（ホイール）で 近づく。</p>';
+            +'<p class="trlNote">がめんは ドラッグで まわりを 見られます。コースの 大きさ・高さ・形は「🛠 コースを きめる」で 変えられます（外から 見ながら。ドラッグで まわす・ピンチ（ホイール）で 近づく）。</p>';
     }
     $("trlHelpTabs").onclick=e=>{ const b=e.target.closest("button[data-v]"); if(b) paintHelp(b.dataset.v); };
     $("trlHelpBtn").onclick=()=>{ paintHelp(CFG.mode); $("trlHelp").style.display="flex"; };
@@ -11112,8 +11219,9 @@ async function trolleyBuild(){
     };
     renderer.xr.addEventListener("sessionstart", ()=>{
         if(!trlOn) return;
+        if(setupOn){ setupOn=false; document.body.classList.remove("trlSetup"); }
         document.body.classList.add("trlVR"); closeRes(); panelOpen=false; demo=false; hold.slow=hold.fast=keyUp=keyDown=false;
-        if(orbit){ orbit.dispose(); orbit=null; }
+        if(orbit){ orbit.dispose(); orbit=null; } cam.clearViewOffset();
         train.add(cam); cam.position.set(0,0,0); cam.rotation.set(0,0,0);
         controllers.forEach(c=>{ xrRig.add(c); if(c.userData.grip) xrRig.add(c.userData.grip); if(c.userData.line) c.userData.line.visible=false; });
         dexHolder.visible=false; toolHolder.visible=false;
@@ -11181,10 +11289,10 @@ async function trolleyBuild(){
         train.lookAt(lk.copy(pos).sub(tan));
         if(!isVR){
             if(orbit) orbit.update();
-            else if(CFG.cam==="ride") rideCam(dts, now);
+            else rideCam(dts, now);
         }
         models.forEach((o,i)=>{ if(o && o.visible && i!==excIdx) o.rotation.y+=0.005; });
-        auras.forEach((a,i)=>{ a.rotation.y+=0.002; a.position.y=AH+(-0.6+Math.sin(now*0.001+i)*0.04)*S; a.scale.setScalar((0.2+Math.sin(now*0.002+i)*0.005)*S); });
+        auras.forEach((a,i)=>{ a.rotation.y+=0.002; a.position.y=AH+(-0.6+Math.sin(now*0.001+i)*0.04)*MS; a.scale.setScalar((0.2+Math.sin(now*0.002+i)*0.005)*MS); });
         anchors.forEach((a,i)=>a.scale.setScalar((1+Math.sin(now*0.002+i)*0.05)*S));
         lines.forEach((l,i)=>{ const k=0.5+Math.sin(now*0.003+i)*0.5; l.material.color.setRGB(0.5*k,0.8*k,k); });
         if(isLearn){ spheres.forEach((s,i)=>learnSphere(i, now)); tickExc(dts); handGrp.children.forEach(h=>{ h.rotation.y+=0.012; }); }
@@ -11233,10 +11341,16 @@ async function trolleyBuild(){
         renderer.render(tScene, cam);
     }
     // ---- 準備：遺跡（メイン画面と 形・画像を 共有）・コース・出土品・説明パネル・走る音（メイン画面の 準備の あとに 裏で）----
-    if(siteRoot){ const st=siteRoot.clone(); st.position.set(0,0,0); st.rotation.set(0,-Math.PI/2,0); st.scale.setScalar(S);
+    if(siteRoot){ const st=siteRoot.clone(); st.position.set(0,0,0); st.rotation.set(0,-Math.PI/2,0); st.scale.setScalar(1);
         const own=m=>{ const k=m.clone(), a=m.userData._sa0; if(a){ k.transparent=a.t; k.opacity=a.o; k.depthWrite=a.dw; } k.userData={}; return k; };   // 会場設定の 透過率は 使わない
         st.traverse(o=>{ if(o.isMesh && o.material){ o.renderOrder=0; o.material=Array.isArray(o.material) ? o.material.map(own) : own(o.material); } });
-        tScene.add(st); }
+        // 遺構の 形の 点を 間引いて 覚える（むきを 変えた時の 横はば・おくゆきを はかる）
+        st.updateMatrixWorld(true); const ms=[]; let total=0; st.traverse(o=>{ const p=o.isMesh && o.geometry && o.geometry.attributes.position; if(p){ ms.push(o); total+=p.count; } });
+        const step=Math.max(1, Math.ceil(total/20000)), pts=[], v=new THREE.Vector3(); let x0=Infinity, x1=-Infinity, z0=Infinity, z1=-Infinity;
+        ms.forEach(o=>{ const p=o.geometry.attributes.position; for(let i=0;i<p.count;i+=step){ v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld);
+            pts.push(v.x, v.z); x0=Math.min(x0,v.x); x1=Math.max(x1,v.x); z0=Math.min(z0,v.z); z1=Math.max(z1,v.z); } });
+        if(pts.length){ SITE.pts=new Float32Array(pts); SITE.c0=[(x0+x1)/2, (z0+z1)/2]; }
+        st.position.set(-SITE.c0[0], 0, -SITE.c0[1]); siteGrp.add(st); }
     await Promise.all([ buildWorld(), railLoad,
         OVERVIEW_IMG ? loadTex(OVERVIEW_IMG, 2048).then(tex=>{
             for(const sd of [1,-1]){ const p=planeOf(tex, 3.2*S); p.rotation.order="ZYX"; p.rotation.set(0, -sd*Math.PI/2, sd*THREE.MathUtils.degToRad(70)); tScene.add(p); ovPanels.push(p); }
@@ -11262,11 +11376,11 @@ async function trolleyBuild(){
     function leave(){
         if(!trlOn) return;
         resetAll(); closeRes(); $("trlHelp").style.display=$("trlRec").style.display="none";
-        if(orbit){ orbit.dispose(); orbit=null; }
+        if(orbit){ orbit.dispose(); orbit=null; } cam.clearViewOffset(); setupOn=false;
         for(const L of [lasR, lasL]){ laserOff(L); L.line.removeFromParent(); L.dot.removeFromParent(); }
         controllers.forEach(c=>{ player.add(c); if(c.userData.grip) player.add(c.userData.grip); if(c.userData.line) c.userData.line.visible=true; });
         trlOn=false; look.p=null; hold.slow=hold.fast=keyUp=keyDown=false;
-        document.body.classList.remove("trolley","trlPanelOpen","trlVR"); if(titleWas) document.title=titleWas;
+        document.body.classList.remove("trolley","trlPanelOpen","trlVR","trlSetup"); if(titleWas) document.title=titleWas;
         renderer.setAnimationLoop(gameLoop); requestTitleDraw(1000);
     }
     return { enter, leave, say:vrSay };
