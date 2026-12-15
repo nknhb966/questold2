@@ -66,14 +66,19 @@
     #recoMini button{ border:none; border-radius:99px; padding:5px 10px; background:transparent; color:#f2e7c9; font-size:11px; font-weight:800; cursor:pointer; font-family:inherit; }
     #recoMini button.on{ background:linear-gradient(135deg,#ad7c1c,#8f6717); color:#fff; }
     @media (max-width:700px){ .menu-inner{ padding-top:30px; } }   /* 右上の切り替えと、上の文字が重ならないように */
-    /* メイン画面の並び（ヘッドセット以外＝スマホ・タブレット・PC）：ぬりえ → モデルを みよう → VR・ARで ほんかくはっくつ → あそび方の行
-       ヘッドセット（body.hs-menu）：VR・ARで ほんかくはっくつ → ぬりえ → モデルを みよう → あそび方の行 */
-    .menu-inner > *{ order:0; }
-    .menu-inner > #nuriSection{ order:1; } .menu-inner > #mvSection{ order:2; } .menu-inner > #digSection{ order:3; } .menu-inner > #menuHelpRow{ order:4; }
+    /* メイン画面の並び：タイトル → あそび方 → 体験（ヘッドセット以外＝ぬりえ → モデルを みよう → ほんかくはっくつ／ヘッドセット（body.hs-menu）＝ほんかくはっくつ → ぬりえ → モデルを みよう）→ 会場の方へ */
+    .menu-inner > *{ order:0; } .menu-inner > #venueFoot{ order:9; }
+    .menu-inner > #nuriSection{ order:1; } .menu-inner > #mvSection{ order:2; } .menu-inner > #digSection{ order:3; }
     body.hs-menu .menu-inner > #digSection{ order:1; } body.hs-menu .menu-inner > #nuriSection{ order:2; } body.hs-menu .menu-inner > #mvSection{ order:3; }
     #digSection{ width:100%; margin-top:16px; display:flex; flex-direction:column; align-items:center; }
-    #menuHelpRow{ margin-top:16px; padding-top:16px; border-top:1px solid rgba(233,213,162,.28); flex-wrap:wrap; }   /* あそび方の行の前に区切り線。5つのボタンは 3つ＋2つ に折り返す */
-    #menuHelpRow > .ghost{ flex:1 1 30%; }
+    #menuTopRow{ display:flex; justify-content:center; margin:-8px 0 4px; }
+    #menuTopRow .ghost{ flex:0 0 auto; padding:9px 26px; font-size:14px; border-radius:99px; }
+    #digSection .secBtns{ margin-bottom:4px; }
+    #digSection .secBtns .ghost{ padding:11px 0; font-size:14px; }
+    #venueFoot{ width:100%; margin-top:28px; padding-top:12px; border-top:1px dashed rgba(233,213,162,.3); }
+    .venueFootT{ margin:0 0 8px; font:800 12px sans-serif; color:rgba(238,222,183,.8); letter-spacing:1.5px; text-align:left; }
+    #venueFoot .row{ flex-wrap:wrap; gap:8px; }
+    #venueFoot .ghost{ flex:1 1 30%; min-width:120px; padding:10px 4px; font-size:13px; }
     /* 「VR・ARで ほんかくはっくつ」の見出し（「モデルを みよう」と同じ見た目） */
     .digSectionTitle{ width:100%; box-sizing:border-box; padding-top:14px; margin:0 0 9px; border-top:1px solid rgba(233,213,162,.28);
         font:800 13px sans-serif; color:#eedeb7; letter-spacing:1.5px; opacity:.95; text-align:left; }
@@ -535,6 +540,7 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
     <h1 class="title" id="appTitle">福井恐竜発掘クエスト</h1>
     <p class="subtitle" id="appSubtitle">歩いて探して、恐竜を掘り当てよう</p>
 
+    <div id="menuTopRow"><button type="button" class="ghost" id="openHelp">❓ あそび方</button></div>
     <p id="loadingNote"><i></i>データを読み込み中… <span id="loadingPct"></span><button type="button" id="loadingRetry" style="display:none">🔄 うまく いかない ときは、もういちど よみこむ</button></p>
     <!-- VR・ARで ほんかくはっくつ（入室ボタン・まとめて更新・設定）。並び順は端末で変わる（下の .menu-inner の order） -->
     <div id="digSection">
@@ -620,15 +626,11 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
         </div>
       </div>
     </div>
-    </div><!-- /#digSection -->
-
-    <div class="row" id="menuHelpRow">
-      <button class="ghost" id="openHelp">❓ あそび方</button>
-      <button class="ghost" id="openScoring">📊 得点・カードの仕組み</button>
-      <button class="ghost" id="openRecords">🏅 記録</button>
-      <button class="ghost" id="openStore">💾 データの保存</button>
-      <button class="ghost" id="openVenue">⚙ 会場設定</button>
+    <div class="row secBtns">
+      <button type="button" class="ghost" id="openScoring">📊 得点・カードの仕組み</button>
+      <button type="button" class="ghost" id="openRecords">🏅 記録</button>
     </div>
+    </div><!-- /#digSection -->
 
     <!-- ここから独立パート：発掘モデルを見る（区切り線＋見出しで上の各種ボタンと分離） -->
     <div id="mvSection">
@@ -684,6 +686,15 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
       </div></details>
     </div>
 
+    <!-- 会場の方へ（先生・スタッフ向け）：データの保存・会場設定・設定を もとに もどす -->
+    <div id="venueFoot">
+      <div class="venueFootT">🛠 会場の方へ</div>
+      <div class="row">
+        <button type="button" class="ghost" id="openStore">💾 データの保存</button>
+        <button type="button" class="ghost" id="openVenue">⚙ 会場設定</button>
+        <button type="button" class="ghost" id="resetAllBtn">↺ 設定を もとに もどす</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -810,6 +821,7 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
   <div class="dexview-card" id="dexViewCard"></div>
 </div>
 
+
 <!-- ═══ あそび方モーダル ═══ -->
 <div id="help">
   <div class="helpbox">
@@ -822,9 +834,10 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
       </section>
       <section>
         <h3>🕹 入室とおすすめ設定</h3>
-        <p>タイトルで入室方法を選びます。<b>VR・ARで入る</b>（ヘッドセット）か、<b>画面操作で発掘する</b>（PC・スマホ）です。</p>
+        <p>メイン画面は、タイトルの下に<b>「❓ あそび方」</b>、その下に<b>体験ごとの枠</b>が並びます（スマホ・PC＝「🖍 ぬりえで じぶんの きょうりゅう」→「🔍 モデルを みよう」→「⛏ VR・ARで ほんかくはっくつ」／ヘッドセット＝ほんかくはっくつ が先頭）。ほんかくはっくつの 設定・<b>「📊 得点・カードの仕組み」</b>・<b>「🏅 記録」</b>は、ほんかくはっくつの枠の中にあります。いちばん下の<b>「🛠 会場の方へ」</b>は先生・スタッフ向けで、<b>「💾 データの保存」「⚙ 会場設定」「↺ 設定を もとに もどす」</b>があります。</p>
+        <p>ほんかくはっくつの枠で入室方法を選びます。<b>VR・ARで入る</b>（ヘッドセット）か、<b>画面操作で発掘する</b>（PC・スマホ）です。</p>
         <p>ページを開くと、まず<b>データの読み込み</b>（モデルやカードの準備）をします。「データを読み込み中…」と出ている間は、ボタンが<b>うすい色</b>になっていて押せません。読み込みが終わると、ボタンの色がこくなって押せるようになります。設定を変えて読み込み直すときも同じです。</p>
-        <p><b>おすすめ設定オン</b>（既定）では各設定をおすすめの値に固定し、<b>使っている端末に合う入室ボタンだけ</b>を表示します。モードのボタンの下に、<b>そのモードの設定</b>（その時に意味のある項目だけ）が小さな札で出ます。遊ぶ場所に合わせた大きさや広さは、タイトルの<b>「⚙ 会場設定」</b>で決めます（おすすめ設定のオン・オフに関係なく使われます）。<b>おすすめ設定オフ</b>にすると、その時に意味のある項目が並び、自分で調整できます（入室ボタンも両方表示）。モードで決まっていて 下のボタンで選べない設定は、モードのボタンの下に札で出ます。ボタンの並びは モードで変わらず、おすすめの値に「おすすめ」の印が付いています。<b>モードを切り替えると、オン・オフに関わらず、その組み合わせのおすすめ値が自動でセット</b>されます（オフのときはそこから手動で変えられます）。</p>
+        <p><b>おすすめ設定オン</b>（既定）では各設定をおすすめの値に固定し、<b>使っている端末に合う入室ボタンだけ</b>を表示します。モードのボタンの下に、<b>そのモードの設定</b>（その時に意味のある項目だけ）が小さな札で出ます。遊ぶ場所に合わせた大きさや広さは、<b>「🛠 会場の方へ」</b>の<b>「⚙ 会場設定」</b>で決めます（おすすめ設定のオン・オフに関係なく使われます）。<b>おすすめ設定オフ</b>にすると、その時に意味のある項目が並び、自分で調整できます（入室ボタンも両方表示）。モードで決まっていて 下のボタンで選べない設定は、モードのボタンの下に札で出ます。ボタンの並びは モードで変わらず、おすすめの値に「おすすめ」の印が付いています。<b>モードを切り替えると、オン・オフに関わらず、その組み合わせのおすすめ値が自動でセット</b>されます（オフのときはそこから手動で変えられます）。</p>
       </section>
       <section>
         <h3>🗺 3つのモード</h3>
@@ -882,13 +895,13 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
         <h3>🎴 獲得カード</h3>
         <p>リザルトで<b>カードをゲット</b>し、<b>相棒</b>が1体 仲間になります。</p>
         <p>カードと<b>同じ番号の恐竜</b>が相棒になります。タイムアタックは、設定「獲得カード」が<b>レア度あり</b>（おすすめ）なら<b>スコア</b>でレア度が決まり、<b>まだ持っていないカード</b>が優先されます（全部そろった後は重なることもあります）。<b>あり</b>のときと じっくりコレクションは、その回に掘った恐竜からランダムなので、<b>同じカードが出ることもあります</b>。</p>
-        <p>発掘チャレンジは<b>各ターンのスコアで相棒</b>、最後に<b>獲得カード</b>が決まります（最後の獲得カードでは相棒は増えません）。恐竜のカードは、<b>ぬりえの模様とステータス</b>が入ったカードです。<b>くわしい配点・確率・カードの見方は、タイトルの「📊 得点・カードの仕組み」へ。</b></p>
+        <p>発掘チャレンジは<b>各ターンのスコアで相棒</b>、最後に<b>獲得カード</b>が決まります（最後の獲得カードでは相棒は増えません）。恐竜のカードは、<b>ぬりえの模様とステータス</b>が入ったカードです。<b>くわしい配点・確率・カードの見方は、ほんかくはっくつの枠の「📊 得点・カードの仕組み」へ。</b></p>
         <p class="k">設定「獲得カード」を<b>なし</b>にすると、リザルトにカードのページを出しません（カードと相棒は同じように手に入ります）。</p>
       </section>
       <section>
         <h3>🏅 記録（TOP5）</h3>
         <p>発掘チャレンジ・タイムアタックの成績は<b>それぞれ別のTOP5</b>として保存されます（じっくりコレクションは記録しません）。</p>
-        <p class="k">PC/スマホ：タイトルの「🏅 記録」か、プレイ中の「記録」ボタンから確認・削除（モードごと／すべて）できます。タイムアタックは0点の回は残りません。</p>
+        <p class="k">PC/スマホ：ほんかくはっくつの枠の「🏅 記録」か、プレイ中の「記録」ボタンから確認・削除（モードごと／すべて）できます。タイムアタックは0点の回は残りません。</p>
       </section>
       <section>
         <h3>🗺 ふりかえりマップ</h3>
@@ -898,11 +911,11 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
       <section>
         <h3>📖 発掘図鑑</h3>
         <p>発掘するとシルエットが解除され、日付が記録されます（全8種）。②カウントダウン開始で、その回の図鑑はリフレッシュされます。図鑑の恐竜カードは、<b>ぬりえをしていない元の姿</b>（元のステータス）のカードです。</p>
-        <p class="k">VR：左手の<b>手のひらを上（自分の方）に向けて約2秒で開き、裏返すと閉じます</b>。スタンバイの「相棒えらび」「カードをひく」も いっしょに開け閉めします（はじめは閉じています。閉じている間は、左手に「手のひらを上に向けると〇〇が開きます」と出ます。残り時間などの表示は閉じていても出ます）。カードを選ぶと、カードと3Dモデルが目の前に浮かびます（その間も時間は進みます）。／PC・スマホ：「図鑑」ボタン。カードを選ぶと大きく表示されます。</p>
+        <p class="k">VR：図鑑は<b>左手の左</b>に出ます。<b>左手で つまんだまま 手のひらを上に向けると開き</b>（コントローラーは<b>左トリガーを にぎったまま</b>上に向ける）、開いたら はなしても開いたままです。<b>手のひらを下に向けると閉じます</b>。スタンバイの「相棒えらび」「カードをひく」も いっしょに開け閉めします（はじめは閉じています。閉じている間は、図鑑の所に「つまんだまま 手を 上に向けると〇〇が開きます」と出ます。残り時間などの表示は閉じていても出ます）。カードを選ぶと、左手を中心に<b>左に図鑑・まん中（少し奥）にカード・右に3Dモデル</b>が並びます（図鑑と3Dモデルは同じ奥行き。頭を左右に向けても動きません。3Dモデルは左手の かたむきで回ります。その間も時間は進みます）。／PC・スマホ：「図鑑」ボタン。カードを選ぶと大きく表示されます。</p>
       </section>
       <section>
         <h3>🖍 ぬりえで じぶんの きょうりゅう</h3>
-        <p>タイトルの<b>「📄 ぬりえを いんさつ」</b>で恐竜のぬりえを印刷し、色をぬります。<b>「🖍 ぬりえを よみこむ」</b>でカメラにぬりえを映すと、その恐竜に<b>ぬった模様</b>がつきます。<b>「🔁 ぬりえを れんぞくで よみこむ」</b>（おすすめ設定オフのとき）では、「ぬりえを よみこむ」と同じ画面で、卵の演出なしに 何まいでも続けて読み込めます（「よめたよ！」と出たら、つぎのぬりえに取りかえるだけ。おわる時は「✕ おわる」、カメラだけの画面では「もどる」）。</p>
+        <p>ぬりえの枠の<b>「📄 ぬりえを いんさつ」</b>で恐竜のぬりえを印刷し、色をぬります。<b>「🖍 ぬりえを よみこむ」</b>でカメラにぬりえを映すと、その恐竜に<b>ぬった模様</b>がつきます。<b>「🔁 ぬりえを れんぞくで よみこむ」</b>（おすすめ設定オフのとき）では、「ぬりえを よみこむ」と同じ画面で、卵の演出なしに 何まいでも続けて読み込めます（「よめたよ！」と出たら、つぎのぬりえに取りかえるだけ。おわる時は「✕ おわる」、カメラだけの画面では「もどる」）。</p>
         <p>ぬった色によって、その恐竜の<b>ステータスとスペシャル</b>も変わります（色とステータスの関係は「📊 得点・カードの仕組み」へ）。模様とステータスは、<b>相棒にしたとき・相棒えらびのカード・獲得カード</b>に入ります（図鑑のカードは元のまま）。</p>
         <p class="k">ぬらずに白く残った所は、ふだんは ぬりえどおり白く見えます。「🦖 もとの もよう」にすると、その所を ぬりえなしの時の模様で表示します（見た目だけで、ステータスやカードのスコアは変わりません）。<b>恐竜ごと</b>（「8たいまで ためる」では ぬりえ1まいごと）に決められ、その恐竜の相棒・AR・カードがいっしょに変わります。ARで じぶんで ぬった恐竜を出している時に「⬜ しろは しろ／🦖 しろは もよう」ボタンで変えられます（おすすめ設定のオン・オフに関係なく使えます。たんけんの準備では、おすすめ設定オフの時に見本の恐竜ごとにも変えられます）。</p>
         <p class="k">おすすめ設定オフでは「🎨 みほんから とりこむ」で、見本（cardDebug=2 の見本と同じ模様）を、じぶんで ぬった恐竜として取り込めます（恐竜ごと／ぜんぶ。ぬってある恐竜は上書き）。おすすめ設定は、メイン画面の右上で切り替えます。メイン画面の並びは、ヘッドセットでは「VR・ARで ほんかくはっくつ → ぬりえ → モデルを みよう」、それ以外（スマホ・タブレット・PC）では「ぬりえ → モデルを みよう → VR・ARで ほんかくはっくつ」です。</p>
@@ -925,7 +938,7 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
         <p class="k"><b>獲得カード</b>：<b>🎴 あり</b>／<b>🙈 なし</b>（リザルトにカードのページを出さない）／<b>⭐ レア度あり</b>（タイムアタックだけ。おすすめ）。</p>
         <p class="k"><b>掘り出した恐竜の動き</b>：あるく／とまる。<b>生まれた恐竜が 歩き出すまで</b>（「あるく」のとき。10〜30秒。おすすめ設定オンでは20秒）：その間は においを かいだり、こちらを見たり、はねたりします。</p>
         <p class="k">発掘チャレンジでは、多くの設定が自動で決まります（制限時間は1ターン目30秒・2ターン目60秒・獲得カード レア度あり・相棒は えらぶ（仲間になった相棒）・しばいぬは 2・2・2・スターは 2・3ターン目）。おすすめ設定オフでは<b>3ターン目の制限時間・掘り出した恐竜の動き・歩き出すまで</b>を変えられます。</p>
-        <p class="k">会場に合わせる設定（ワールドの広さ・恐竜の大きさ）は、タイトルの<b>「⚙ 会場設定」</b>にあります。</p>
+        <p class="k">会場に合わせる設定（ワールドの広さ・恐竜の大きさ）は、<b>「🛠 会場の方へ」</b>の<b>「⚙ 会場設定」</b>にあります。</p>
       </section>
       <section>
         <h3>🎮 操作・移動</h3>
@@ -940,7 +953,8 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
       </section>
       <section class="hKeep">
         <h3>⚙ 会場設定・会場セットアップ</h3>
-        <p>タイトルの<b>「⚙ 会場設定」</b>で、遊ぶ場所に合わせた設定をします（先生・スタッフ向け）。おすすめ設定のオン・オフに関係なく使われ、<b>この端末に保存</b>されます（はじめは 端末に合わせた値）。閉じると、変えた内容で読み込み直します。</p>
+        <p>メイン画面の いちばん下<b>「🛠 会場の方へ」</b>の<b>「⚙ 会場設定」</b>で、遊ぶ場所に合わせた設定をします（先生・スタッフ向け）。おすすめ設定のオン・オフに関係なく使われ、<b>この端末に保存</b>されます（はじめは 端末に合わせた値）。閉じると、変えた内容で読み込み直します。</p>
+        <p class="k"><b>↺ 設定を もとに もどす</b>：ほんかくはっくつ・ARで あそぶの設定と、会場設定・床の高さ合わせ・ぬりえの ためかた・しろい ところを、はじめの値に戻します（たしかめてから 読み込み直します）。記録・図鑑・カード・ぬりえ・保存したデータは そのままです。</p>
         <p class="k"><b>恐竜の大きさ</b>：ティラノサウルスの高さで選びます。スライダーのまんなかは「きみの大きさ」1.2m〜「本物の大きさ」4.0m（0.1m刻み）、左はしは きみの大きさの0.6倍・0.8倍、右はしは本物の2・3・4・5倍です（－／＋で となりの値へ）。ほかの恐竜は本物どおりの大きさの比です。最初は ヘッドセット 2.0m、スマホ・PC 4.0m。広さを変えても恐竜の大きさは変わりません。ワールドの広さより大きい恐竜がいる時は注意が出ます（体長がワールドの短い辺の半分より大きい恐竜は、歩きまわらずに その場で向きを変えたり においをかいだりします。歩く先は いつもワールドの中です）。卵からかえった恐竜は、大きさに合わせて 少し後ろへ跳んで着地します。</p>
         <p class="k siteOnly"><b>ワールドの広さ</b>：横X・奥行Z（はじめは スマホ・PC＝30×30m／ヘッドセット＝10×10m）。</p>
         <p class="siteOnly">広場で遊ぶときは、会場の中央に立って向きを合わせ、<b>左手中指グリップ＋Ｙ長押し</b>で、その位置を中央・前方(-Z)として基準を確定します。以降のリセットでは発掘ポイントだけが再配置されます。</p>
@@ -4149,7 +4163,9 @@ let VENUE_SAVED={}; try{ VENUE_SAVED=JSON.parse(LS.getItem(VENUE_KEY)||"{}")||{}
 // イベント用カード作成（?cardDebug=2）：ぬりえの読み取りとカード作りだけを行う。ゲーム（恐竜の事前生成、
 // 描画ループ、モデル表示・AR の準備、ゲームのぬりえ模様の復元）は起動しない。恐竜の設定・モデルの作り方・カードの処理はそのまま使う
 const CARD_EVENT_MODE=/[?&]cardDebug=[23](&|$)/.test(location.search);   // 2＝カード作成／3＝ランキング（サブ画面）
-const CARD_ONLY_MODE=/[?&]cardDebug=[123](&|$)/.test(location.search);    // カードだけの画面（1＝カード確認／2＝カード作成／3＝ランキング）：ゲーム（発掘体験）は起動しない
+const CARD_ONLY_MODE=/[?&]cardDebug=[123](&|$)/.test(location.search);
+const NURI_MODE_KEY="nuriPaintMode";   // ぬりえの ためかた（8たいまで ためる／しゅるいごとに 1たい）
+const NURI_BLANK_KEY = CARD_EVENT_MODE ? "nurieEventBlankOrig" : "nuriBlankOrig";   // ぬっていない しろい ところ（これから よみこむ 恐竜）    // カードだけの画面（1＝カード確認／2＝カード作成／3＝ランキング）：ゲーム（発掘体験）は起動しない
 /* =====================================================================
  * カメラの選び方（サイト共通：ぬりえ読み取り・カード作成・iPhone AR・タブレットAR）
  *   既定の順：①外付けカメラ → ②背面（リア）カメラ → ③前面（フロント）カメラ → ④仮想カメラ（OBS など）
@@ -4698,9 +4714,19 @@ function openStoreModal(){ const m=document.getElementById("storeModal"); if(!m)
     on("storeAllBtn", storeSaveAll);
     on("storePageReload", ()=>location.reload());
     on("openVenue", openVenueModal);
+    on("resetAllBtn", resetAllSettings);
     on("venueClose", closeVenueModal);
     const vm=document.getElementById("venueModal");
     if(vm) ["input","change","click"].forEach(ev=>vm.addEventListener(ev, e=>{ if(e.target && e.target.closest && e.target.closest(".opt")) setTimeout(venueSave, 0); }));
+}
+// 設定を もとに もどす（会場の方へ）：設定だけを 消して ページを 読み込み直す（ほかの 設定は 読み込み直すと 既定に もどる）。
+//   記録・図鑑・カード・ぬりえ・保存したデータ・イベント用カード作成の 設定は 消さない
+async function resetAllSettings(){
+    const items=["VR・ARで ほんかくはっくつ（おすすめ設定・モード など）", "ARで あそぶ（サイズ・たんけんの じゅんび など）",
+        "会場設定（"+["ワールドの 広さ", "恐竜の 大きさ", "VR の ゆかの 高さ合わせ"].join("・")+"）", "ぬりえの ためかた・ぬっていない しろい ところ"];
+    if(!await askConfirm("設定を もとに もどしますか？\n\n"+items.map(t=>"・"+t).join("\n")+"\n\n記録・図鑑・カード・ぬりえ・保存した データは そのままです。ページを 読み込み直します。")) return;
+    try{ [VENUE_KEY, NURI_MODE_KEY, NURI_BLANK_KEY].forEach(k=>LS.removeItem(k)); sessionStorage.removeItem("iarPaperDrop"); }catch(_){ }
+    location.reload();
 }
 function openVenueModal(){ const m=document.getElementById("venueModal"); if(!m) return; updateRecoVisibility(); m.style.display="flex"; }
 document.querySelectorAll("#dbgRow button").forEach(b=>b.onclick=()=>{ location.href=location.pathname+"?cardDebug="+b.dataset.dbg; });   // デバッグモード（1＝カード確認／2＝カード作成／3＝ランキング）
@@ -5073,7 +5099,6 @@ for(let i=0;i<2;i++){
     c.userData.index = i;
 }
 // 手モデルは右手だけ表示（左手は非表示）。姿勢はモード別
-const _hmQ=new THREE.Quaternion();   // updateHandModels用スクラッチ
 function updateHandModels(){
     for(const c of controllers){
         const hm=c.userData.handModel; if(!hm) continue;
@@ -5086,15 +5111,12 @@ function updateHandModels(){
     toolHolder.quaternion.setFromEuler(TOOL_BASE_E);
     if(rightCtrl && rightCtrl.userData.isHand){ toolHolder.quaternion.premultiply(HAND_COMP_Q); toolHolder.position.copy(TOOL_POS_HAND); }
     else toolHolder.position.copy(TOOL_POS_CTRL);
-    // 発掘図鑑ホルダー：ハンド時は世界基準（上向き固定）＋外側へ平行移動
-    if(leftCtrl && leftCtrl.userData.isHand){ dexHolder.quaternion.copy(leftCtrl.getWorldQuaternion(_hmQ).invert()); dexHolder.position.copy(DEX_POS_OFF); }
-    else { dexHolder.quaternion.identity(); dexHolder.position.set(0,0,0); }
 }
 const HAND_POS_OFF = new THREE.Vector3(0.07, 0, 0.07);   // ハンド時の手のずれ補正（外側+x7cm・プレイヤー側+z7cm）
-const DEX_POS_OFF  = new THREE.Vector3(0.07, 0, 0);      // 図鑑を外側へ7cm（方向反転）※要調整
 // 左右の解決：connected イベントの handedness を信頼（0/1の並びは環境依存のため）
 let leftCtrl = controllers[1], rightCtrl = controllers[0]; // 既定（0=右, 1=左）
-const dexHolder  = new THREE.Group();  // 左手のひら側：発掘図鑑
+const dexHolder  = new THREE.Group();  // 発掘図鑑（左手の 左。位置は 毎フレーム dexRowUpdate の 並びから）
+scene.add(dexHolder);
 const toolHolder = new THREE.Group();  // 右手：発掘道具モデル
 toolHolder.visible=false;              // 既定は非表示（トリガーを押している間だけ表示）
 toolHolder.position.set(-0.05, -0.03, -0.05);  // 手のひら側（内側）へ
@@ -5110,7 +5132,6 @@ const TOOL_POS_HAND = new THREE.Vector3(0.04, -0.05, 0.07);       // ハンド�
 let lastRightPress=0; // 右トリガー/つまみの保持状態・二回連続判定
 let toolActive=false;   // 押し始め時刻・道具アクティブ（0.22秒保持で有効＝2回押しの一瞬表示を防ぐ）
 function attachAccessories(){
-    if(leftCtrl  && dexHolder.parent  !== leftCtrl)  leftCtrl.add(dexHolder);
     if(rightCtrl && toolHolder.parent !== rightCtrl) rightCtrl.add(toolHolder);
 }
 controllers.forEach(c=>{
@@ -5122,18 +5143,15 @@ controllers.forEach(c=>{
         if(h==="right") rightCtrl = c;
         attachAccessories();
     });
-    c.addEventListener("disconnected", ()=>{ c.userData.handedness=null; c.userData.isHand=false; });
-    // ハンドトラッキング：右つまみ＝道具を持つ（離すと手に戻る）／二回連続つまみ＝相棒に聞く
+    c.addEventListener("disconnected", ()=>{ c.userData.handedness=null; c.userData.isHand=false; c.userData.selHeld=false; });
+    // ハンドトラッキング：右つまみ＝道具を持つ（離すと手に戻る）／二回連続つまみ＝相棒に聞く。selHeld＝つまんでいる／トリガーを にぎっている（左手で 図鑑を 開く）
     c.addEventListener("selectstart", ()=>{
+        c.userData.selHeld=true;
         if(typeof LITE!=="undefined" && LITE.active) return;   // Lite AR中はゲームのトリガー処理をしない
         if(!c.userData.isHand) return;
         if(c.userData.handedness==="right"){ if(GAME.active){ onRightPressEdge(); } }
     });
-    c.addEventListener("selectend", ()=>{
-        if(typeof LITE!=="undefined" && LITE.active) return;   // Lite AR中は無視
-        if(!c.userData.isHand) return;
-        if(c.userData.handedness==="right"){ }
-    });
+    c.addEventListener("selectend", ()=>{ c.userData.selHeld=false; });
 });
 attachAccessories();
 // 手（ハンドトラッキング）— 指先の探査に使用（見た目はコントローラー側の手モデルを共用）
@@ -6120,18 +6138,18 @@ function makeBuddyRandomBtnTex(){
     g.fillStyle="#fff"; g.font="bold 34px sans-serif"; g.textAlign="center"; g.textBaseline="middle"; g.fillText("カードをひく",128,48);
     return new THREE.CanvasTexture(cv);
 }
-function buddyRandomWanted(){   // 「カードをひく」を出す場面（手のひらの開け閉めは のぞく）
+function buddyRandomWanted(){   // 「カードをひく」を出す場面（図鑑の 開け閉めは のぞく）
     const inStandby = (typeof gamePhase==="function" && gamePhase()==="standby");
     return questXR() && inStandby && !noBuddy() && (typeof buddyRandom!=="undefined" && buddyRandom) && !dogOnly && !(!GAME.challenge && onlyDogBuddy()) && !(typeof _sceneDimmed!=="undefined" && _sceneDimmed);   // ランダムモードのみ・選択パネルの直下／TA・コレクションで候補が犬だけ／暗転中は非表示
 }
 function updateBuddyRandomBtn(){
-    const show = buddyRandomWanted() && DEX_PALM.open;   // 手のひらで開け閉め（図鑑と同じ）
+    const show = buddyRandomWanted() && DEX_PALM.open;   // 図鑑と いっしょに 開け閉め
     if(!show){ if(_buddyRandomBtn) _buddyRandomBtn.visible=false; return; }
     if(!_buddyRandomBtn){ _buddyRandomBtn=new THREE.Mesh(new THREE.PlaneGeometry(0.3,0.1125), new THREE.MeshBasicMaterial({map:makeBuddyRandomBtnTex(),transparent:true,depthTest:true})); _buddyRandomBtn.renderOrder=1000; scene.add(_buddyRandomBtn); _buddyRandomBtn.scale.setScalar(1.0); }   // 幅=図鑑と同じ0.30。位置/向きは placeBuddyPanels で毎フレーム設定
-    _buddyRandomBtn.visible=true;   // 位置/スケールは生成時に左手(dexHolder)基準で固定済み
+    _buddyRandomBtn.visible=true;   // 位置は 毎フレーム placeBuddyPanels（図鑑の 右）
 }
 
-/* ===================================================== * VR相棒えらびパネル（右手前方に固定・3×3）。左手の発掘図鑑とは色/位置/見出しで区別 * セル0-7=相棒8種（獲得済み=選択可／未獲得=名称は見えるが不可）、セル8=🎲ランダム * 手動選択でもランダムでも同じこのUI。右手レイ＋右トリガーで選択。スタンバイのみ表示。 * ===================================================== */
+/* ===================================================== * VR相棒えらびパネル（図鑑の 右・3×3）。左手の発掘図鑑とは色/位置/見出しで区別 * セル0-7=相棒8種（獲得済み=選択可／未獲得=名称は見えるが不可）、セル8=🎲ランダム * 手動選択でもランダムでも同じこのUI。右手レイ＋右トリガーで選択。スタンバイのみ表示。 * ===================================================== */
 const buddyGridVR=(function(){
     const W=1080,H=1120;   // 解像度2倍（文字くっきり）
     const cv=document.createElement("canvas"); cv.width=W; cv.height=H;
@@ -6187,21 +6205,14 @@ function placeYawFront(obj, yOff, dist){   // 正面・指定の高さオフセ�
     obj.quaternion.setFromEuler(_pyfE.set(0, Math.atan2(-fwd.x, -fwd.z), 0));   // プレイヤーに正対（水平）
 }
 let _bgKey="";
-const _pbH=new THREE.Vector3(),_pbP=new THREE.Vector3(),_pbUp=new THREE.Vector3(),_pbHq=new THREE.Quaternion(),_pbFwd=new THREE.Vector3(),_pbRight=new THREE.Vector3(),_pbAway=new THREE.Vector3(),_pbM4=new THREE.Matrix4();
-function placeBuddyPanels(){   // 「カードをひく」「相棒えらび」を、発掘図鑑から水平右70cmの固定点に置き、向きだけプレイヤーへ正対
+const _pbH=new THREE.Vector3(),_pbP=new THREE.Vector3(),_pbUp=new THREE.Vector3(0,1,0),_pbAway=new THREE.Vector3(),_pbM4=new THREE.Matrix4();
+function placeBuddyPanels(){   // 「カードをひく」「相棒えらび」を、発掘図鑑の 右（図鑑と 同じ 並び・同じ 奥行き）に置き、向きだけプレイヤーへ正対
     if(!questXR() || !leftCtrl || typeof dexPanel==="undefined") return;
-    player.updateMatrixWorld(true);
     const H=camera.getWorldPosition(_pbH);
-    const P=dexPanel.mesh.getWorldPosition(_pbP);   // 発掘図鑑の位置（左手に追従）
-    const up=_pbUp.set(0,1,0);
-    // 「右方向」は発掘図鑑を持つ左手の水平向きから求める：体を回す(スナップ/実回転)と手も回る＝追従／首振り(頭)では手は動かない＝非追従
-    const hq=leftCtrl.getWorldQuaternion(_pbHq);
-    let fwd=_pbFwd.set(0,0,-1).applyQuaternion(hq); fwd.y=0;
-    if(fwd.lengthSq()<1e-4){ fwd=_pbFwd.set(0,0,-1).applyQuaternion(camera.getWorldQuaternion(_pbHq)); fwd.y=0; }
-    fwd.normalize();
-    const right=_pbRight.set(-fwd.z, 0, fwd.x).normalize();   // fwd の水平右
+    const P=dexHolder.getWorldPosition(_pbP);   // 発掘図鑑の位置（左手の 左）
+    const up=_pbUp, right=DEX_ROW.r;            // 並びの 右（プレイヤーから 左手を 見た 向き。頭を 左右に 向けても 動かない）
     function place(obj, side, upOff){
-        obj.position.copy(P).addScaledVector(right, side).addScaledVector(up, upOff);   // 図鑑から右へ70cm＋上下（固定点）
+        obj.position.copy(P).addScaledVector(right, side).addScaledVector(up, upOff);   // 図鑑から右へ＋上下
         const away=_pbAway.copy(obj.position).multiplyScalar(2).sub(H);
         obj.quaternion.setFromRotationMatrix(_pbM4.lookAt(obj.position, away, up));   // 面(+Z)をプレイヤーへ正対
     }
@@ -6209,15 +6220,15 @@ function placeBuddyPanels(){   // 「カードをひく」「相棒えらび」�
     if(typeof _buddyRandomBtn!=="undefined" && _buddyRandomBtn && _buddyRandomBtn.visible) place(_buddyRandomBtn, 0.60, 0.20);   // 上段＝カードをひく（縦に揃える）
     if(typeof chRoundPanel!=="undefined" && chRoundPanel.mesh.visible) place(chRoundPanel.mesh, 0.60, 0.166);   // 相棒えらびの上（同じ挙動・スタンバイ〜カウントダウン中）
 }
-function buddyGridWanted(){   // 「相棒えらび」を出す場面（手のひらの開け閉めは のぞく）
+function buddyGridWanted(){   // 「相棒えらび」を出す場面（図鑑の 開け閉めは のぞく）
     // スタンバイのみ（リザルト→スタンバイでも正しく判定。DOM相棒UIと同じ gamePhase を使用）
     const inStandby = (typeof gamePhase==="function" && gamePhase()==="standby");
     return questXR() && inStandby && !noBuddy() && !dogOnly && !(GAME.challenge && GAME.chLockBuddy) && !(!GAME.challenge && onlyDogBuddy()) && !(typeof _sceneDimmed!=="undefined" && _sceneDimmed);   // チャレンジ1ターン目は犬固定／TA・コレクションで候補が犬だけ／暗転中は非表示
 }
 function updateBuddyGridVR(){
-    const show = buddyGridWanted() && DEX_PALM.open;   // 手のひらで開け閉め（図鑑と同じ）
+    const show = buddyGridWanted() && DEX_PALM.open;   // 図鑑と いっしょに 開け閉め
     if(!show){ buddyGridVR.mesh.visible=false; return; }
-    buddyGridVR.mesh.visible=true;   // 位置/スケールは生成時に左手(dexHolder)基準で固定済み
+    buddyGridVR.mesh.visible=true;   // 位置は 毎フレーム placeBuddyPanels（図鑑の 右）
     const key=(companionKind||"")+"|"+((typeof buddyMode!=="undefined")?buddyMode:"")+"|"+((typeof buddyCandidates==="function")?buddyCandidates().join(","):"");
     if(key!==_bgKey){ _bgKey=key; buddyGridVR.draw(); }   // 状態変化時だけ再描画
 }
@@ -6287,7 +6298,7 @@ const bubble = (function(){
     toolHolder.add(g);
 }
 
-/* ===================================================== * 左手のひら側の発掘図鑑パネル（VRセッション中に確認できる） * ===================================================== */
+/* ===================================================== * 発掘図鑑パネル（VR：左手の 左。VRセッション中に確認できる） * ===================================================== */
 const dexPanel=(function(){
     const cv=document.createElement("canvas"); cv.width=512; cv.height=640;
     const ctx=cv.getContext("2d");
@@ -6295,7 +6306,6 @@ const dexPanel=(function(){
     try{ tex.colorSpace = THREE.SRGBColorSpace; }catch(_){ try{ tex.encoding = THREE.sRGBEncoding; }catch(__){} }   // カードの退色を防ぐ
     const mat=new THREE.MeshBasicMaterial({map:tex, transparent:true, side:THREE.DoubleSide, depthTest:true});
     const mesh=new THREE.Mesh(new THREE.PlaneGeometry(0.30,0.375), mat);
-    mesh.position.set(0,0.10,-0.06);
     mesh.renderOrder=1100;   // 相棒えらびパネル(1000)より手前に描画（深度の見え方を正常化）
     dexHolder.add(mesh);
     function roundRect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
@@ -6361,7 +6371,7 @@ const taClock=(function(){
     const cv=document.createElement("canvas"); cv.width=634; cv.height=128; const c=cv.getContext("2d");   // 幅1.5倍×1.1
     const tex=new THREE.CanvasTexture(cv);
     const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex, transparent:true, depthTest:true}));
-    spr.scale.set(0.3465,0.07,1); spr.position.set(0,0.31,-0.02); spr.visible=false;   // 横幅1.1倍（高さ・文字サイズは維持）
+    spr.scale.set(0.3465,0.07,1); spr.position.set(0,0.215,0.02); spr.visible=false;   // 横幅1.1倍（高さ・文字サイズは維持）
     dexHolder.add(spr);
     let last="";
     function draw(txt,big){ if(txt===last) return; last=txt; c.clearRect(0,0,634,128);
@@ -6442,50 +6452,94 @@ function updateChRoundPanel(){
     const key=GAME.ch.turn+"|"+((GAME.ch.userTime)||TIME_LIMIT);
     if(key!==_chRoundKey){ _chRoundKey=key; chRoundPanel.draw(GAME.ch.turn); }
 }
-// 発掘図鑑は 手のひらで開け閉めする（ARで あそぶ の左手パネルと同じ：手のひらを自分に向けて LITE_PALM_OPEN_MS 続けたら開く／裏返して LITE_PALM_CLOSE_MS 続けたら閉じる）
-//   はじめは閉じている。ホログラム（図鑑カード）を出している間は、左手の向きでモデルを回すので 開け閉めしない。残り時間などの表示（taClock）は 閉じていても出す
+// 発掘図鑑の 開け閉め：左手で つまんだまま（コントローラーは 左トリガーを にぎったまま）手のひらを 上に向けて DEX_OPEN_MS 続けたら 開く。
+//   開いたら つまむのを やめても 開いたまま。手のひらを 下に向けて DEX_CLOSE_MS 続けたら 閉じる。はじめは 閉じている。
+//   ホログラム（図鑑カード）を 出している間は、左手の向きで モデルを 回すので 開け閉めしない。残り時間などの表示（taClock）は 閉じていても 出す
+const DEX_OPEN_MS=300, DEX_CLOSE_MS=300;
+const DEX_PALM_UP=0.4, DEX_PALM_DOWN=-0.3;   // 手のひらの 上向き度（1＝真上）：これより 上で 開く／これより 下で 閉じる
 const DEX_PALM={ open:false, raw:null, since:0 };
-function dexPalmReset(){ DEX_PALM.open=false; DEX_PALM.raw=null; DEX_PALM.since=0; }
-// 閉じている間の案内（左手の 図鑑の所）：「手のひらを上に向けると 図鑑（と相棒えらび）が開きます」
+function dexPalmReset(){ DEX_PALM.open=false; DEX_PALM.raw=null; DEX_PALM.since=0; DEX_ROW.init=false; }
+const _dgW=new THREE.Vector3(), _dgA=new THREE.Vector3(), _dgB=new THREE.Vector3(), _dgQ=new THREE.Quaternion();
+function leftHandJoints(){   // ハンドトラッキングの 左手の 関節（見えていない時は null）
+    if(!leftCtrl || !leftCtrl.userData.isHand) return null;
+    const hd=hands && hands[controllers.indexOf(leftCtrl)], js=hd && hd.joints;
+    return (js && js["wrist"] && js["wrist"].visible!==false && js["index-finger-metacarpal"] && js["pinky-finger-metacarpal"]) ? js : null;
+}
+function dexPalmUp(){   // 左手の 手のひらの 上向き度（1＝真上・-1＝真下）
+    const js=leftHandJoints();
+    let n;
+    if(js){ const w=js["wrist"].getWorldPosition(_dgW);
+        n=js["pinky-finger-metacarpal"].getWorldPosition(_dgA).sub(w).cross(js["index-finger-metacarpal"].getWorldPosition(_dgB).sub(w)); }   // 左手：小指 × 人差し指 ＝ 手のひらの 向き
+    else n=_dgA.copy(LITE_PALM_AXIS).applyQuaternion(leftCtrl.getWorldQuaternion(_dgQ));   // コントローラー：手のひら側（ARで あそぶ と 同じ 軸）
+    const l=n.length(); return l>1e-6 ? n.y/l : 0;
+}
+function dexPinch(){   // 左手で つまんでいる（ハンド）／左トリガーを にぎっている（コントローラー）
+    if(leftCtrl.userData.selHeld) return true;
+    const js=leftHandJoints();
+    return !!(js && js["thumb-tip"] && js["index-finger-tip"] && js["thumb-tip"].getWorldPosition(_dgA).distanceTo(js["index-finger-tip"].getWorldPosition(_dgB))<0.02);
+}
+// 図鑑・カード・ホログラムの 並び（左手を 中心に 横一列）：左＝発掘図鑑／中央（少し 奥・上）＝カード／右＝ホログラム
+//   並びの 向きは プレイヤー（頭）から 左手を 見た 水平方向で 決める（頭を 左右に 向けても 動かない）。図鑑と ホログラムは プレイヤーから 同じ 奥行き
+const DEX_ROW={ dexX:-0.28, holoX:0.36, cardZ:0.15, y:0.12, cardY:0.24, cardW:0.34,
+    L:new THREE.Vector3(), H:new THREE.Vector3(), f:new THREE.Vector3(0,0,-1), r:new THREE.Vector3(1,0,0), yaw:0, init:false };
+const _drP=new THREE.Vector3();
+function dexRowUpdate(){
+    const H=camera.getWorldPosition(DEX_ROW.H), p=leftCtrl.getWorldPosition(_drP);
+    if(!DEX_ROW.init){ DEX_ROW.L.copy(p); DEX_ROW.init=true; } else DEX_ROW.L.lerp(p, 0.5);   // 手の ふるえを 少し ならす
+    const f=DEX_ROW.f.set(DEX_ROW.L.x-H.x, 0, DEX_ROW.L.z-H.z);
+    if(f.lengthSq()<0.01){ camera.getWorldDirection(f); f.y=0; if(f.lengthSq()<1e-4) f.set(0,0,-1); }   // 手が 頭の 真下に 近い時は 見ている方向
+    f.normalize();
+    DEX_ROW.r.set(-f.z, 0, f.x);
+    DEX_ROW.yaw=Math.atan2(-f.x, -f.z);   // この 向きで -z＝奥（f）／+x＝右（r）
+}
+function dexRowPos(out, x, z, y){ return out.copy(DEX_ROW.L).addScaledVector(DEX_ROW.r, x).addScaledVector(DEX_ROW.f, z).setY(DEX_ROW.L.y+y); }
+// 閉じている間の案内（図鑑の 所）：「つまんだまま 手を 上に向けると 図鑑（と相棒えらび）が開きます」
 const dexHint=(function(){
     const W=640, H=150, cv=document.createElement("canvas"); cv.width=W; cv.height=H;
     const ctx=cv.getContext("2d"), tex=new THREE.CanvasTexture(cv);
     try{ tex.colorSpace=THREE.SRGBColorSpace; }catch(_){ try{ tex.encoding=THREE.sRGBEncoding; }catch(__){} }
     const mesh=new THREE.Mesh(new THREE.PlaneGeometry(0.30, 0.30*H/W), new THREE.MeshBasicMaterial({ map:tex, transparent:true, side:THREE.DoubleSide, depthTest:true }));
-    mesh.position.set(0,0.10,-0.06); mesh.renderOrder=1100; mesh.visible=false; dexHolder.add(mesh);
+    mesh.renderOrder=1100; mesh.visible=false; dexHolder.add(mesh);
     let last="";
-    function draw(what){
-        if(what===last) return; last=what;
+    function draw(what, hand){
+        const key=what+"|"+hand; if(key===last) return; last=key;
         ctx.clearRect(0,0,W,H);
         ctx.fillStyle="rgba(18,12,32,0.86)"; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(6,6,W-12,H-12,26); else ctx.rect(6,6,W-12,H-12); ctx.fill();
         ctx.strokeStyle="#d8b46a"; ctx.lineWidth=4; ctx.stroke();
         ctx.textAlign="center"; ctx.textBaseline="middle";
-        ctx.fillStyle="#ffffff"; ctx.font="bold 40px sans-serif"; ctx.fillText("✋ 手のひらを上に向けると", W/2, 52);
-        ctx.fillStyle="#ffe066"; let fs=40; ctx.font="bold "+fs+"px sans-serif"; const t2=what+"が開きます";
+        const t1=hand ? "👌 つまんだまま 手を 上に向けると" : "トリガーを にぎったまま 上に向けると";
+        ctx.fillStyle="#ffffff"; let fs1=38; ctx.font="bold "+fs1+"px sans-serif";
+        while(ctx.measureText(t1).width>W-40 && fs1>24){ fs1-=2; ctx.font="bold "+fs1+"px sans-serif"; }
+        ctx.fillText(t1, W/2, 52);
+        ctx.fillStyle="#ffe066"; let fs=40; ctx.font="bold "+fs+"px sans-serif"; const t2=what+"が 開きます";
         while(ctx.measureText(t2).width>W-40 && fs>24){ fs-=2; ctx.font="bold "+fs+"px sans-serif"; }
         ctx.fillText(t2, W/2, 104);
         tex.needsUpdate=true;
     }
     return { mesh, draw };
 })();
+const _dpCam=new THREE.Vector3();
 function updateDexPanel(){
     if(!questXR() || !leftCtrl){ dexHolder.visible=false; return; }
     dexHolder.visible = true;
+    dexRowUpdate();
+    dexRowPos(dexHolder.position, DEX_ROW.dexX, 0, DEX_ROW.y);   // 図鑑は 左手の 左（開いている時も 閉じている時も）
+    dexHolder.rotation.set(0, DEX_ROW.yaw, 0);
     if(!holo){
-        const raw=litePalmFacing(), t=performance.now();
+        const up=dexPalmUp(), t=performance.now();
+        const raw = DEX_PALM.open ? up>DEX_PALM_DOWN : (up>DEX_PALM_UP && dexPinch());   // 開いている時は 手のひらが 下を向くまで 開いたまま
         if(raw!==DEX_PALM.raw){ DEX_PALM.raw=raw; DEX_PALM.since=t; }   // 生の状態が変わったら計測開始
-        if(raw!==DEX_PALM.open && t-DEX_PALM.since>=(raw ? LITE_PALM_OPEN_MS : LITE_PALM_CLOSE_MS)){
+        if(raw!==DEX_PALM.open && t-DEX_PALM.since>=(raw ? DEX_OPEN_MS : DEX_CLOSE_MS)){
             DEX_PALM.open=raw;
             try{ if(raw) chord([131,165,196],0.06,"sine",0.4); else chord([196,165,131],0.06,"sine",0.4); }catch(_){ }   // 開く/閉じる音（ARで あそぶ と同じ）
         }
     } else DEX_PALM.raw=null;   // ホログラムを閉じたら 測り直す
     dexPanel.mesh.visible=DEX_PALM.open;
-    const _cw=camera.getWorldPosition(new THREE.Vector3());
-    dexPanel.mesh.lookAt(_cw);
-    // 閉じている間は「手のひらを上に向けると 〇〇が開きます」（相棒えらび・カードをひく が出せる時は いっしょに）
+    const cw=camera.getWorldPosition(_dpCam);
+    dexPanel.mesh.lookAt(cw);
     const hint=!DEX_PALM.open && !holo;
     dexHint.mesh.visible=hint;
-    if(hint){ dexHint.draw((buddyGridWanted() || buddyRandomWanted()) ? "図鑑と相棒えらび" : "図鑑"); dexHint.mesh.lookAt(_cw); }
+    if(hint){ dexHint.draw((buddyGridWanted() || buddyRandomWanted()) ? "図鑑と相棒えらび" : "図鑑", !!leftCtrl.userData.isHand); dexHint.mesh.lookAt(cw); }
 }
 /* 右手のレイで図鑑カードを指す → 右トリガーで「トレカ＋モデル」をホログラム風に宙へ表示 */
 const _dexRay=new THREE.Raycaster();
@@ -6537,9 +6591,9 @@ function cloneContBase(src){
 function buildHologram(idx){
     closeHologram();
     const g=new THREE.Group();
-    const card=new THREE.Mesh(new THREE.PlaneGeometry(0.6,0.9),   // 図鑑のカード（ぬり絵なし）
+    const card=new THREE.Mesh(new THREE.PlaneGeometry(DEX_ROW.cardW, DEX_ROW.cardW*1.5),   // 図鑑のカード（ぬり絵なし）
         new THREE.MeshBasicMaterial({map:cardTexture((typeof GAME!=="undefined"&&GAME.digTarget)?GAME.digTarget:curTarget, idx), transparent:true, opacity:0.98, side:THREE.DoubleSide, toneMapped:false, depthTest:true, depthWrite:false}));
-    card.position.set(0.05,0.34,-0.2); card.renderOrder=1100; g.add(card);   // 右へ+0.2m・相棒パネル(1000)より手前
+    card.position.set(0, DEX_ROW.cardY-DEX_ROW.y, -DEX_ROW.cardZ); card.renderOrder=1100; g.add(card);   // 並びの 中央（左手の上）・少し 奥。相棒パネル(1000)より手前
     let dino=null;
     { try{
         const cached=dinoDigModels[idx];
@@ -6562,51 +6616,37 @@ function buildHologram(idx){
             const arr=(wasArr?o.material:[o.material]).map(m=>{ const c=m.clone(); c.transparent=true; c.opacity=(m.opacity!==undefined?m.opacity:1); c.depthTest=true; c.depthWrite=true; return c; });
             o.material=wasArr?arr:arr[0]; o.renderOrder=1100;
         }});
-        const holoH = dinoHoloH(idx);
-        const nearBias = Math.max(0, (0.5 - holoH)) * 1.1;   // 小さいほどプレイヤー側へ（最大約+0.5m）
-        const mg=new THREE.Group(); mg.position.set(0.46,0.0, -0.7 + nearBias); mg.add(model); g.add(mg); g.userData.mg=mg; g.userData.card=card;  // 右へ+0.1m・回転中心ごと手前へ
+        const sz=bb.getSize(new THREE.Vector3()), rad=0.5*Math.hypot(sz.x, sz.z);   // 回しても カードに かからない 横の はば
+        const mg=new THREE.Group(); mg.position.set(Math.min(0.8, Math.max(DEX_ROW.holoX, rad+DEX_ROW.cardW*0.5*0.75)), 0, 0); mg.add(model); g.add(mg); g.userData.mg=mg; g.userData.card=card;   // 並びの 右（図鑑と 同じ 奥行き）
     } else g.userData.card=card;
     scene.add(g);
     sfxLocate(); vibrate(70,0.6);   // 暗転の直前に選択音＋バイブ（holoをセットすると暗転で抑制されるため、先に鳴らす）
     holo={ group:g, idx, dino }; updateHologram();
     if(typeof setSceneDim==="function") setSceneDim(true);   // 図鑑カード表示中は他を暗転（図鑑/カード/ホログラムは非ライト材質で明るいまま）
 }
-// 毎フレーム：左手の位置に追従。カードは常にプレイヤーを向く。モデルは左手の角度で回る
-const _hCam=new THREE.Vector3(),_hCamDir=new THREE.Vector3(),_hBase=new THREE.Vector3(),_hDir=new THREE.Vector3(),_hQW=new THREE.Quaternion(),_hQYaw=new THREE.Quaternion(),_hDAmp=new THREE.Quaternion(),_hE=new THREE.Euler();
+// 毎フレーム：並び（dexRowUpdate）の 中央に 追従。カードは常にプレイヤーを向く。モデルは左手の角度で回る
+const _hCam=new THREE.Vector3(),_hQW=new THREE.Quaternion(),_hQYaw=new THREE.Quaternion(),_hDAmp=new THREE.Quaternion(),_hE=new THREE.Euler();
 function updateHologram(){
     if(!holo) return;
+    if(!questXR() || !leftCtrl){ closeHologram(); return; }
     const g=holo.group, cam=camera.getWorldPosition(_hCam);
     const mg=g.userData.mg, card=g.userData.card;
-    const camDir=camera.getWorldDirection(_hCamDir); camDir.y=0; if(camDir.lengthSq()<1e-4) camDir.set(0,0,-1); camDir.normalize();
-    const viewYaw=Math.atan2(-camDir.x, -camDir.z);   // gの+x=プレイヤーの右／-z=奥 になるヨー
-    if(questXR() && leftCtrl){
-        const base=leftCtrl.getWorldPosition(_hBase); base.y+=0.30;
-        g.position.lerp(base, 0.4);
-        g.rotation.set(0, viewYaw, 0);                                   // プレイヤー基準：カード左・モデル右を固定
-        if(card) card.lookAt(cam);                                      // カードは常にプレイヤーを向く
-        if(mg){
-            if(leftCtrl.userData.isHand){
-                // 左手をコントローラーのように扱う：現在の手首Quaternion（手に追従するleftCtrlから）をニュートラル基準で分解し各1.5倍
-                const qWrist=leftCtrl.getWorldQuaternion(_hQW);
-                const qYaw=_hQYaw.setFromAxisAngle(_YAXIS, viewYaw);        // プレイヤー基準
-                const wristLocal=qYaw.invert().multiply(qWrist);                            // 手首をプレイヤー基準へ
-                const e=_hE.setFromQuaternion(wristLocal,'YXZ');              // Yaw(y)/Pitch(x)/Roll(z)へ分解（軸入れ替わりなし）
-                e.z-=HOLO_NEUTRAL_ROLL;                                                     // ニュートラルの手首roll分を引く（ニュートラルで水平）
-                e.x*=HOLO_AMP_PY; e.y*=HOLO_AMP_PY; e.z*=HOLO_AMP_ROLL;                     // Pitch/Yawは2.5倍・Rollは1.5倍
-                const dAmp=_hDAmp.setFromEuler(e);
-                mg.quaternion.copy(dAmp).multiply(HOLO_MODEL_FACE);                         // 増幅回転＋正面補正（g基準）
-            } else {
-                const hq=leftCtrl.getWorldQuaternion(_hQW);               // コントローラー：そのままの向き
-                mg.quaternion.copy(g.quaternion).invert().multiply(hq);
-            }
+    dexRowPos(g.position, 0, 0, DEX_ROW.y);
+    g.rotation.set(0, DEX_ROW.yaw, 0);                                  // 並びの 向き：カード 中央・モデル 右
+    if(card) card.lookAt(cam);                                          // カードは常にプレイヤーを向く
+    if(mg){
+        if(leftCtrl.userData.isHand){
+            // 左手をコントローラーのように扱う：現在の手首Quaternion（手に追従するleftCtrlから）をニュートラル基準で分解し増幅
+            const qWrist=leftCtrl.getWorldQuaternion(_hQW);
+            const qYaw=_hQYaw.setFromAxisAngle(_YAXIS, DEX_ROW.yaw);    // 並びの 向き 基準
+            const wristLocal=qYaw.invert().multiply(qWrist);
+            const e=_hE.setFromQuaternion(wristLocal,'YXZ');              // Yaw(y)/Pitch(x)/Roll(z)へ分解（軸入れ替わりなし）
+            e.z-=HOLO_NEUTRAL_ROLL;                                       // ニュートラルの手首roll分を引く（ニュートラルで水平）
+            e.x*=HOLO_AMP_PY; e.y*=HOLO_AMP_PY; e.z*=HOLO_AMP_ROLL;       // Pitch/Yawは2.5倍・Rollは1.5倍
+            mg.quaternion.copy(_hDAmp.setFromEuler(e)).multiply(HOLO_MODEL_FACE);   // 増幅回転＋正面補正（g基準）
+        } else {
+            mg.quaternion.copy(g.quaternion).invert().multiply(leftCtrl.getWorldQuaternion(_hQW));   // コントローラー：そのままの向き
         }
-    } else {
-        const dir=_hDir.set(0,0,-1).applyQuaternion(camera.getWorldQuaternion(_hQW)); dir.y=0; if(dir.lengthSq()<1e-4) dir.set(0,0,-1); dir.normalize();
-        const base=_hBase.copy(cam).addScaledVector(dir,1.1); base.y=cam.y-0.05;
-        g.position.lerp(base,0.25);
-        g.rotation.set(0, viewYaw, 0);                                   // デスクトップも同様にカード左・モデル右
-        if(card) card.lookAt(cam);
-        if(mg) mg.rotation.y+=0.006;
     }
     const now=performance.now(), ph=now*0.006;
     if(holo.dino){ const m=holo.dino.userData.model;
@@ -8357,7 +8397,7 @@ renderer.xr.addEventListener("sessionstart", ()=>{ unlockAudio();
     if(TABAR.on) return;   // タブレットARのセッションは tabarStartWebXR 側で初期化（Quest用の入室処理は行わない）
     floorCalApply();   // 床キャリブレーション：覚えている床の高さで 基準空間を ずらす（高さを決める前に）
     const session=renderer.xr.getSession();
-    try{ dexPalmReset(); }catch(_){}   // 発掘図鑑は 閉じた状態から（手のひらを向けると開く）
+    try{ dexPalmReset(); }catch(_){}   // 発掘図鑑は 閉じた状態から（つまんだまま 手のひらを 上に向けると 開く）
     try{ renderer.xr.setReferenceSpaceType("local-floor"); }catch(_){}   // 床基準を確実に
     // AR判定：セッションモード優先（初回はenvironmentBlendModeが未確定なことがある）
     let isAR=false;
@@ -9004,8 +9044,8 @@ function updateRevealFX3D(){
         fx.flash.scale.setScalar(1+t*(fx.lv>=4?9:6)); fx.flash.material.opacity=0.85*(1-t);   // 3倍まで速く広がる
     }
 }
-function cardRarityOf(idx){   // カードのレア度（恐竜＝番号で決まる）
-    { const k=spotDino(idx)?spotDino(idx).key:null; return (k&&COMPANIONS[k])?COMPANIONS[k].rarity:"ノーマル"; }
+function cardRarityOf(idx){   // 恐竜カードのレア度（番号で決まる）
+    const k=spotDino(idx)?spotDino(idx).key:null; return (k&&COMPANIONS[k])?COMPANIONS[k].rarity:"ノーマル";
 }
 function buddyRarityOf(i){   // 相棒のレア度（恐竜＝カードと同じ）
     return cardRarityOf(i);
@@ -12199,7 +12239,7 @@ addEventListener("resize", ()=>requestTitleDraw(800));   // 画面の大きさ�
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) requestTitleDraw(800); });
 renderer.domElement.addEventListener("webglcontextrestored", ()=>requestTitleDraw(800));
 if(CARD_ONLY_MODE) setTimeout(()=>renderer.setAnimationLoop(null), 0);   // カードだけの画面：ゲームの描画ループは回さない（下で登録した直後に外す）
-renderer.setAnimationLoop((_t, _xrFrame)=>{
+function gameLoop(_t, _xrFrame){   // メイン画面の 描画ループ
     if(CARD_ONLY_MODE) return;
     if(LITE.active){ if(!LITE.phone && renderer.xr.isPresenting) floorCalTick(_xrFrame); liteArTick(); if(LITE.phone) litePhonePreRender(); renderer.render(scene,camera); if(LITE.phone) litePhoneAfterRender(_xrFrame); return; }   // スマホ：写真・動画の撮影   // Lite AR：ゲームを止めてモデルビューアのみ描画
     if(window.__mvPreviewPause) return;   // 「発掘モデル表示」プレビュー中はゲーム描画を止め、メモリを空ける（追加機能）
@@ -12292,14 +12332,14 @@ renderer.setAnimationLoop((_t, _xrFrame)=>{
     if(typeof updateBuddyRandomBtn==="function") updateBuddyRandomBtn();
     if(typeof updateBuddyGridVR==="function") updateBuddyGridVR();
     if(typeof updateChRoundPanel==="function") updateChRoundPanel();
-    if(typeof placeBuddyPanels==="function") placeBuddyPanels();
     if(typeof updateDimOverlay==="function") updateDimOverlay();
     if(typeof updateResultDim==="function") updateResultDim();   // リザルト暗転（板＋相棒だけ明るく）
     if(petCooldown>0) petCooldown-=dt;
     if(GAME.active){ updateDigReady(); updateBlockGlow(now); updateAim(isVR); updateCoach(dt); if(isVR) checkPetVR(); }
 
-    // 左手のひらの発掘図鑑パネル
+    // 発掘図鑑パネル（左手の 左）と、その 右の 相棒パネル
     updateDexPanel();
+    if(typeof placeBuddyPanels==="function") placeBuddyPanels();
     updateHandModels();   // 手モデルは右手だけ
     updateDexHover();
     if(typeof updateBuddyGridHover==="function") updateBuddyGridHover();
@@ -12328,7 +12368,8 @@ renderer.setAnimationLoop((_t, _xrFrame)=>{
             WARMUP_DONE=true; preProg("warm", 1); _maybeFinishPreload();   // ウォームアップ完了
         }
     }
-});
+}
+renderer.setAnimationLoop(gameLoop);
 
 /* VR移動：左スティックで前後左右、右スティックXでスナップ回転 右中指グリップ押下中は、右スティック上下でワールド高さを調整 */
 let snapCooldown=0;
@@ -15582,7 +15623,7 @@ const V_SMOOTH = VOX/6;                                  // makeDigDino の「�
 //   "species" ＝しゅるいごとに 1たい：同じ種類を読むと上書き
 //   ぬりえの キー（pk）：species＝恐竜のキー（trex）／slots＝恐竜のキー＋"~"＋通し番号（trex~12）。表（NURI.maps）・用紙・恐竜の番号は 恐竜のキー（nsp）で引く
 //   はじめて slots を使う時は、species で保存してある ぬりえ（種類ごと）を 読み込んだ順に写す（species の保存は そのまま残る）
-const NURI_MODE_KEY="nuriPaintMode", NURI_SLOT_IDX="dinoPaintSlots_v1", NURI_SLOT_PRE="dinoPaintSlot_", NURI_SLOT_MAX=8;
+const NURI_SLOT_IDX="dinoPaintSlots_v1", NURI_SLOT_PRE="dinoPaintSlot_", NURI_SLOT_MAX=8;
 const nsp = (pk)=>{ const s=String(pk||""), i=s.indexOf("~"); return i<0? s : s.slice(0,i); };      // ぬりえの キー → 恐竜のキー
 const nsid = (pk)=>{ const s=String(pk||""), i=s.indexOf("~"); return i<0? 0 : (+s.slice(i+1)||0); };   // ぬりえの キー → 通し番号（species＝0）
 const dinoIdx = (key)=> (typeof DINOS!=="undefined")? DINOS.findIndex(d=>d.key===nsp(key)) : -1;
@@ -15730,9 +15771,8 @@ function nuriHolders(key){
 function nuriRefreshHolders(key){ for(const r of nuriHolders(key)){ try{ nuriApply(key, r); }catch(e){ console.warn("[ぬりえ]",e); } } }
 // ---- ぬっていない白い所の見え方（恐竜ごと）----
 //   ゲーム：じぶんで ぬった恐竜（nuriBlankOwn）・たんけんの見本（nuriBlankSmp）を、恐竜ごとに端末に保存。おすすめ設定のオン・オフに関係なく使う
-//     「これから」の値（NURI_BLANK_KEY）＝新しく よみこんだ／みほんから とりこんだ恐竜の値（うわがきも、この値に戻す）。「ぜんぶ」＝両方を一度に変えて、これからの値にもする
+//     「これから」の値（NURI_BLANK_KEY：はじめの ほうで 決める）＝新しく よみこんだ／みほんから とりこんだ恐竜の値（うわがきも、この値に戻す）。「ぜんぶ」＝両方を一度に変えて、これからの値にもする
 //   イベント用カード作成（?cardDebug=2）・ランキング（?cardDebug=3）：カードごと（カードの記録 rec.blank）。「これから」の値はゲームとは別に保存
-const NURI_BLANK_KEY = CARD_EVENT_MODE ? "nurieEventBlankOrig" : "nuriBlankOrig";
 const NURI_BLANK_MAP={ own:"nuriBlankOwn", smp:"nuriBlankSmp" };   // { 恐竜のキー: 1（元の模様）| 0（ぬりえどおり） }
 function nuriBlankSaved(){ try{ return LS.getItem(NURI_BLANK_KEY)==="1"; }catch(_){ return false; } }
 function nuriBlankSave(on){ try{ LS.setItem(NURI_BLANK_KEY, on?"1":"0"); }catch(_){ } }
