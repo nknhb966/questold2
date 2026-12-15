@@ -12,4 +12,15 @@ digSpotsCsv,dig_spots.csv,出土品の いちらん（index.html からの場所
 sitePrefix,遺構,models.csv で 遺構の行とみなす 名前の頭
 siteYOffset,0,遺構の高さの微調整（m）
 digSpotFallbackScale,3,遺構を読めない時の 発掘場所の倍率
-overviewImage,40000_kokufuhakkutsu3.png,トロッコ：遺跡全体の説明パネル（panelBase からの場所か URL）。空なら出さない
+trolleyOverviewImage,40000_kokufuhakkutsu3.png,トロッコ：遺跡全体の説明パネル（panelBase からの場所か URL）。空なら出さない
+trolleySiteScale,5,トロッコ：遺構の 大きさ（倍率。1〜10）
+trolleySiteRotation,0,トロッコ：遺構の むき（度。上から 見て 左回りが ＋。-180〜180）
+trolleyCourseWidthPct,70,トロッコ：コースの 横はば（遺構の 横はばの 何%。10〜100）
+trolleyCourseDepthPct,45,トロッコ：コースの おくゆき（遺構の おくゆきの 何%。10〜100）
+trolleyRailHeight,1.7,トロッコ：レールの 高さ（地面から。遺構モデル上の m。0.3〜4）
+trolleyArtifactHeight,1.5,トロッコ：出土品の 高さ（地面から。遺構モデル上の m。0〜4）
+trolleyCoasterAmp,0.8,トロッコ：COASTER の 上下の はば（遺構モデル上の m。レールの 高さ−0.3 まで）
+trolleyShapeTrolley,3 2,トロッコ：TROLLEY の かたち（係数 2こ。スペースで 区切る）
+trolleyShapeCoaster,3 4 1 4 10 17,トロッコ：COASTER の かたち（係数 6こ。スペースで 区切る）
+trolleySpeedTrolley,0.5,トロッコ：TROLLEY の はじめの スピード（0.1〜2）
+trolleySpeedCoaster,1.5,トロッコ：COASTER の はじめの スピード（0.1〜2）
