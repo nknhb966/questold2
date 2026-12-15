@@ -911,7 +911,7 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
       <section>
         <h3>📖 発掘図鑑</h3>
         <p>発掘するとシルエットが解除され、日付が記録されます（全8種）。②カウントダウン開始で、その回の図鑑はリフレッシュされます。図鑑の恐竜カードは、<b>ぬりえをしていない元の姿</b>（元のステータス）のカードです。</p>
-        <p class="k">VR：図鑑は<b>左手の左</b>に出ます。<b>左手で つまんだまま 手のひらを上に向けると開き</b>（コントローラーは<b>左トリガーを にぎったまま</b>上に向ける）、開いたら はなしても開いたままです。<b>手のひらを下に向けると閉じます</b>。スタンバイの「相棒えらび」「カードをひく」も いっしょに開け閉めします（はじめは閉じています。閉じている間は、図鑑の所に「つまんだまま 手を 上に向けると〇〇が開きます」と出ます。残り時間などの表示は閉じていても出ます）。カードを選ぶと、左手を中心に<b>左に図鑑・まん中（少し奥）にカード・右に3Dモデル</b>が並びます（図鑑と3Dモデルは同じ奥行き。頭を左右に向けても動きません。3Dモデルは左手の かたむきで回ります。その間も時間は進みます）。／PC・スマホ：「図鑑」ボタン。カードを選ぶと大きく表示されます。</p>
+        <p class="k">VR：図鑑は<b>左手の左</b>に出ます。<b>左手で つまんだまま 手のひらを上に向けると開き</b>（コントローラーは<b>左トリガーを にぎったまま</b>上に向ける）、開いたら はなしても開いたままです。<b>手のひらを下に向けると閉じます</b>。スタンバイの「相棒えらび」「カードをひく」も いっしょに開け閉めします（はじめは閉じています。閉じている間は、図鑑の所に「つまんだまま 手を 上に向けると〇〇が開きます」と出ます。残り時間などの表示は閉じていても出ます）。カードを選ぶと、左手を中心に<b>左に図鑑・まん中（少し奥）にカード・右に3Dモデル</b>が並びます（3Dモデルは、出した時・切り替えた時に 正面を向き、いちばん手前の はしが 図鑑と同じ奥行きに そろいます。頭を左右に向けても動きません。3Dモデルは 中心を じくに、左手の 向きで回ります（ハンドトラッキングは 手の向きを 大きめに 反映します。手を 上下に 動かすだけでは 回りません）。その間も時間は進みます）。／PC・スマホ：「図鑑」ボタン。カードを選ぶと大きく表示されます。</p>
       </section>
       <section>
         <h3>🖍 ぬりえで じぶんの きょうりゅう</h3>
@@ -6554,12 +6554,22 @@ function updateDexHover(){
 }
 let holo=null;
 function closeHologram(){ if(holo&&holo.group&&holo.group.parent) holo.group.parent.remove(holo.group); holo=null; if(typeof setSceneDim==="function") setSceneDim(false); }
-// 左手をコントローラーのように扱う：手首回転をRoll/Pitch/Yawへ分解して倍率変更
+// 左手（ハンドトラッキング）：コントローラーと 同じく 手の 向き（手の 関節から 求める）で 回す。
+//   向きは 目から ホログラムへの 向き（視線を 水平に した 向き）を 基準に はかり、出した時（モデルを 切り替えた時）の 手の 向きから 回した 分を 大きめに 回す
+//   （出した時は コントローラーと 同じく 正面。手を 上下に 動かしても 手の 向きが 変わらなければ 回らない）
 const _YAXIS = new THREE.Vector3(0,1,0);
-const HOLO_AMP_ROLL = 1.5;                        // Roll(z)の倍率
-const HOLO_AMP_PY   = 2.5;                        // Pitch(x)/Yaw(y)の倍率
-const HOLO_NEUTRAL_ROLL = Math.PI/2;              // ニュートラルでの手首roll(約90度)。この分だけroll成分を引く ※要調整
-const HOLO_MODEL_FACE = new THREE.Quaternion();   // ニュートラルでモデルを正面に向ける固定補正 ※要調整
+const HOLO_AMP_ROLL = 1.5;                        // かたむき（視線まわり）の倍率
+const HOLO_AMP_PY   = 2.5;                        // 上下（x）・左右（y）の倍率
+const _hjW=new THREE.Vector3(), _hjI=new THREE.Vector3(), _hjP=new THREE.Vector3(), _hjZ=new THREE.Vector3(), _hjX=new THREE.Vector3(), _hjY=new THREE.Vector3(), _hjM=new THREE.Matrix4();
+function leftHandQuat(out){   // 左手の 向き（手首 → 人差し指と 小指の 付け根の まん中＝前、小指 → 人差し指＝横）。関節が 見えない時は null
+    const js=leftHandJoints(), ji=js && js["index-finger-phalanx-proximal"], jp=js && js["pinky-finger-phalanx-proximal"];
+    if(!ji || !jp) return null;
+    const w=js["wrist"].getWorldPosition(_hjW), i=ji.getWorldPosition(_hjI), p=jp.getWorldPosition(_hjP);
+    const z=_hjZ.copy(i).add(p).multiplyScalar(0.5).sub(w).negate(), x=_hjX.copy(i).sub(p);   // three.js の 前は -z
+    if(z.lengthSq()<1e-8 || x.lengthSq()<1e-8) return null;
+    z.normalize(); x.addScaledVector(z, -x.dot(z)).normalize();
+    return out.setFromRotationMatrix(_hjM.makeBasis(x, _hjY.crossVectors(z, x), z));
+}
 // モデルの複製：Threeオブジェクトを含むuserData（脚・尻尾など）を一時退避してからclone
 // （clone時のuserDataのJSON化フリーズを回避。ジオメトリ/素材は共有で軽い。構造は元と同じ）
 function cloneCont(src){
@@ -6617,7 +6627,7 @@ function buildHologram(idx){
             o.material=wasArr?arr:arr[0]; o.renderOrder=1100;
         }});
         const sz=bb.getSize(new THREE.Vector3()), rad=0.5*Math.hypot(sz.x, sz.z);   // 回しても カードに かからない 横の はば
-        const mg=new THREE.Group(); mg.position.set(Math.min(0.8, Math.max(DEX_ROW.holoX, rad+DEX_ROW.cardW*0.5*0.75)), 0, 0); mg.add(model); g.add(mg); g.userData.mg=mg; g.userData.card=card;   // 並びの 右（図鑑と 同じ 奥行き）
+        const mg=new THREE.Group(); mg.position.set(Math.min(0.8, Math.max(DEX_ROW.holoX, rad+DEX_ROW.cardW*0.5*0.75)), 0, -sz.z/2); mg.add(model); g.add(mg); g.userData.mg=mg; g.userData.card=card;   // 並びの 右。正面の 向きで いちばん 手前の 端を 図鑑と 同じ 奥行きに（回る 中心は ホログラムの 中心）
     } else g.userData.card=card;
     scene.add(g);
     sfxLocate(); vibrate(70,0.6);   // 暗転の直前に選択音＋バイブ（holoをセットすると暗転で抑制されるため、先に鳴らす）
@@ -6625,7 +6635,7 @@ function buildHologram(idx){
     if(typeof setSceneDim==="function") setSceneDim(true);   // 図鑑カード表示中は他を暗転（図鑑/カード/ホログラムは非ライト材質で明るいまま）
 }
 // 毎フレーム：並び（dexRowUpdate）の 中央に 追従。カードは常にプレイヤーを向く。モデルは左手の角度で回る
-const _hCam=new THREE.Vector3(),_hQW=new THREE.Quaternion(),_hQYaw=new THREE.Quaternion(),_hDAmp=new THREE.Quaternion(),_hE=new THREE.Euler();
+const _hCam=new THREE.Vector3(),_hT=new THREE.Vector3(),_hQW=new THREE.Quaternion(),_hQH=new THREE.Quaternion(),_hQG=new THREE.Quaternion(),_hQR=new THREE.Quaternion(),_hQD=new THREE.Quaternion(),_hQI=new THREE.Quaternion(),_hDAmp=new THREE.Quaternion(),_hE=new THREE.Euler();
 function updateHologram(){
     if(!holo) return;
     if(!questXR() || !leftCtrl){ closeHologram(); return; }
@@ -6636,15 +6646,18 @@ function updateHologram(){
     if(card) card.lookAt(cam);                                          // カードは常にプレイヤーを向く
     if(mg){
         if(leftCtrl.userData.isHand){
-            // 左手をコントローラーのように扱う：現在の手首Quaternion（手に追従するleftCtrlから）をニュートラル基準で分解し増幅
-            const qWrist=leftCtrl.getWorldQuaternion(_hQW);
-            const qYaw=_hQYaw.setFromAxisAngle(_YAXIS, DEX_ROW.yaw);    // 並びの 向き 基準
-            const wristLocal=qYaw.invert().multiply(qWrist);
-            const e=_hE.setFromQuaternion(wristLocal,'YXZ');              // Yaw(y)/Pitch(x)/Roll(z)へ分解（軸入れ替わりなし）
-            e.z-=HOLO_NEUTRAL_ROLL;                                       // ニュートラルの手首roll分を引く（ニュートラルで水平）
-            e.x*=HOLO_AMP_PY; e.y*=HOLO_AMP_PY; e.z*=HOLO_AMP_ROLL;       // Pitch/Yawは2.5倍・Rollは1.5倍
-            mg.quaternion.copy(_hDAmp.setFromEuler(e)).multiply(HOLO_MODEL_FACE);   // 増幅回転＋正面補正（g基準）
+            const qh=leftHandQuat(_hQH);
+            if(qh){
+                const d=_hT.copy(mg.position).applyQuaternion(g.quaternion).add(g.position).sub(cam);   // 視線の 向かう先＝ホログラムの 中心
+                const qg=_hQG.setFromAxisAngle(_YAXIS, Math.atan2(-d.x, -d.z));   // 視線を 水平に した 向き
+                const r=_hQR.copy(qg).invert().multiply(qh);                  // 視線の 向きから 見た 手の 向き
+                if(!holo.r0){ holo.r0=r.clone(); holo.rs=r.clone(); } else holo.rs.slerp(r, 0.35);   // 出した時の 向きを 基準に（手の ふるえを 少し ならす）
+                const e=_hE.setFromQuaternion(_hQD.copy(holo.rs).multiply(_hQI.copy(holo.r0).invert()), "YXZ");   // 出した時から 回した 分（視線の 軸で）
+                e.x*=HOLO_AMP_PY; e.y*=HOLO_AMP_PY; e.z*=HOLO_AMP_ROLL;
+                mg.quaternion.copy(g.quaternion).invert().multiply(qg).multiply(_hDAmp.setFromEuler(e)).multiply(_hQI.copy(qg).invert()).multiply(g.quaternion);   // 視線の 軸で 回して 並びの 向きへ
+            }
         } else {
+            holo.r0=null;   // コントローラーから 手に もちかえたら、その時の 手の 向きを 基準に
             mg.quaternion.copy(g.quaternion).invert().multiply(leftCtrl.getWorldQuaternion(_hQW));   // コントローラー：そのままの向き
         }
     }
