@@ -33,6 +33,17 @@ index.html は、まずここから読み込み、読めない時だけ外部の
        （60秒たっても動き出さない時も、同じ案内を出す。あとから動き出したら消える）
 
 
+■ meshoptimizer（おまけ：トロッコの 形を 軽くする）
+---------------------------------------------------
+  置き場所：lib/meshoptimizer/meshopt_simplifier.js
+  元      ：npm の meshoptimizer 1.3.0（meshopt_simplifier.js。書き換えていない）
+            https://github.com/zeux/meshoptimizer
+  ライセンス：MIT（lib/meshoptimizer/LICENSE.md）
+  使い方  ：トロッコで、遺構の 三角形を 約1/4に、のる人から 遠い 出土品の 三角形を 約1/8に へらした 形を 作ります
+            （頂点と 画像は もとの 形と 共有。画像の つなぎ目は くずしません）。
+  読めない時：外部からは 読みません。形を 軽く せずに、そのまま 動きます。
+
+
 ■ model-viewer（かんたんAR・モデル画面の 3D の見本）
 -----------------------------------------------------
   置き場所：lib/model-viewer/model-viewer.min.js
@@ -91,10 +102,29 @@ index.html は、まずここから読み込み、読めない時だけ外部の
     sitePrefix   ：models.csv で 遺構の行とみなす 名前の頭。空の時「遺構」
     siteYOffset  ：遺構の高さの微調整（m）。空の時 0
     digSpotFallbackScale：遺構を読めない時の 発掘場所の倍率。空の時 3
-    courseHalfWidth：おまけ（トロッコ）の レールの横幅の半分（遺構モデル上の長さ）。空の時は 出土品の広がりから
-    courseHalfDepth：おまけ（トロッコ）の レールの奥行きの半分。空の時は 出土品の広がりから
-    courseHeight ：おまけ（トロッコ）の レールの高さ。空の時 1.7
-    overviewImage：おまけ（トロッコ）の 遺跡全体の説明パネル（panelBase からの場所、または URL）。空の時は出さない
+    trolleyOverviewImage：おまけ（トロッコ）の 遺跡全体の説明パネル（panelBase からの場所、または URL）。空の時は出さない
+  おまけ（トロッコ）の コース・スピードの 既定（trolley〜。トロッコの「🛠 コースを きめる」で 変えられる 値）
+    trolleySiteScale     ：遺構の 大きさ（倍率。1〜10）。空の時 5
+    trolleySiteRotation  ：遺構の むき（度。上から 見て 左回りが ＋。-180〜180）。空の時 0
+    trolleyCourseWidthPct：コースの 横はば（遺構の 横はばの 何%。10〜100）。空の時 70
+    trolleyCourseDepthPct：コースの おくゆき（遺構の おくゆきの 何%。10〜100）。空の時 45
+    trolleyRailHeight    ：レールの 高さ（地面から。遺構モデル上の m。0.3〜4）。空の時 1.7
+    trolleyArtifactHeight：出土品の 高さ（地面から。遺構モデル上の m。0〜4）。空の時 1.5
+                           出土品の 横の 配置は ほんかくはっくつと 同じです（dig_spots.csv の x・z。大きさ・むきに ついていきます）
+    trolleyArtifactScale ：出土品の 大きさ（倍率。1〜10）。空の時 5
+    trolleyPanelScale    ：説明パネル・球の 大きさ（%。50〜200）。空の時 100
+                           この 2つは 遺構の 大きさ（trolleySiteScale）を 変えても 変わりません。
+                           遺構を 別の物に かえた時は、trolleySiteScale で コースに おさまる 大きさに してから、この 2つで 見やすい 大きさに します。
+    trolleyCoasterAmp    ：COASTER の 上下の はば（遺構モデル上の m。レールの 高さ−0.3 まで）。空の時 0.8
+    trolleyShapeTrolley  ：TROLLEY の かたち（係数 2こ。スペースで 区切る）。空の時「3 2」
+    trolleyShapeCoaster  ：COASTER の かたち（係数 6こ。スペースで 区切る）。空の時「3 4 1 4 10 17」
+                           1しゅうで もどれない・とちゅうで とまる・同じ所を 何しゅうも する 組み合わせは 使いません（空の時の 値に なります）
+    trolleySpeedTrolley  ：TROLLEY の はじめの スピード（0.1〜2）。空の時 0.5
+    trolleySpeedCoaster  ：COASTER の はじめの スピード（0.1〜2）。空の時 1.5
+    範囲の 外の 値は 範囲の はしに、数字で ない 値は 空の時の 値に なります。
+    「🛠 コースを きめる」の 下の ボタンで、いまの 値を いまの app_config.csv に 入れて ダウンロード・
+    app_config.csv の 形の ファイルを 読みこむ（その端末の 値に なる）ことが できます。
+    その端末で 変えた 値は その端末に 保存し、app_config.csv より 優先します（「↺ コースを もとに もどす」で app_config.csv の 値に もどります）。
   いまの値は、タイトルの「⚙ 会場設定」の いちばん下で 確かめられます。
   読めない時は 画面の下に理由を出し、siteUrl が空の時と同じ動きになります。
   つながる時は ネットの最新を使うので、書きかえたら ページを読み込み直すだけで 変わります。

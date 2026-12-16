@@ -19,6 +19,8 @@ trolleyCourseWidthPct,70,トロッコ：コースの 横はば（遺構の 横�
 trolleyCourseDepthPct,45,トロッコ：コースの おくゆき（遺構の おくゆきの 何%。10〜100）
 trolleyRailHeight,1.7,トロッコ：レールの 高さ（地面から。遺構モデル上の m。0.3〜4）
 trolleyArtifactHeight,1.5,トロッコ：出土品の 高さ（地面から。遺構モデル上の m。0〜4）
+trolleyArtifactScale,5,トロッコ：出土品の 大きさ（倍率。1〜10。遺構の 大きさを 変えても 変わらない）
+trolleyPanelScale,100,トロッコ：説明パネル・球の 大きさ（%。50〜200。遺構の 大きさを 変えても 変わらない）
 trolleyCoasterAmp,0.8,トロッコ：COASTER の 上下の はば（遺構モデル上の m。レールの 高さ−0.3 まで）
 trolleyShapeTrolley,3 2,トロッコ：TROLLEY の かたち（係数 2こ。スペースで 区切る）
 trolleyShapeCoaster,3 4 1 4 10 17,トロッコ：COASTER の かたち（係数 6こ。スペースで 区切る）
