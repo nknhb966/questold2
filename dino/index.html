@@ -911,7 +911,7 @@ if(!/[?&]cardDebug=[123](&|$)/.test(location.search)) document.body.classList.ad
       <section>
         <h3>📖 発掘図鑑</h3>
         <p>発掘するとシルエットが解除され、日付が記録されます（全8種）。②カウントダウン開始で、その回の図鑑はリフレッシュされます。図鑑の恐竜カードは、<b>ぬりえをしていない元の姿</b>（元のステータス）のカードです。</p>
-        <p class="k">VR：図鑑は<b>左手の左</b>に出ます。<b>左手で つまんだまま 手のひらを上に向けると開き</b>（コントローラーは<b>左トリガーを にぎったまま</b>上に向ける）、開いたら はなしても開いたままです。<b>手のひらを下に向けると閉じます</b>。スタンバイの「相棒えらび」「カードをひく」も いっしょに開け閉めします（はじめは閉じています。閉じている間は、図鑑の所に「つまんだまま 手を 上に向けると〇〇が開きます」と出ます。残り時間などの表示は閉じていても出ます）。カードを選ぶと、左手を中心に<b>左に図鑑・まん中（少し奥）にカード・右に3Dモデル</b>が並びます（3Dモデルは、いちばん手前の はしが 図鑑より 20cm 手前に そろいます。頭を左右に向けても動きません。3Dモデルは 中心を じくに、左手の 向きで回ります。コントローラーを 前に向けて持つと 正面です。ハンドトラッキングは、手を 自然に 前に出した形（握手の形で 指が少し下）で 正面になり、そこから 手の向きを 大きめに 反映します（手を 上下に 動かすだけでは 回りません）。その間も時間は進みます）。／PC・スマホ：「図鑑」ボタン。カードを選ぶと大きく表示されます。</p>
+        <p class="k">VR：図鑑は<b>左手の左</b>に出ます。<b>左手で つまんだまま 手のひらを上に向けると開き</b>（コントローラーは<b>左トリガーを にぎったまま</b>上に向ける）、開いたら はなしても開いたままです。<b>手のひらを下に向けると閉じます</b>。スタンバイの「相棒えらび」「カードをひく」も いっしょに開け閉めします（はじめは閉じています。閉じている間は、図鑑の所に「つまんだまま 手を 上に向けると〇〇が開きます」と出ます。残り時間などの表示は閉じていても出ます）。カードを選ぶと、左手を中心に<b>左に図鑑・まん中（少し奥）にカード・右に3Dモデル</b>が並びます（3Dモデルは、いちばん手前の はしが 図鑑より 20cm 手前に そろいます。頭を左右に向けても動きません。3Dモデルは 中心を じくに、左手の 向きで回ります。コントローラーを 前に向けて持つと 正面です。ハンドトラッキングは、手を 自然に 前に出した形（握手の形で 指先が まっすぐ前＝水平）で 正面になり、そこから 手の向きを 大きめに 反映します（手を 上下に 動かすだけでは 回りません）。その間も時間は進みます）。／PC・スマホ：「図鑑」ボタン。カードを選ぶと大きく表示されます。</p>
       </section>
       <section>
         <h3>🖍 ぬりえで じぶんの きょうりゅう</h3>
@@ -6555,12 +6555,11 @@ function updateDexHover(){
 let holo=null;
 function closeHologram(){ if(holo&&holo.group&&holo.group.parent) holo.group.parent.remove(holo.group); holo=null; if(typeof setSceneDim==="function") setSceneDim(false); }
 // 左手（ハンドトラッキング）：コントローラーと 同じく 手の 向き（手の 関節から 求める）を 並びの 向き（頭 → 左手）で はかって 回す。
-//   手を 自然に 前に 出した 形（握手の 形で 指の 付け根が 30° 下＝コントローラーを 前に 向けて 持った 手の 形）で 正面・かたむき なし。そこから 回した 分を 大きめに 回す
+//   手を 自然に 前に 出した 形（握手の 形で 指先が まっすぐ 前＝水平）で 正面・かたむき なし。そこから 回した 分を 大きめに 回す
 //   （手を 上下に 動かしても 手の 向きが 変わらなければ 回らない）
 const HOLO_AMP_ROLL = 1.5;                        // かたむき（前後の じくまわり）の倍率
 const HOLO_AMP_PY   = 2.5;                        // 上下（x）・左右（y）の倍率
-const HOLO_HAND_N = (()=>{ const a=THREE.MathUtils.degToRad(30), c=Math.cos(a), s=Math.sin(a);   // 基準の 手の 形（の 逆）：小指 → 人差し指＝上（30° 奥へ）、指先＝前（30° 下）
-    return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,c,-s), new THREE.Vector3(-1,0,0), new THREE.Vector3(0,s,c))).invert(); })();
+const HOLO_HAND_N = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,1,0), new THREE.Vector3(-1,0,0), new THREE.Vector3(0,0,1))).invert();   // 基準の 手の 形（の 逆）：小指 → 人差し指＝上、指先＝前（水平）
 const _hjW=new THREE.Vector3(), _hjI=new THREE.Vector3(), _hjP=new THREE.Vector3(), _hjZ=new THREE.Vector3(), _hjX=new THREE.Vector3(), _hjY=new THREE.Vector3(), _hjM=new THREE.Matrix4();
 function leftHandQuat(out){   // 左手の 向き（手首 → 人差し指と 小指の 付け根の まん中＝前、小指 → 人差し指＝横）。関節が 見えない時は null
     const js=leftHandJoints(), ji=js && js["index-finger-phalanx-proximal"], jp=js && js["pinky-finger-phalanx-proximal"];
